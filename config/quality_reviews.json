@@ -227350,42 +227350,37 @@
       }
     },
     "github:linye-del/ai-cad-copilot": {
-      "basis_edition": "2026-11-13",
-      "record_sha256": "2cc457b1886f28fbbcb21612a377c3efdce132abce6b903dfab00d1eeca7a9ba",
-      "checked_on": "2026-11-23",
+      "basis_edition": "2026-11-29",
+      "record_sha256": "a96e2c29673719db46136164d7b97680df3e55de5f996ddddf457ad01075dccf",
+      "checked_on": "2026-11-29",
       "assessment": {
         "tier": "experimental",
         "method": "source-review",
-        "checked_on": "2026-11-23",
-        "summary": "Rechecked the complete current license, project documentation, scope and maturity statement alongside current published release and support evidence.",
-        "scope": "Explore traceable mechanical-design drafts with the live FreeCAD GUI, distinguishing deterministic templates from actual model planning.",
+        "checked_on": "2026-11-29",
+        "summary": "The current project documents a FreeCAD design and drawing prototype with historical live GUI results and fresh backend tests. A clean-machine GUI reproduction remains unverified.",
+        "scope": "Draft an editable FreeCAD design study with a feature tree and an annotated drawing for human review.",
         "caveats": [
-          "Source and documentation review. The application and creative output were not executed or tested."
+          "Structured operations and checks do not certify a part. Source evidence scopes this to a supported prototype design and drawing workflow.",
+          "Source and documentation review.",
+          "An earlier library reassessment applies to a different published record and was not carried forward.",
+          "The live GUI and offline command-line evidence cover different routes in the current v0.2.0 preview."
         ],
         "sources": [
           {
-            "title": "Current full project documentation and maturity statement",
+            "title": "Official project README and documentation",
             "url": "https://github.com/linye-Del/ai-cad-copilot/blob/main/README.md"
           },
           {
-            "title": "Current complete software grant",
+            "title": "Reviewed software license declaration",
             "url": "https://github.com/linye-Del/ai-cad-copilot/blob/main/LICENSE"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://api.github.com/repos/linye-del/ai-cad-copilot/issues?state=all&sort=updated&direction=desc&per_page=10"
-          },
-          {
-            "title": "Current project history",
+            "title": "Official project release v0.2.0",
             "url": "https://github.com/linye-Del/ai-cad-copilot/releases/tag/v0.2.0"
-          },
-          {
-            "title": "Current project history",
-            "url": "https://github.com/linye-Del/ai-cad-copilot/commit/1e65cc4bda850caec2d36a0cf906d9dd79581f1d"
           }
         ],
         "experimental_reason": {
-          "text": "The current project explicitly describes itself as a research/teaching prototype and v0.2 preview, with clean-machine GUI acceptance and major CAD capabilities unfinished.",
+          "text": "The current v0.2.0 release identifies the FreeCAD design and drawing workflow as a research and teaching prototype. Its published live GUI acceptance predates this preview, which records that a fresh acceptance on a clean machine was unfinished.",
           "source_urls": [
             "https://github.com/linye-Del/ai-cad-copilot/blob/main/README.md"
           ]
@@ -227393,45 +227388,42 @@
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The current complete code grant matches the archived reference or prior verified full text. Separate dependency terms remain relevant.",
+            "note": "Read and compared the complete MIT grant, its copyright and permission notice condition, warranty disclaimer and liability limits. Separate models and other assets need their own terms.",
             "source_urls": [
               "https://github.com/linye-Del/ai-cad-copilot/blob/main/LICENSE"
             ]
           },
           "results": {
-            "status": "unknown",
-            "note": "The reviewed current full documentation did not establish a concrete scoped conclusion for this criterion.",
+            "status": "documented",
+            "note": "The project publishes screenshots of recorded FreeCAD GUI sessions, a feature tree and a TechDraw page. Its guide states that there is no prepared demo video. The pictures do not establish manufacturing validation.",
             "source_urls": [
               "https://github.com/linye-Del/ai-cad-copilot/blob/main/README.md"
             ]
           },
           "setup": {
-            "status": "unknown",
-            "note": "The reviewed current full documentation did not establish a concrete scoped conclusion for this criterion.",
-            "source_urls": [
-              "https://github.com/linye-Del/ai-cad-copilot/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
             "status": "documented",
-            "note": "The current source retains the documented dependencies. Provider, model, runtime and creative asset terms need separate verification for the actual installation.",
+            "note": "The source fixes the documented host and dependencies, with an earlier live GUI acceptance in FreeCAD 1.1.3. The publisher reports that this preview did not complete a clean-machine GUI reproduction.",
             "source_urls": [
               "https://github.com/linye-Del/ai-cad-copilot/blob/main/README.md"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Sampled release 2026-11-13. Sampled default-branch change 2026-11-13. The current release and support sample does not establish broader production support.",
+            "note": "Current release notes supply maintenance evidence. Open blockers in the selected workflow still need review.",
             "source_urls": [
-              "https://github.com/linye-Del/ai-cad-copilot/releases/tag/v0.2.0",
-              "https://github.com/linye-Del/ai-cad-copilot/commit/1e65cc4bda850caec2d36a0cf906d9dd79581f1d"
+              "https://github.com/linye-Del/ai-cad-copilot/releases/tag/v0.2.0"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "The documented example and reviewed current support sample did not verify independent first-hand use for this exact scope.",
+            "note": "The reviewed project history and bounded issue search leave independent use of this workflow unverified.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The software can optionally use a model-backed review route or legacy DeepSeek agent. The model, application plugins and inference service have separate terms. Running FreeCAD and its local backend does not establish a provider price. Using an optional hosted model may create usage charges.",
             "source_urls": [
-              "https://api.github.com/repos/linye-del/ai-cad-copilot/issues?state=all&sort=updated&direction=desc&per_page=10"
+              "https://github.com/linye-Del/ai-cad-copilot/blob/main/README.md"
             ]
           }
         }
