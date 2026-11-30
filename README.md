@@ -301,10 +301,13 @@ is retained for subsequent review, including earlier pilot discoveries.
 `plan` previews the full plan without collecting sources; `verify-search` checks
 that every planned GitHub query and model task was attempted. Missing attempts
 block new report builds. Connection drops and incomplete HTTP bodies become
-explicit source failures, so collection can continue and retain the gap without
-silently using stale evidence or retrying the request. Failed, partial and truncated
-sources are explicitly counted as coverage gaps; an attempted query is not proof
-of complete results.
+explicit source failures. For an unsealed edition, `retry-search --progress`
+can revisit failed or partial GitHub searches and failed Hugging Face tasks
+using the saved query and limits. Each follow-up has a separate receipt and
+SHA-256 checks for its archived responses. Repository candidates join the
+review backlog, and returned model cards stay in the retry evidence folder.
+Use the original coverage and the supplemental counts to disclose failures
+and bounded results.
 Reports and the library distinguish raw candidates, screened discoveries and
 complete profiles.
 
@@ -415,6 +418,7 @@ python3 -m media_scout review-backlog
 python3 -m media_scout discover --progress
 # Optional: discover --plan research/YYYY-MM-DD/search-plan.json
 python3 -m media_scout verify-search
+# For failed or partial searches, run retry-search --progress before sealing.
 # The research agent now writes research/YYYY-MM-DD/editorial.json.
 python3 -m media_scout build --editorial research/YYYY-MM-DD/editorial.json
 python3 -m media_scout verify --date YYYY-MM-DD

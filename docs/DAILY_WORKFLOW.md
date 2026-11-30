@@ -101,6 +101,16 @@ not a full expanded run. Missing planned queries block building. If a source
 failed, was incomplete or was bounded, disclose the gap and pursue additional
 live research. A completed attempt is not proof of exhaustive source coverage.
 
+When a failed source is available again, run
+`python3 -m media_scout retry-search --date YYYY-MM-DD --progress` before sealing.
+It uses the saved plan and limits to revisit failed or partial GitHub queries
+and failed Hugging Face tasks. The supplemental results and their source hashes
+are under `research/YYYY-MM-DD/evidence/search-retry/`. Running the command again
+reuses completed retry receipts and resumes unfinished tasks. Report the
+original `verify-search` figures and the supplemental outcomes, including any
+bounds or failures. Review recovered repositories with `review-backlog` and
+use the archived model cards as research leads.
+
 Read discovery JSON, coverage, warnings and model leads. Supplement the collector
 with live web research across every observed field, including the 30 starter
 fields and any added ones. Search beyond these fields whenever a new creative AI
