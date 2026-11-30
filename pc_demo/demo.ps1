@@ -6,6 +6,7 @@ param(
     [string]$InputImage,
     [string]$LibraryFile,
     [string]$ReviewFile,
+    [switch]$Check,
     [ValidateRange(1,10000)][int]$Limit = 20,
     [switch]$Json
 )
@@ -51,6 +52,10 @@ if ($ReviewFile) {
     if ($ReviewFile.Contains('"')) { throw 'Invalid review file path.' }
     $resolvedReview = (Resolve-Path -LiteralPath $ReviewFile -ErrorAction Stop).Path
     $processArgs += @('--review-file', ('"' + $resolvedReview + '"'))
+}
+if ($Check) {
+    if ($Action -ne 'review') { throw '-Check is only valid with review.' }
+    $processArgs += '--check'
 }
 if ($Action -eq 'history') {
     $processArgs += @('--limit', $Limit.ToString())

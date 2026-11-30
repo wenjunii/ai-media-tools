@@ -1,4 +1,6 @@
 """Local handoff and creator feedback tests; no app execution or network."""
+import contextlib
+import io
 import json
 import pathlib
 import re
@@ -34,7 +36,7 @@ class PackageTests(unittest.TestCase):
         write_json(self.run / 'qa/manual-review.json', {'video_sha256': sha256(self.run / 'draft.mp4'),
                    'browser': {'ended': True}, 'visual_review': 'passed by automated test agent'})
         self.verify_fixture()
-        for target in ('pc_demo.common.LOCAL', 'pc_demo.package.LOCAL'):
+        for target in ('pc_demo.common.LOCAL', 'pc_demo.package.LOCAL', 'pc_demo.creator_review.LOCAL'):
             patcher = patch(target, self.local)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -171,6 +173,48 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(len(history), 1)
         self.assertEqual(history[0].read_bytes(), first)
         self.assertEqual((self.run / 'qa/manual-review.json').read_bytes(), manual)
+
+    def test_check_and_import_use_the_recorded_run_after_a_newer_draft(self):
+        from pc_demo.__main__ import main
+
+        newer = self.run.with_name('20261130-newer')
+        shutil.copytree(self.run, newer)
+        pointer = self.local / 'latest-run.json'
+        write_json(pointer, {'run': str(newer)})
+        pointer_before = pointer.read_bytes()
+        source = self.local / 'downloaded review.json'
+        write_json(source, self.record(decision='needs_changes'))
+
+        def review_command(*flags):
+            stdout = io.StringIO()
+            with patch('sys.argv', ['pc_demo', 'review', '--review-file', str(source), *flags]), contextlib.redirect_stdout(stdout):
+                main()
+            return json.loads(stdout.getvalue())
+
+        before = {path: path.read_bytes() for path in self.run.rglob('*') if path.is_file()}
+        checked = review_command('--check')
+        self.assertEqual(pathlib.Path(checked['run']), self.run.resolve())
+        self.assertEqual(checked['decision'], 'needs_changes')
+        self.assertEqual(checked['current_review_status'], 'pending')
+        self.assertFalse(checked['imported'])
+        self.assertEqual({path: path.read_bytes() for path in self.run.rglob('*') if path.is_file()}, before)
+        with self.assertRaisesRegex(ValueError, 'different run'):
+            import_creator_review(newer, source, check_only=True)
+
+        imported = review_command()
+        self.assertEqual(imported['creator_review']['status'], 'needs_changes')
+        self.assertEqual(creator_review_state(self.run)['status'], 'needs_changes')
+        self.assertEqual(creator_review_state(newer)['status'], 'pending')
+        self.assertEqual(pointer.read_bytes(), pointer_before)
+
+    def test_unknown_or_path_like_run_id_does_not_fall_back_to_latest(self):
+        write_json(self.local / 'latest-run.json', {'run': str(self.run)})
+        source = self.local / 'downloaded review.json'
+        for run_id in ('missing', str(self.run), 'runs/' + self.run.name, '..\\' + self.run.name):
+            write_json(source, self.record(run_id=run_id))
+            with self.subTest(run_id=run_id), self.assertRaisesRegex(ValueError, 'reviewed run is unavailable'):
+                import_creator_review(None, source)
+        self.assertFalse((self.run / 'qa/creator-review.json').exists())
 
     def test_wrong_draft_or_incomplete_pass_cannot_be_imported(self):
         for change in ({'video_sha256': 'wrong'}, {'storyboard_sha256': 'wrong'}, {'run_id': 'another'},

@@ -4,7 +4,7 @@ import pathlib
 import shutil
 import uuid
 from datetime import datetime
-from .common import checked_run_path, read_json, sha256, stamp, write_json
+from .common import LOCAL, checked_run_path, read_json, sha256, stamp, write_json
 
 CHECKS = ('playback', 'visual', 'captions', 'audio')
 
@@ -56,21 +56,54 @@ def creator_review_state(run, video_sha256=None):
         return {'status': 'invalid', 'complete': False, 'error': str(error)}
 
 
-def import_creator_review(run, source):
-    from .status import draft_status
-    run = checked_run_path(run)
-    state = draft_status(run)
-    if not state['automated_checks_passed']:
-        raise ValueError('Run verify successfully for the current draft before importing a creator review')
-    identity = review_identity(run, state['video_sha256'])
+def _read_review_file(source):
     with pathlib.Path(source).open('rb') as stream:
         raw = stream.read(65537)
     if len(raw) > 65536:
         raise ValueError('Creator review file exceeds 64 KiB')
-    record = validate_review(json.loads(raw.decode('utf-8-sig')), identity)
-    # Recheck before writing, including edits while the selected file was read.
-    if review_identity(run) != identity or not draft_status(run)['automated_checks_passed']:
-        raise ValueError('Draft changed while importing the review; review the current draft again')
+    try:
+        return json.loads(raw.decode('utf-8-sig'))
+    except (UnicodeError, json.JSONDecodeError, RecursionError) as error:
+        raise ValueError('Creator review file must contain valid UTF-8 JSON') from error
+
+
+def _find_review_run(record):
+    run_id = record.get('run_id') if isinstance(record, dict) else None
+    if not isinstance(run_id, str) or not run_id:
+        raise ValueError('Creator review file must include a run ID')
+
+    # Compare with saved names. A review file cannot supply a filesystem path.
+    root = (LOCAL / 'runs').resolve()
+    if root.is_dir():
+        for candidate in root.iterdir():
+            if candidate.name == run_id:
+                run = checked_run_path(candidate)
+                if run == candidate:
+                    return run
+                break
+    raise ValueError('The reviewed run is unavailable here. Use history to locate the original run directory.')
+
+
+def import_creator_review(run, source, *, check_only=False):
+    """Validate against the selected or recorded run, then optionally save."""
+    from .status import draft_status
+
+    submitted = _read_review_file(source)
+    run = _find_review_run(submitted) if run is None else checked_run_path(run)
+    state = draft_status(run)
+    if not state['automated_checks_passed']:
+        raise ValueError('Run verify successfully for the current draft before importing a creator review')
+    identity = review_identity(run, state['video_sha256'])
+    record = validate_review(submitted, identity)
+    # Recheck before returning or saving, including edits since the status read.
+    current = draft_status(run)
+    if not current['automated_checks_passed'] or review_identity(run, current['video_sha256']) != identity:
+        raise ValueError('Draft changed while checking the review. Review the current draft again.')
+    if check_only:
+        return {'run': str(run), **identity, 'decision': record['decision'],
+                'current_review_status': current['creator_review']['status'],
+                'imported': False, 'social_publishing_enabled': False}
+
     record['imported_utc'] = stamp()
     target = run / 'qa/creator-review.json'
     if target.is_file():
