@@ -133,15 +133,54 @@ def repository_search(client, spec, cutoff, folder, query_index, per_page):
     return record, items
 
 
-def update_discovery_catalog(root, day, items):
+def model_search(client, pipeline, cutoff, folder, limit):
+    """Archive one model task and retain its current model-card leads."""
+    url = "https://huggingface.co/api/models?" + urlencode({
+        "pipeline_tag": pipeline, "sort": "lastModified", "direction": -1,
+        "limit": limit, "full": "true", "cardData": "true",
+    })
+    record = {"provider": "huggingface", "category": pipeline, "url": url, "checked_at": now()}
+    models = []
+    try:
+        payload, redactions = redact_source_json(client.get(url))
+        write_json(folder / "queries" / f"hf-{pipeline}.json", payload)
+        if redactions:
+            record["source_redactions"] = redactions
+        for model in payload:
+            modified = model.get("lastModified") or model.get("last_modified") or ""
+            if modified[:10] < cutoff:
+                continue
+            models.append({"id": model.get("id"), "url": "https://huggingface.co/" + model["id"],
+                           "pipeline": pipeline, "last_modified": modified,
+                           "downloads": model.get("downloads", 0), "likes": model.get("likes", 0),
+                           "license": (model.get("cardData") or {}).get("license", "unknown"),
+                           "gated": model.get("gated", False),
+                           "status": "model-card-and-software-license-review-required"})
+        record.update(status="ok", sampled=len(payload))
+    except SourceError as error:
+        record.update(status="failed", error=str(error), sampled=0)
+    return record, models
+
+
+def update_discovery_catalog(root, day, items, *, supplemental=False):
     pool = read_json(root / "state/discovery_catalog.json", {})
+    changed = False
     for item in items:
         previous = pool.get(item["id"], {})
         if previous.get("last_seen", "") > day:
             continue
-        pool[item["id"]] = {"first_seen": previous.get("first_seen", day),
-                            "last_seen": day, "candidate": item}
-    write_json(root / "state/discovery_catalog.json", pool)
+        if previous.get("last_seen") == day:
+            saved = previous["candidate"]
+            selected = saved if supplemental else item
+            item = {**selected, **{
+                key: list(dict.fromkeys(selected.get(key, []) + saved.get(key, []) + item.get(key, [])))
+                for key in ("categories", "discovered_by")
+            }}
+        observation = {"first_seen": previous.get("first_seen", day), "last_seen": day, "candidate": item}
+        changed |= observation != previous
+        pool[item["id"]] = observation
+    if changed or not supplemental:
+        write_json(root / "state/discovery_catalog.json", pool)
 
 
 def _archive_readme(root, folder, item, client, readme):
@@ -256,30 +295,11 @@ def collect(day=None, root=ROOT, client=None, plan_path=None, *, on_progress=Non
         model_count = len(plan["huggingface_pipelines"])
         progress("Model tasks", 0, model_count, 5)
         for index, pipeline in enumerate(plan["huggingface_pipelines"], 1):
-            url = "https://huggingface.co/api/models?" + urlencode({
-                "pipeline_tag": pipeline, "sort": "lastModified", "direction": -1,
-                "limit": config.get("model_items_per_pipeline", 10), "full": "true", "cardData": "true",
-            })
-            record = {"provider": "huggingface", "category": pipeline, "url": url, "checked_at": now()}
-            try:
-                payload, redactions = redact_source_json(client.get(url))
-                write_json(folder / "queries" / f"hf-{pipeline}.json", payload)
-                if redactions:
-                    record["source_redactions"] = redactions
-                for model in payload:
-                    modified = model.get("lastModified") or model.get("last_modified") or ""
-                    if modified[:10] < cutoff:
-                        continue
-                    models.append({"id": model.get("id"), "url": "https://huggingface.co/" + model["id"],
-                                   "pipeline": pipeline, "last_modified": modified,
-                                   "downloads": model.get("downloads", 0), "likes": model.get("likes", 0),
-                                   "license": (model.get("cardData") or {}).get("license", "unknown"),
-                                   "gated": model.get("gated", False),
-                                   "status": "model-card-and-software-license-review-required"})
-                record.update(status="ok", sampled=len(payload))
-            except SourceError as error:
-                record.update(status="failed", error=str(error), sampled=0)
-                warnings.append(f"Hugging Face {pipeline}: {error}")
+            record, leads = model_search(client, pipeline, cutoff, folder,
+                                         config.get("model_items_per_pipeline", 10))
+            models.extend(leads)
+            if record.get("error"):
+                warnings.append(f"Hugging Face {pipeline}: {record['error']}")
             coverage.append(record)
             progress("Model tasks", index, model_count, 5)
 
