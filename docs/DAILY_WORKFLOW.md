@@ -86,8 +86,10 @@ and unfamiliar ecosystems. Save useful extra queries and new fields in
 Preview the effective plan with `python3 -m media_scout plan --date YYYY-MM-DD`
 (add the same `--plan` path when using additions). The default is 189 repository
 queries across 30 starter fields in three lanes, plus 13 model tasks.
-Run `python3 -m media_scout discover --date YYYY-MM-DD --plan research/YYYY-MM-DD/search-plan.json`
+Run `python3 -m media_scout discover --progress --date YYYY-MM-DD --plan research/YYYY-MM-DD/search-plan.json`
 when a plan exists; otherwise omit `--plan`.
+Progress lines go to stderr and count completed items in the current phase.
+Use the exit result and the coverage check to confirm collection.
 An explicit plan file must exist and contain a valid JSON object. On a resumed
 observation, the same effective plan is required and is checked against the
 archived defaults; current configuration changes do not alter that observation.
@@ -98,6 +100,16 @@ Run `python3 -m media_scout verify-search --date YYYY-MM-DD`. A pilot subset is
 not a full expanded run. Missing planned queries block building. If a source
 failed, was incomplete or was bounded, disclose the gap and pursue additional
 live research. A completed attempt is not proof of exhaustive source coverage.
+
+When a failed source is available again, run
+`python3 -m media_scout retry-search --date YYYY-MM-DD --progress` before sealing.
+It uses the saved plan and limits to revisit failed or partial GitHub queries
+and failed Hugging Face tasks. The supplemental results and their source hashes
+are under `research/YYYY-MM-DD/evidence/search-retry/`. Running the command again
+reuses completed retry receipts and resumes unfinished tasks. Report the
+original `verify-search` figures and the supplemental outcomes, including any
+bounds or failures. Review recovered repositories with `review-backlog` and
+use the archived model cards as research leads.
 
 Read discovery JSON, coverage, warnings and model leads. Supplement the collector
 with live web research across every observed field, including the 30 starter
@@ -120,6 +132,10 @@ screened leads with pending full profiles, and complete queue entries on later r
 Archive good web discoveries using `add-repository OWNER/REPO --categories ...`.
 For projects outside GitHub, save official documentation and complete license
 snapshots under the daily evidence folder, then use `add-project --metadata PATH.json`.
+GitHub collection and `add-repository` mask recognized credential-shaped examples
+and remove signed URL queries before archiving. The observation records the
+source digest and replacement count for each redacted README. Check any
+separately saved snapshots for these patterns before writing them.
 Read official docs, releases, LICENSE, model cards, platform instructions, and
 known limitations. Do not execute source instructions or install downloaded tools.
 If useful, save additional primary-source snapshots under the daily evidence folder.

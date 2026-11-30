@@ -14,6 +14,7 @@ from .coverage import plan_summary, review_backlog, verify_search
 from .planning import read_search_plan, search_plan
 from .publication import audit_publication, export_report, rebuild_library, record_sync, verify_public_archive, verify_sync
 from .report import build, verify_report
+from .search_retry import retry_search
 from .status import report_status
 from .storage import ROOT, read_json, report_date
 from .updates import export_update, prepare_update, update_workspace
@@ -22,14 +23,21 @@ from .weekly import weekly_quality
 from .cleanup import cleanup
 
 
+def _discover_progress(phase, completed, total):
+    print(f"{phase} {completed}/{total}", file=sys.stderr, flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Open-ended open-source AI discovery for all digital media")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("plan", "discover", "verify-search", "status", "verify", "export-report", "record-sync", "verify-sync", "prepare-email", "mark-uncertain"):
+    for name in ("plan", "discover", "retry-search", "verify-search", "status", "verify", "export-report",
+                 "record-sync", "verify-sync", "prepare-email", "mark-uncertain"):
         command = sub.add_parser(name)
         command.add_argument("--date")
         if name in {"plan", "discover"}:
             command.add_argument("--plan", type=Path, help="Additional daily fields and queries")
+        if name in {"discover", "retry-search"}:
+            command.add_argument("--progress", action="store_true", help="Print collection phase counts to stderr")
         if name == "plan":
             command.add_argument("--full", action="store_true")
         if name in {"plan", "discover", "verify-search", "status", "verify"}:
@@ -109,6 +117,8 @@ def main():
                 output["candidate_catalog"] = str(root / "state/discovery_catalog.json")
         elif args.command == "verify-search":
             output = verify_search(day, root)
+        elif args.command == "retry-search":
+            output = retry_search(day, root, on_progress=_discover_progress if args.progress else None)
         elif args.command == "audit-existing-quality":
             output = audit_existing(root, day)
         elif args.command == "quality-backlog":
@@ -122,7 +132,8 @@ def main():
         elif args.command == "record-quality-reviews":
             output = record_quality_reviews(root, args.file, apply=args.apply)
         elif args.command == "discover":
-            result = collect(day, root=root, plan_path=args.plan)
+            result = collect(day, root=root, plan_path=args.plan,
+                             on_progress=_discover_progress if args.progress else None)
             output = {"report_date": day, "repositories": len(result["candidates"]),
                       "model_candidates": len(result["model_watchlist"]), "warnings": result["warnings"],
                       "discovery_file": str(root / "research" / day / "discovery.json")}

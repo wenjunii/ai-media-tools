@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 from .client import Client, SourceError, repository_document
 from .configuration import load_config
 from .planning import plan_digest, read_search_plan, repository_query, search_id, search_plan
+from .source_content import has_credential_material, redact_source_json, redact_source_text
 from .storage import ROOT, locked, now, read_json, report_date, write_json, write_text
 
 # Conservative allowlist: unrecognized/custom licenses require an editorial check.
@@ -77,6 +78,9 @@ def novelty(item, previous, cutoff):
     current_hash, previous_hash = item.get("source_fingerprint"), previous.get("source_fingerprint")
     if current_hash and current_hash == previous_hash:
         return "unchanged"
+    original_readme = item.get("readme_redaction", {}).get("source_sha256")
+    if original_readme and previous_hash == fingerprint(dict(item, readme_sha256=original_readme)):
+        return "unchanged"
     latest_tag = (item.get("latest_release") or {}).get("tag")
     if latest_tag and latest_tag != previous.get("release_tag"):
         return "new-release"
@@ -108,8 +112,10 @@ def repository_search(client, spec, cutoff, folder, query_index, per_page):
         if page == 1:
             record["url"] = url
         try:
-            payload = client.get(url)
+            payload, redactions = redact_source_json(client.get(url))
             write_json(folder / "queries" / f"{spec['category']}-{query_index}-page-{page}.json", payload)
+            if redactions:
+                record["source_redactions"] = record.get("source_redactions", 0) + redactions
             batch = payload.get("items", [])
             items.extend(repo for repo in batch if not repo.get("private"))
             record["total_matches"] = payload.get("total_count", 0)
@@ -127,18 +133,70 @@ def repository_search(client, spec, cutoff, folder, query_index, per_page):
     return record, items
 
 
-def update_discovery_catalog(root, day, items):
+def model_search(client, pipeline, cutoff, folder, limit):
+    """Archive one model task and retain its current model-card leads."""
+    url = "https://huggingface.co/api/models?" + urlencode({
+        "pipeline_tag": pipeline, "sort": "lastModified", "direction": -1,
+        "limit": limit, "full": "true", "cardData": "true",
+    })
+    record = {"provider": "huggingface", "category": pipeline, "url": url, "checked_at": now()}
+    models = []
+    try:
+        payload, redactions = redact_source_json(client.get(url))
+        write_json(folder / "queries" / f"hf-{pipeline}.json", payload)
+        if redactions:
+            record["source_redactions"] = redactions
+        for model in payload:
+            modified = model.get("lastModified") or model.get("last_modified") or ""
+            if modified[:10] < cutoff:
+                continue
+            models.append({"id": model.get("id"), "url": "https://huggingface.co/" + model["id"],
+                           "pipeline": pipeline, "last_modified": modified,
+                           "downloads": model.get("downloads", 0), "likes": model.get("likes", 0),
+                           "license": (model.get("cardData") or {}).get("license", "unknown"),
+                           "gated": model.get("gated", False),
+                           "status": "model-card-and-software-license-review-required"})
+        record.update(status="ok", sampled=len(payload))
+    except SourceError as error:
+        record.update(status="failed", error=str(error), sampled=0)
+    return record, models
+
+
+def update_discovery_catalog(root, day, items, *, supplemental=False):
     pool = read_json(root / "state/discovery_catalog.json", {})
+    changed = False
     for item in items:
         previous = pool.get(item["id"], {})
         if previous.get("last_seen", "") > day:
             continue
-        pool[item["id"]] = {"first_seen": previous.get("first_seen", day),
-                            "last_seen": day, "candidate": item}
-    write_json(root / "state/discovery_catalog.json", pool)
+        if previous.get("last_seen") == day:
+            saved = previous["candidate"]
+            selected = saved if supplemental else item
+            item = {**selected, **{
+                key: list(dict.fromkeys(selected.get(key, []) + saved.get(key, []) + item.get(key, [])))
+                for key in ("categories", "discovered_by")
+            }}
+        observation = {"first_seen": previous.get("first_seen", day), "last_seen": day, "candidate": item}
+        changed |= observation != previous
+        pool[item["id"]] = observation
+    if changed or not supplemental:
+        write_json(root / "state/discovery_catalog.json", pool)
 
 
-def collect(day=None, root=ROOT, client=None, plan_path=None):
+def _archive_readme(root, folder, item, client, readme):
+    source = repository_document(client, readme)
+    text, redactions = redact_source_text(source)
+    path = folder / "evidence" / (item["repository"].replace("/", "__") + ".md")
+    write_text(path, text)
+    item.update(readme_path=str(path.relative_to(root)), readme_sha256=hashlib.sha256(text.encode()).hexdigest())
+    if redactions:
+        item["readme_redaction"] = {"source_sha256": hashlib.sha256(source.encode()).hexdigest(),
+                                     "replacements": redactions}
+    item["evidence"].append({"title": "Official README", "url": redact_source_text(readme["html_url"])[0],
+                             "blob_sha": readme.get("sha"), "checked_at": now()})
+
+
+def collect(day=None, root=ROOT, client=None, plan_path=None, *, on_progress=None):
     root = Path(root).resolve()
     config = load_config(root)
     day = report_date(day, config["timezone"])
@@ -174,6 +232,10 @@ def collect(day=None, root=ROOT, client=None, plan_path=None):
         cutoff = (date.fromisoformat(day) - timedelta(days=config["lookback_days"])).isoformat()
         candidates, coverage, warnings = {}, [], []
 
+        def progress(phase, completed, total, interval):
+            if on_progress and (completed in (0, total) or completed % interval == 0):
+                on_progress(phase, completed, total)
+
         def merge(repo, category, discovery):
             item = normalize_repo(repo)
             key = item["id"]
@@ -185,6 +247,8 @@ def collect(day=None, root=ROOT, client=None, plan_path=None):
             if discovery not in target["discovered_by"]:
                 target["discovered_by"].append(discovery)
 
+        query_count = len(plan["queries"])
+        progress("GitHub queries", 0, query_count, 25)
         for index, spec in enumerate(plan["queries"]):
             record, repos = repository_search(client, spec, cutoff, folder, index, config["items_per_query"])
             for repo in repos:
@@ -195,58 +259,49 @@ def collect(day=None, root=ROOT, client=None, plan_path=None):
                 warnings.append(f"{spec['category']}: bounded or incomplete query: {record['query']} "
                                 f"({record['sampled']} of {record.get('total_matches', 0)} matches sampled)")
             coverage.append(record)
+            progress("GitHub queries", index + 1, query_count, 25)
 
         # Baselines are checked separately; mature tools needn't have been created this month.
         catalog = read_json(root / "state/catalog.json", {})
         queue = read_json(root / "state/review_queue.json", {})
         failed_watchlist = {}
         watchlist_reuses = 0
+        watchlist = []
+        known_tools = {**queue, **catalog}
         for category in categories:
             repositories = list(category.get("seeds", []))
-            for key, previous in {**queue, **catalog}.items():
+            for key, previous in known_tools.items():
                 if key.startswith("github:") and category["id"] in previous.get("profile", previous).get("categories", []):
                     repositories.append(key.removeprefix("github:"))
-            for repository in dict.fromkeys(repositories):
-                key = "github:" + repository.lower()
-                if key in candidates:
-                    merge({"full_name": repository, "html_url": candidates[key]["url"]}, category["id"], "watchlist")
-                    continue
-                if key in failed_watchlist:
-                    watchlist_reuses += 1
-                    warnings.append(f"Watchlist {repository}: {failed_watchlist[key]} (earlier attempt in this observation)")
-                    continue
+            watchlist.extend((category["id"], repository) for repository in dict.fromkeys(repositories))
+        progress("Watchlist checks", 0, len(watchlist), 100)
+        for index, (category_id, repository) in enumerate(watchlist, 1):
+            key = "github:" + repository.lower()
+            if key in candidates:
+                merge({"full_name": repository, "html_url": candidates[key]["url"]}, category_id, "watchlist")
+            elif key in failed_watchlist:
+                watchlist_reuses += 1
+                warnings.append(f"Watchlist {repository}: {failed_watchlist[key]} (earlier attempt in this observation)")
+            else:
                 try:
-                    repo = client.get("https://api.github.com/repos/" + repository)
-                    merge(repo, category["id"], "watchlist")
+                    repo, _ = redact_source_json(client.get("https://api.github.com/repos/" + repository))
+                    merge(repo, category_id, "watchlist")
                 except SourceError as error:
                     failed_watchlist[key] = str(error)
                     warnings.append(f"Watchlist {repository}: {error}")
+            progress("Watchlist checks", index, len(watchlist), 100)
 
         models = []
-        for pipeline in plan["huggingface_pipelines"]:
-            url = "https://huggingface.co/api/models?" + urlencode({
-                "pipeline_tag": pipeline, "sort": "lastModified", "direction": -1,
-                "limit": config.get("model_items_per_pipeline", 10), "full": "true", "cardData": "true",
-            })
-            record = {"provider": "huggingface", "category": pipeline, "url": url, "checked_at": now()}
-            try:
-                payload = client.get(url)
-                write_json(folder / "queries" / f"hf-{pipeline}.json", payload)
-                for model in payload:
-                    modified = model.get("lastModified") or model.get("last_modified") or ""
-                    if modified[:10] < cutoff:
-                        continue
-                    models.append({"id": model.get("id"), "url": "https://huggingface.co/" + model["id"],
-                                   "pipeline": pipeline, "last_modified": modified,
-                                   "downloads": model.get("downloads", 0), "likes": model.get("likes", 0),
-                                   "license": (model.get("cardData") or {}).get("license", "unknown"),
-                                   "gated": model.get("gated", False),
-                                   "status": "model-card-and-software-license-review-required"})
-                record.update(status="ok", sampled=len(payload))
-            except SourceError as error:
-                record.update(status="failed", error=str(error), sampled=0)
-                warnings.append(f"Hugging Face {pipeline}: {error}")
+        model_count = len(plan["huggingface_pipelines"])
+        progress("Model tasks", 0, model_count, 5)
+        for index, pipeline in enumerate(plan["huggingface_pipelines"], 1):
+            record, leads = model_search(client, pipeline, cutoff, folder,
+                                         config.get("model_items_per_pipeline", 10))
+            models.extend(leads)
+            if record.get("error"):
+                warnings.append(f"Hugging Face {pipeline}: {record['error']}")
             coverage.append(record)
+            progress("Model tasks", index, model_count, 5)
 
         enriched = set()
         for category in categories:
@@ -257,29 +312,23 @@ def collect(day=None, root=ROOT, client=None, plan_path=None):
             # Keep emerging projects even when established repositories have more stars.
             emerging = [item for item in pool if (item.get("created_at") or "")[:10] >= cutoff]
             enriched.update(item["id"] for item in emerging[:config.get("emerging_per_category", 1)])
-        enriched.update(key for key in {**queue, **catalog} if key in candidates)
+        enriched.update(known_tools.keys() & candidates.keys())
 
         catalog = read_json(root / "state/catalog.json", {})
-        for key in sorted(enriched):
-            if key not in candidates:
-                continue
+        evidence_keys = sorted(enriched.intersection(candidates))
+        progress("Repository evidence", 0, len(evidence_keys), 100)
+        for index, key in enumerate(evidence_keys, 1):
             item = candidates[key]
             repository = item["repository"]
             base = "https://api.github.com/repos/" + repository
             try:
                 readme = client.get(base + "/readme", allow_missing=True)
                 if readme:
-                    value = repository_document(client, readme)
-                    path = folder / "evidence" / (repository.replace("/", "__") + ".md")
-                    write_text(path, value)
-                    item["readme_path"] = str(path.relative_to(root))
-                    item["readme_sha256"] = hashlib.sha256(value.encode()).hexdigest()
-                    item["evidence"].append({"title": "Official README", "url": readme["html_url"],
-                                             "blob_sha": readme.get("sha"), "checked_at": now()})
+                    _archive_readme(root, folder, item, client, readme)
                 releases = client.get(base + "/releases?per_page=1")
                 releases = [release for release in releases if not release.get("draft")]
                 if releases:
-                    release = releases[0]
+                    release, _ = redact_source_json(releases[0])
                     item["latest_release"] = {"tag": release.get("tag_name"), "name": release.get("name"),
                                               "published_at": release.get("published_at"),
                                               "prerelease": release.get("prerelease", False),
@@ -289,13 +338,15 @@ def collect(day=None, root=ROOT, client=None, plan_path=None):
                 commits = client.get(base + "/commits?per_page=1")
                 if commits:
                     item["head_sha"] = commits[0]["sha"]
-                    item["evidence"].append({"title": "Latest default-branch commit", "url": commits[0]["html_url"], "checked_at": now()})
+                    commit_url, _ = redact_source_text(commits[0]["html_url"])
+                    item["evidence"].append({"title": "Latest default-branch commit", "url": commit_url, "checked_at": now()})
                 item["source_fingerprint"] = fingerprint(item)
                 item["novelty"] = novelty(item, catalog.get(key), cutoff)
             except SourceError as error:
                 item["collection_warning"] = str(error)
                 item["novelty"] = novelty(item, catalog.get(key), cutoff)
                 warnings.append(f"Evidence {repository}: {error}")
+            progress("Repository evidence", index, len(evidence_keys), 100)
 
         for item in candidates.values():
             item["discovery_priority"] = priority_score(item)
@@ -311,8 +362,10 @@ def collect(day=None, root=ROOT, client=None, plan_path=None):
                   "note": "Search is a bounded sample. Stars and recent pushes are discovery signals, not verified quality or meaningful upgrades."}
         if hasattr(client, "usage"):
             result["request_usage"] = dict(client.usage, watchlist_reuses=watchlist_reuses)
+        progress("Saving the observation and catalog", 0, 1, 1)
         write_json(folder / "discovery.json", result)
         update_discovery_catalog(root, day, ordered)
+        progress("Saving the observation and catalog", 1, 1, 1)
         return result
 
 
@@ -335,20 +388,17 @@ def add_repository(repository, categories, day=None, root=ROOT, client=None):
             raise ValueError("Specify category IDs from this day's search plan")
         client = client or Client(cache_dir=root / "state/http-cache")
         base = "https://api.github.com/repos/" + repository
-        item = normalize_repo(client.get(base))
+        metadata, _ = redact_source_json(client.get(base))
+        item = normalize_repo(metadata)
         previous = next((c for c in discovery["candidates"] if c["id"] == item["id"]), {})
         item["categories"] = list(dict.fromkeys(previous.get("categories", []) + categories))
         item["discovered_by"] = ["supplementary-primary-source-web-research"]
         readme = client.get(base + "/readme")
-        text = repository_document(client, readme)
-        path = folder / "evidence" / (item["repository"].replace("/", "__") + ".md")
-        write_text(path, text)
-        item.update(readme_path=str(path.relative_to(root)), readme_sha256=hashlib.sha256(text.encode()).hexdigest())
-        item["evidence"].append({"title": "Official README", "url": readme["html_url"], "blob_sha": readme["sha"], "checked_at": now()})
+        _archive_readme(root, folder, item, client, readme)
         releases = client.get(base + "/releases?per_page=1")
         releases = [release for release in releases if not release.get("draft")]
         if releases:
-            release = releases[0]
+            release, _ = redact_source_json(releases[0])
             item["latest_release"] = {"tag": release["tag_name"], "name": release.get("name"),
                                       "published_at": release.get("published_at"), "prerelease": release.get("prerelease", False),
                                       "url": release["html_url"], "notes": (release.get("body") or "")[:16000]}
@@ -388,10 +438,13 @@ def review_license(repository, spdx, note, day=None, root=ROOT, client=None):
         client = client or Client(cache_dir=root / "state/http-cache")
         license_data = client.get("https://api.github.com/repos/" + item["repository"] + "/license")
         license_text = repository_document(client, license_data)
+        if has_credential_material(license_text):
+            raise ValueError("Software license contains credential-shaped text. Review a clean official grant.")
         evidence_path = root / "research" / day / "evidence" / (item["repository"].replace("/", "__") + "__LICENSE.txt")
         write_text(evidence_path, license_text)
-        item["license_review"] = {"original_spdx": item["code_license"], "reviewed_spdx": spdx, "note": note,
-                                  "url": license_data["html_url"], "checked_at": now(),
+        item["license_review"] = {"original_spdx": item["code_license"], "reviewed_spdx": spdx,
+                                  "note": redact_source_text(note)[0],
+                                  "url": redact_source_text(license_data["html_url"])[0], "checked_at": now(),
                                   "path": str(evidence_path.relative_to(root)), "sha256": hashlib.sha256(license_text.encode()).hexdigest()}
         item.update(code_license=spdx, license_status="open-source-license-reviewed")
         item["source_fingerprint"] = fingerprint(item)

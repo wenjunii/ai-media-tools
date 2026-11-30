@@ -24,6 +24,9 @@ no private destination or credentials. Use the existing single chat automation.
    Execute all configured terms in all lanes: the default is 189 GitHub queries
    across 30 fields plus 13 model tasks. A pilot subset is insufficient. Do not
    call a completed attempt exhaustive or claim a failed source was searched.
+   Use `retry-search --progress` before sealing when an incomplete repository
+   query or failed model task can be retried. Record follow-up outcomes alongside
+   the original `verify-search` figures.
 3. Supplement every observed field with current primary-source web research.
    Search GitLab, Codeberg, SourceHut, package registries, creative plugins,
    official project sites, demos/releases, research with released code and

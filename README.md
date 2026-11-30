@@ -56,10 +56,11 @@ repository are [free](https://docs.github.com/en/billing/concepts/product-billin
 API limits, transfers and artifact storage are separate concerns.
 
 Local cleanup now runs through that same daily automation after successful
-completion. It removes stale temporary/bytecode files, HTTP-cache entries unused
-for 60 days, and metadata working copies older than seven days only when every
-record is recoverable from retained sealed queries. Reports, source evidence,
-catalogs, receipts, settings and PC media stay intact. Preview with
+completion. It removes stale temporary files and bytecode, including CPython
+caches in completed research working folders with matching retained source.
+It expires HTTP-cache entries unused for 60 days and removes metadata working
+copies older than seven days when every record matches a sealed query. Reports,
+source evidence, catalogs, receipts, settings and PC media stay intact. Preview with
 `python3 -m media_scout cleanup`; apply with `python3 -m media_scout cleanup --apply`.
 See the [cleanup policy and safeguards](docs/CLEANUP.md).
 Immediately before deletion, cleanup rechecks recovery state, the sealed archive
@@ -301,10 +302,13 @@ is retained for subsequent review, including earlier pilot discoveries.
 `plan` previews the full plan without collecting sources; `verify-search` checks
 that every planned GitHub query and model task was attempted. Missing attempts
 block new report builds. Connection drops and incomplete HTTP bodies become
-explicit source failures, so collection can continue and retain the gap without
-silently using stale evidence or retrying the request. Failed, partial and truncated
-sources are explicitly counted as coverage gaps; an attempted query is not proof
-of complete results.
+explicit source failures. For an unsealed edition, `retry-search --progress`
+can revisit failed or partial GitHub searches and failed Hugging Face tasks
+using the saved query and limits. Each follow-up has a separate receipt and
+SHA-256 checks for its archived responses. Repository candidates join the
+review backlog, and returned model cards stay in the retry evidence folder.
+Use the original coverage and the supplemental counts to disclose failures
+and bounded results.
 Reports and the library distinguish raw candidates, screened discoveries and
 complete profiles.
 
@@ -366,8 +370,15 @@ network errors never fall back to old evidence. Search queries always run live.
 `discover` reuses a direct HTTPS connection across serial GitHub repository
 reads when the server keeps it open. Search requests, proxy traffic and other
 source hosts use the standard HTTPS path.
-`discover` prints `request_usage` counters for new observations, also saved in
-the local discovery JSON. No credentials or request headers enter this cache.
+`discover --progress` prints counts for queries, watchlist checks, model tasks and
+repository evidence to stderr as they finish. The final JSON on stdout includes
+`request_usage` counters, also saved in the local observation.
+
+Collection removes recognized credential-shaped text and signed URL queries
+from source snapshots before writing. A redacted README retains its source
+digest and replacement count. Software license review requires the complete
+official grant. Cache checks include decoded GitHub documents, and
+`cache_privacy_skips` counts bodies or validators passed over by those checks.
 
 Publication also requires Git, the GitHub CLI (`gh`), and write access to the
 configured repository. For your own fork, update `github_sync.repository` in
@@ -405,9 +416,10 @@ python3 -m media_scout doctor
 python3 -m media_scout status
 python3 -m media_scout plan
 python3 -m media_scout review-backlog
-python3 -m media_scout discover
+python3 -m media_scout discover --progress
 # Optional: discover --plan research/YYYY-MM-DD/search-plan.json
 python3 -m media_scout verify-search
+# For failed or partial searches, run retry-search --progress before sealing.
 # The research agent now writes research/YYYY-MM-DD/editorial.json.
 python3 -m media_scout build --editorial research/YYYY-MM-DD/editorial.json
 python3 -m media_scout verify --date YYYY-MM-DD
