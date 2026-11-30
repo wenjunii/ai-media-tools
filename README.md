@@ -366,8 +366,15 @@ network errors never fall back to old evidence. Search queries always run live.
 `discover` reuses a direct HTTPS connection across serial GitHub repository
 reads when the server keeps it open. Search requests, proxy traffic and other
 source hosts use the standard HTTPS path.
-`discover` prints `request_usage` counters for new observations, also saved in
-the local discovery JSON. No credentials or request headers enter this cache.
+`discover --progress` prints counts for queries, watchlist checks, model tasks and
+repository evidence to stderr as they finish. The final JSON on stdout includes
+`request_usage` counters, also saved in the local observation.
+
+Collection removes recognized credential-shaped text and signed URL queries
+from source snapshots before writing. A redacted README retains its source
+digest and replacement count. Software license review requires the complete
+official grant. Cache checks include decoded GitHub documents, and
+`cache_privacy_skips` counts bodies or validators passed over by those checks.
 
 Publication also requires Git, the GitHub CLI (`gh`), and write access to the
 configured repository. For your own fork, update `github_sync.repository` in
@@ -405,7 +412,7 @@ python3 -m media_scout doctor
 python3 -m media_scout status
 python3 -m media_scout plan
 python3 -m media_scout review-backlog
-python3 -m media_scout discover
+python3 -m media_scout discover --progress
 # Optional: discover --plan research/YYYY-MM-DD/search-plan.json
 python3 -m media_scout verify-search
 # The research agent now writes research/YYYY-MM-DD/editorial.json.

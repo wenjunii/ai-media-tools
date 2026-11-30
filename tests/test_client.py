@@ -171,6 +171,35 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(client.usage["not_modified"], 1)
         self.assertEqual(client.usage["downloaded_bytes"], 0)
 
+    def test_cache_skips_credential_shaped_text_in_metadata_and_inline_documents(self):
+        placeholder = "fixture" + "-provider-value"
+        document = f'PROVIDER_API_KEY="{placeholder}"'.encode()
+        cases = (
+            {"description": document.decode()},
+            {"config": {"api_key": placeholder}},
+            {"encoding": "base64", "content": base64.b64encode(document).decode()},
+            {"download_url": "https://example.org/snapshot?X-Amz-Signature=" + placeholder},
+        )
+        for source in cases:
+            with self.subTest(fields=tuple(source)):
+                client = self.client(Reply(self.url, json.dumps(source).encode()))
+                self.assertEqual(client.get(self.url), source)
+                self.assertFalse(self.cache.exists())
+                self.assertEqual(client.usage["cache_privacy_skips"], 1)
+
+    def test_credential_shaped_legacy_cache_requires_a_live_read_without_its_validator(self):
+        self.warm()
+        path = next(self.cache.glob("*.json"))
+        previous = json.loads(path.read_text())
+        original = json.dumps({"notes": "ghp_" + "p" * 40}).encode()
+        previous.update(body=base64.b64encode(original).decode(), sha256=hashlib.sha256(original).hexdigest())
+        path.write_text(json.dumps(previous))
+        client = self.client(Reply(self.url, self.raw, '"fresh"'))
+        self.assertEqual(client.get(self.url), json.loads(self.raw))
+        self.assertIsNone(self.requests[-1].get_header("If-none-match"))
+        self.assertEqual(client.usage["cache_privacy_skips"], 1)
+        self.assertEqual(base64.b64decode(json.loads(path.read_text())["body"]), self.raw)
+
     def test_changed_response_replaces_cache_and_next_request_uses_new_validator(self):
         self.warm()
         new = b'{"content":"new documentation"}'

@@ -37,9 +37,11 @@ second raw-file download. Missing, partial or invalid inline content falls back
 to the official download URL. Every new profile or screened lead still needs the
 complete archived license and an explicit editorial review.
 
-Cache files contain response bodies, URLs, hashes and validators, never tokens or
-request headers. A corrupt/unreadable cache causes an ordinary live request.
-Cache write failures do not discard a successful live response. Timeouts,
+Cache files contain response bodies, URLs, hashes and validators. Request
+authentication stays in memory. Cache writes and reuse check response fields,
+validators and decoded inline documents for credential-shaped material. A
+rejected or unreadable cache entry triggers an ordinary live request. Cache
+write failures do not discard a successful live response. Timeouts,
 authorization failures, rate limits, 404s and server errors never authorize stale
 evidence. The cache can be removed while Scout is idle; it will repopulate.
 It is separate from archived evidence and never enters Git or a public report.
@@ -107,6 +109,8 @@ For new observations, `discover` prints `request_usage`, also stored in
 - `inline_documents`: complete document bodies used without a raw-file download.
 - `watchlist_reuses`: repeated failed watchlist reads avoided within the observation.
 - `cache_errors`: invalid/unreadable or unwritable cache entries.
+- `cache_privacy_skips`: cache writes or cached reads skipped because the
+  response or its validator contained credential-shaped text.
 
 These are collector-only counters; supplemental research, later `add-repository`
 or `review-license` commands, publication and browser traffic are not included.

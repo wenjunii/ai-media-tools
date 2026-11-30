@@ -14,6 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
+from .source_content import has_credential_material, redact_source_json
 from .storage import write_json
 
 MAX_RESPONSE_BYTES = 2_000_000
@@ -21,6 +22,25 @@ MAX_RESPONSE_BYTES = 2_000_000
 
 class SourceError(RuntimeError):
     pass
+
+
+def _inline_content(metadata):
+    if isinstance(metadata, dict) and metadata.get("encoding") == "base64":
+        content = metadata.get("content")
+        if isinstance(content, str):
+            try:
+                return base64.b64decode("".join(content.split()), validate=True)
+            except ValueError:
+                pass
+    return None
+
+
+def _private_response(value, etag):
+    if has_credential_material(etag) or redact_source_json(value)[1]:
+        return True
+    # The Contents API can hide a README or license in a base64 JSON field.
+    inline = _inline_content(value)
+    return inline is not None and has_credential_material(inline.decode("utf-8", errors="replace"))
 
 
 class SafeRedirect(HTTPRedirectHandler):
@@ -88,7 +108,7 @@ class Client:
         self.usage = {"network_requests": 0, "conditional_requests": 0,
                       "not_modified": 0, "downloaded_bytes": 0,
                       "inline_documents": 0, "cache_errors": 0,
-                      "github_connection_reuses": 0}
+                      "github_connection_reuses": 0, "cache_privacy_skips": 0}
         self._github_https = _GitHubHTTPSHandler(self.usage) if reuse_github_connection else None
         handlers = [SafeRedirect()]
         if self._github_https is not None:
@@ -129,6 +149,9 @@ class Client:
             # Check JSON before making a conditional request; a bad cache becomes
             # an ordinary live fetch, never a stale-data fallback.
             value = json.loads(raw.decode("utf-8", errors="replace"))
+            if _private_response(value, etag):
+                self.usage["cache_privacy_skips"] += 1
+                return None
             # Housekeeping expires unused cache entries, not frequently reused
             # validators. This changes no evidence or freshness requirement.
             try:
@@ -142,9 +165,12 @@ class Client:
             self.usage["cache_errors"] += 1
             return None
 
-    def _save_cache(self, path, url, raw, etag):
+    def _save_cache(self, path, url, raw, value, etag):
         if path is None or not isinstance(etag, str) or not re.fullmatch(
                 r'(?:W/)?"[\x21\x23-\x7e]{1,512}"', etag):
+            return
+        if _private_response(value, etag):
+            self.usage["cache_privacy_skips"] += 1
             return
         try:
             write_json(path, {"version": 1, "url": url, "etag": etag,
@@ -189,7 +215,7 @@ class Client:
                 result = json.loads(value) if json_response else value
                 # A redirected response's validator belongs to the other URL.
                 if response.geturl() == url:
-                    self._save_cache(cache_path, url, raw, response.headers.get("ETag"))
+                    self._save_cache(cache_path, url, raw, result, response.headers.get("ETag"))
                 return result
         except HTTPError as error:
             if error.code == 304 and cached and error.filename == url:
@@ -208,17 +234,13 @@ class Client:
 
 def repository_document(client, metadata):
     """Use the complete Contents API body when its Git blob hash verifies."""
-    if metadata.get("encoding") == "base64" and isinstance(metadata.get("content"), str):
-        try:
-            raw = base64.b64decode("".join(metadata["content"].split()), validate=True)
-            blob = b"blob " + str(len(raw)).encode() + b"\0" + raw
-            if (len(raw) <= MAX_RESPONSE_BYTES and metadata.get("size") == len(raw)
-                    and metadata.get("sha") == hashlib.sha1(blob).hexdigest()):
-                if hasattr(client, "usage"):
-                    client.usage["inline_documents"] += 1
-                return raw.decode("utf-8", errors="replace")
-        except ValueError:
-            pass
+    raw = _inline_content(metadata)
+    if raw is not None and len(raw) <= MAX_RESPONSE_BYTES and metadata.get("size") == len(raw):
+        blob = b"blob " + str(len(raw)).encode() + b"\0" + raw
+        if metadata.get("sha") == hashlib.sha1(blob).hexdigest():
+            if hasattr(client, "usage"):
+                client.usage["inline_documents"] += 1
+            return raw.decode("utf-8", errors="replace")
     url = metadata.get("download_url")
     if not url:
         raise SourceError("Complete repository document was not available")
