@@ -149,7 +149,8 @@ Use `-RunDirectory` to require a specific run. Both modes require a current
 automated pass and matching run ID, video hash and storyboard hash. `-Check`
 shows the matched directory and proposed decision without saving feedback.
 Imported feedback is saved in `qa/creator-review.json`;
-replaced reviews are retained under `qa/creator-review-history/`. Status reports
+replaced reviews are retained under `qa/creator-review-history/`. Use `history`
+to see the status of an older draft and `status` for the latest draft. They report
 `pending`, `passed`, `needs_changes`, `stale` or `invalid` separately from the
 automated checks and agent playback evidence. Revisions need a new creator review.
 The review is your recorded judgment, not proof of rights or publishing approval.
