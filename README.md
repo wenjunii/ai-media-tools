@@ -14,7 +14,8 @@ Use `history` to inspect past runs and `revise` to edit narration
 and captions using preserved app output. Add `-InputImage "path\to\artwork.png"`
 to `run` to use your own PNG/JPEG illustration, with the original preserved.
 Use `package` to create an offline review folder with the video, subtitles and
-checklist; `review -ReviewFile` records your feedback against that exact draft.
+checklist. `review -ReviewFile` finds the draft named in your feedback, even
+after a newer run. Add `-Check` to preview the match before saving.
 Installed PC demos use the local `public/library.json` snapshot and make no
 automatic library download. Use `-LibraryFile` with `run` for a supplied local
 snapshot. PC development and checks stay local; batch source sync when requested.

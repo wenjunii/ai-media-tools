@@ -134,17 +134,21 @@ subtitles. Mark the checks you completed, choose **Review passed** or
 **Needs changes**, add notes if helpful, and save `review.json`. Passing requires
 all four checks; **Needs changes** can be saved with incomplete checks.
 
-Import the downloaded file from PowerShell at the repository root:
+Check or import the downloaded file from PowerShell at the repository root.
 
 ```powershell
+# Optional preview of the matching run and decision.
+.\pc_demo\demo.ps1 review -ReviewFile "$env:USERPROFILE\Downloads\review.json" -Check
 .\pc_demo\demo.ps1 review -ReviewFile "$env:USERPROFILE\Downloads\review.json"
 .\pc_demo\demo.ps1 status
 .\pc_demo\demo.ps1 history
 ```
 
-The import defaults to the latest completed run. Use `-RunDirectory` for the
-reviewed run if a newer draft exists. Reviews must match the exact run ID, video
-hash and storyboard hash. Imported feedback is saved in `qa/creator-review.json`;
+The review file selects the saved run it names, even when a newer draft exists.
+Use `-RunDirectory` to require a specific run. Both modes require a current
+automated pass and matching run ID, video hash and storyboard hash. `-Check`
+shows the matched directory and proposed decision without saving feedback.
+Imported feedback is saved in `qa/creator-review.json`;
 replaced reviews are retained under `qa/creator-review-history/`. Status reports
 `pending`, `passed`, `needs_changes`, `stale` or `invalid` separately from the
 automated checks and agent playback evidence. Revisions need a new creator review.

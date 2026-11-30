@@ -29,9 +29,10 @@ def main():
     verify.add_argument('--run', help='Run directory; defaults to the latest completed local draft')
     package = sub.add_parser('package', help='Create a local creator-review package from a verified draft')
     package.add_argument('--run', help='Source run; defaults to the latest completed draft')
-    review = sub.add_parser('review', help='Import an explicit creator review for the exact saved draft')
-    review.add_argument('--run', help='Reviewed run; defaults to the latest completed draft')
+    review = sub.add_parser('review', help='Check or import a creator review for its saved draft')
+    review.add_argument('--run', help='Expect this run directory; defaults to the run named in the review file')
     review.add_argument('--review-file', required=True, help='review.json downloaded from the local package review page')
+    review.add_argument('--check', action='store_true', help='Validate the file and show its matching draft without importing')
     args = parser.parse_args()
     if args.action == 'preflight':
         from .preflight import inspect_preflight, format_preflight
@@ -54,9 +55,12 @@ def main():
         from .package import export_package
         print(json.dumps(export_package(resolve_run(args.run)), indent=2))
     elif args.action == 'review':
-        from .common import resolve_run
         from .creator_review import import_creator_review
-        print(json.dumps(import_creator_review(resolve_run(args.run), args.review_file), indent=2))
+        try:
+            result = import_creator_review(args.run, args.review_file, check_only=args.check)
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError) as error:
+            parser.exit(2, f'Creator review error. {error}\n')
+        print(json.dumps(result, indent=2))
     elif args.action == 'setup':
         from .setup_runtime import setup
         setup()

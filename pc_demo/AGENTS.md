@@ -62,7 +62,8 @@ status. A local Git commit does not use GitHub. Preserve protected CI when synci
   inventory in the run. Preserve earlier packages and export failures.
 - Keep explicit creator feedback separate from agent playback/visual evidence.
   Import only the creator's submitted review for the exact run, video and
-  storyboard. Preserve prior reviews. Never mark creator listening or approval
+  storyboard. Resolve it by the recorded ID among saved runs. Support a read-only
+  check of the match and preserve prior reviews. Never mark creator listening or approval
   complete from automated checks or agent testing; use synthetic fixtures for
   review-import tests. A passed review does not enable publishing.
 - Show actual generated output first. Label comparisons and editorial motion.

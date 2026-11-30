@@ -328,3 +328,26 @@ Reproduce on this PC with automatic device selection:
 Validation covered 285 Python tests under WSL (two Windows font checks skipped
 there), all 81 native Windows PC tests, 44 JavaScript tests, compilation, and
 the public archive verification.
+
+## Creator review routing (2026-11-30)
+
+The PowerShell launcher checked a synthetic review for the October artwork
+revision while the November 27 draft was current. `-Check` matched
+`20261013T022452579458Z-realesrgan-revision` and left both the review status
+and the latest draft intact. The first fixture used a timestamp precision the
+installed Python rejected. The browser-formatted timestamp passed. Actual
+import and mismatched paths were exercised with temporary test runs.
+
+A fresh review package is in
+`.local/packages/20261130T202614048381Z-review/`. It contains the verified
+November 27 draft, with the same video SHA-256 as the source. All six files
+match the manifest, and the previous package remains available. Export used
+the saved video and storyboard. Creator feedback is pending.
+
+After completing the checklist in `review.html`, check where the downloaded
+file will be saved, then import it with the same command without `-Check`.
+
+```powershell
+.\pc_demo\demo.ps1 review -ReviewFile "C:\path\to\review.json" -Check
+.\pc_demo\demo.ps1 review -ReviewFile "C:\path\to\review.json"
+```
