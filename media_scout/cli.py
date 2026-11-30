@@ -22,6 +22,10 @@ from .weekly import weekly_quality
 from .cleanup import cleanup
 
 
+def _discover_progress(phase, completed, total):
+    print(f"{phase} {completed}/{total}", file=sys.stderr, flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Open-ended open-source AI discovery for all digital media")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -30,6 +34,8 @@ def main():
         command.add_argument("--date")
         if name in {"plan", "discover"}:
             command.add_argument("--plan", type=Path, help="Additional daily fields and queries")
+        if name == "discover":
+            command.add_argument("--progress", action="store_true", help="Print collection phase counts to stderr")
         if name == "plan":
             command.add_argument("--full", action="store_true")
         if name in {"plan", "discover", "verify-search", "status", "verify"}:
@@ -122,7 +128,8 @@ def main():
         elif args.command == "record-quality-reviews":
             output = record_quality_reviews(root, args.file, apply=args.apply)
         elif args.command == "discover":
-            result = collect(day, root=root, plan_path=args.plan)
+            result = collect(day, root=root, plan_path=args.plan,
+                             on_progress=_discover_progress if args.progress else None)
             output = {"report_date": day, "repositories": len(result["candidates"]),
                       "model_candidates": len(result["model_watchlist"]), "warnings": result["warnings"],
                       "discovery_file": str(root / "research" / day / "discovery.json")}

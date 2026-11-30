@@ -63,6 +63,25 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(len(api.calls), 1)
         self.assertEqual(len(repos), 1)
 
+    def test_query_archives_keep_coverage_and_strip_credential_shaped_source_values(self):
+        fake_token = "ghp_" + "f" * 40
+        repo = {"full_name": "a/public", "description": "Edition docs " + fake_token,
+                "homepage": "https://example.org/art?mode=preview&X-Goog-Signature=fixture",
+                "extra": {"access_token": "fixture-value", fake_token: "sensitive key"},
+                "stargazers_count": 2}
+        api = FakeSearch([{"total_count": 1, "incomplete_results": False, "items": [repo]}])
+        coverage, [candidate] = repository_search(api, self.spec, "2026-09-01", self.root, 0, 100)
+        self.assertEqual(coverage["status"], "ok")
+        self.assertEqual(coverage["source_redactions"], 4)
+        self.assertEqual(coverage["sampled"], 1)
+        page = self.root / "queries/frontier-0-page-1.json"
+        self.assertEqual(read_json(page)["items"], [candidate])
+        self.assertEqual(candidate["full_name"], repo["full_name"])
+        self.assertEqual(candidate["stargazers_count"], 2)
+        self.assertEqual(candidate["homepage"], "https://example.org/art")
+        self.assertNotIn(fake_token, page.read_text())
+        self.assertNotIn("fixture-value", page.read_text())
+
     def test_daily_plan_can_add_a_field_outside_the_starter_taxonomy(self):
         config = {"categories": [{"id": "images", "name": "Images", "queries": ["AI image"], "seeds": []}],
                   "pages_per_query": 2}
@@ -144,10 +163,16 @@ class DiscoveryTests(unittest.TestCase):
         plan_path = self.root / "search-plan.json"
         write_json(plan_path, {"report_date": "2026-10-01",
             "additional_categories": [{"id": "haptics", "name": "Tactile AI", "queries": ["AI haptic"]}]})
-        observation = collect("2026-10-01", self.root, source, plan_path)
+        progress = []
+        observation = collect("2026-10-01", self.root, source, plan_path,
+                              on_progress=lambda *event: progress.append(event))
         self.assertEqual(len(observation["candidates"]), 1)
         self.assertEqual(set(observation["candidates"][0]["categories"]), {"frontier", "haptics"})
         self.assertEqual(len(read_json(self.root / "state/discovery_catalog.json")), 1)
+        self.assertEqual(progress[0], ("GitHub queries", 0, 6))
+        self.assertIn(("GitHub queries", 6, 6), progress)
+        self.assertIn(("Repository evidence", 1, 1), progress)
+        self.assertEqual(progress[-1], ("Saving the observation and catalog", 1, 1))
         calls = len(source.calls)
         self.assertEqual(collect("2026-10-01", self.root, source, plan_path), observation)
         self.assertEqual(len(source.calls), calls)
@@ -258,6 +283,38 @@ class DailyComparisonTests(unittest.TestCase):
                 self.assertEqual(discovery["candidates"][0]["novelty"], "source-comparison-pending")
                 self.assertEqual(self.review()["novelty"], "source-changed-review-required")
                 setattr(self, changed_source, original)
+
+    def test_redacted_readme_stays_verifiable_in_daily_and_supplementary_collection(self):
+        placeholder = "fixture" + "-provider-value"
+        self.readme += f'\nPROVIDER_API_KEY="{placeholder}"\n'
+        raw_hash = hashlib.sha256(self.readme.encode()).hexdigest()
+        published = read_json(self.root / "state/catalog.json")
+        published[self.key]["source_fingerprint"] = fingerprint({
+            "readme_sha256": raw_hash, "head_sha": "head001", "code_license": "MIT",
+            "license_review": {"sha256": hashlib.sha256(self.license.encode()).hexdigest()},
+        })
+        write_json(self.root / "state/catalog.json", published)
+        daily = collect(self.day, self.root, self)["candidates"][0]
+        added = add_repository(self.repository, ["images"], self.day, self.root, self)
+        for item in (daily, added):
+            self.assertEqual(item["readme_redaction"], {"source_sha256": raw_hash, "replacements": 1})
+            snapshot = (self.root / item["readme_path"]).read_bytes()
+            self.assertEqual(item["readme_sha256"], hashlib.sha256(snapshot).hexdigest())
+            self.assertNotIn(placeholder.encode(), snapshot)
+            self.assertIn(b"Official documentation", snapshot)
+            self.assertEqual(item["evidence"][0]["blob_sha"], "blob")
+        self.assertEqual(self.review()["novelty"], "unchanged")
+
+    def test_credential_shaped_license_text_blocks_review_without_altering_existing_evidence(self):
+        collect(self.day, self.root, self)
+        reviewed = self.review()
+        path = self.root / reviewed["license_review"]["path"]
+        original = path.read_bytes()
+        self.license += "\n" + "ghp_" + "l" * 40
+        with self.assertRaisesRegex(ValueError, "credential-shaped"):
+            self.review()
+        self.assertEqual(path.read_bytes(), original)
+        self.assertEqual(self.candidate(), reviewed)
 
     def test_draft_release_is_not_an_update_in_either_collection_path(self):
         self.draft_release = True
