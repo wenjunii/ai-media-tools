@@ -96,7 +96,7 @@ class PackageTests(unittest.TestCase):
         original_files = {path.name: path.read_bytes() for path in package.iterdir()}
         latest = check_package()
         self.assertTrue(latest['passed'])
-        self.assertEqual(latest['directory'], str(package))
+        self.assertEqual(latest['directory'], str(package.resolve()))
         self.assertEqual(latest['run_id'], self.run.name)
         self.assertEqual(latest['video_sha256'], sha256(self.run / 'draft.mp4'))
         self.assertEqual(latest['files'], dict.fromkeys(PACKAGE_FILES, 'match'))
@@ -105,7 +105,7 @@ class PackageTests(unittest.TestCase):
         shutil.copytree(package, copied)
         with patch('pc_demo.package.LOCAL', copied / 'unavailable'), patch(
                 'pc_demo.package.draft_status', side_effect=AssertionError('Package check should not need the source run')):
-            self.assertEqual(check_package(copied), {**latest, 'directory': str(copied)})
+            self.assertEqual(check_package(copied), {**latest, 'directory': str(copied.resolve())})
         self.assertEqual({path.name: path.read_bytes() for path in copied.iterdir()}, original_files)
         self.assertEqual(pointer.read_bytes(), original_pointer)
 
