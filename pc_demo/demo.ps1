@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$true)][ValidateSet('setup','doctor','status','preflight','run','revise','history','verify','package','review','audit-git')][string]$Action,
+    [Parameter(Mandatory=$true)][ValidateSet('setup','doctor','status','preflight','run','revise','history','verify','package','check-package','review','audit-git')][string]$Action,
     [string]$RunDirectory,
     [ValidateRange(-1,16)][int]$GpuId = -1,
     [string]$Storyboard,
@@ -8,7 +8,8 @@ param(
     [string]$ReviewFile,
     [switch]$Check,
     [ValidateRange(1,10000)][int]$Limit = 20,
-    [switch]$Json
+    [switch]$Json,
+    [string]$PackageDirectory
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -39,6 +40,12 @@ if ($RunDirectory) {
     if ($RunDirectory.Contains('"')) { throw 'Invalid path.' }
     $resolvedRun = (Resolve-Path -LiteralPath $RunDirectory -ErrorAction Stop).Path.TrimEnd('\')
     $processArgs += @('--run', ('"' + $resolvedRun + '"'))
+}
+if ($PSBoundParameters.ContainsKey('PackageDirectory')) {
+    if ($Action -ne 'check-package') { throw '-PackageDirectory is only valid with check-package.' }
+    if ([string]::IsNullOrWhiteSpace($PackageDirectory) -or $PackageDirectory.Contains('"')) { throw 'Invalid package directory path.' }
+    $resolvedPackage = (Resolve-Path -LiteralPath $PackageDirectory -ErrorAction Stop).ProviderPath
+    $processArgs += @('--package-directory', ('"' + ($resolvedPackage -replace '(\\+)$', '$1$1') + '"'))
 }
 if ($Storyboard) {
     if ($Action -notin @('run','revise','preflight')) { throw '-Storyboard is only valid with run, revise or preflight.' }

@@ -60,6 +60,8 @@ status. A local Git commit does not use GitHub. Preserve protected CI when synci
 - Package only drafts with a current automated pass. Export only the MP4 and
   review materials, with hashes; keep originals, models, raw logs and machine
   inventory in the run. Preserve earlier packages and export failures.
+  Keep the package integrity check read-only and usable on transferred copies
+  with the saved manifest.
 - Keep explicit creator feedback separate from agent playback/visual evidence.
   Import only the creator's submitted review for the exact run, video and
   storyboard. Resolve it by the recorded ID among saved runs. Support a read-only

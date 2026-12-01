@@ -8,10 +8,11 @@ import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
+from pc_demo.__main__ import main
 from pc_demo.common import read_json, sha256, write_json
 from pc_demo.captions import caption_text, transcript_text
 from pc_demo.creator_review import creator_review_state, import_creator_review, review_identity, validate_review
-from pc_demo.package import PACKAGE_FILES, export_package
+from pc_demo.package import PACKAGE_FILES, check_package, export_package
 from pc_demo.status import VERIFIED_ARTIFACTS, draft_status
 
 
@@ -87,6 +88,61 @@ class PackageTests(unittest.TestCase):
         self.assertNotEqual(first, second)
         self.assertEqual(read_json(self.local / 'latest-package.json')['directory'], str(second))
         self.assertEqual((first / 'package.json').read_bytes(), first_receipt)
+
+    def test_check_package_uses_the_latest_export_or_an_independent_copy(self):
+        package = self.package()
+        pointer = self.local / 'latest-package.json'
+        original_pointer = pointer.read_bytes()
+        original_files = {path.name: path.read_bytes() for path in package.iterdir()}
+        latest = check_package()
+        self.assertTrue(latest['passed'])
+        self.assertEqual(latest['directory'], str(package.resolve()))
+        self.assertEqual(latest['run_id'], self.run.name)
+        self.assertEqual(latest['video_sha256'], sha256(self.run / 'draft.mp4'))
+        self.assertEqual(latest['files'], dict.fromkeys(PACKAGE_FILES, 'match'))
+
+        copied = pathlib.Path(self.temp.name) / 'Review copy on another drive'
+        shutil.copytree(package, copied)
+        with patch('pc_demo.package.LOCAL', copied / 'unavailable'), patch(
+                'pc_demo.package.draft_status', side_effect=AssertionError('Package check should not need the source run')):
+            self.assertEqual(check_package(copied), {**latest, 'directory': str(copied.resolve())})
+        self.assertEqual({path.name: path.read_bytes() for path in copied.iterdir()}, original_files)
+        self.assertEqual(pointer.read_bytes(), original_pointer)
+
+    def test_check_package_names_changed_and_missing_files_and_exits_nonzero(self):
+        package = self.package()
+        (package / 'captions.srt').write_text('changed captions')
+        (package / 'transcript.txt').unlink()
+        output = io.StringIO()
+        with patch('sys.argv', ['pc_demo', 'check-package', '--package-directory', str(package)]):
+            with contextlib.redirect_stdout(output), self.assertRaises(SystemExit) as failure:
+                main()
+        self.assertEqual(failure.exception.code, 2)
+        result = json.loads(output.getvalue())
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['files']['captions.srt'], 'sha256 mismatch')
+        self.assertEqual(result['files']['transcript.txt'], 'missing or not a regular file')
+        self.assertEqual(result['files']['draft.mp4'], 'match')
+
+    def test_check_package_rejects_invalid_manifests_and_failed_exports(self):
+        package = self.package()
+        manifest = package / 'package.json'
+        record = read_json(manifest)
+        cases = (
+            ({'schema_version': True}, 'version 1'),
+            ({'files': {**record['files'], '../unknown.txt': '0' * 64}}, 'six exported review files'),
+            ({'files': {**record['files'], 'captions.vtt': 'bad digest'}}, 'valid SHA-256'),
+            ({'video_sha256': '0' * 64}, 'video hash'),
+        )
+        for changes, message in cases:
+            with self.subTest(message=message):
+                write_json(manifest, {**record, **changes})
+                with self.assertRaisesRegex(ValueError, message):
+                    check_package(package)
+        write_json(manifest, record)
+        write_json(package / 'failure.json', {'status': 'failed'})
+        with self.assertRaisesRegex(ValueError, 'Package export failed'):
+            check_package(package)
 
     def test_modified_draft_is_rejected_before_export(self):
         (self.run / 'draft.mp4').write_bytes(b'changed video')
