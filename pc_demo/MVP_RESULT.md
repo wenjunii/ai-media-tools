@@ -351,3 +351,21 @@ file will be saved, then import it with the same command without `-Check`.
 .\pc_demo\demo.ps1 review -ReviewFile "C:\path\to\review.json" -Check
 .\pc_demo\demo.ps1 review -ReviewFile "C:\path\to\review.json"
 ```
+
+## Review package verification (2026-12-01)
+
+The Windows launcher checked all six files in the November 30 export and an
+October 17 export against their saved manifests. The November package video
+matched the November 27 verified source MP4 byte for byte. A temporary copy
+passed when selected by its path with spaces from another working directory.
+
+After a deliberate caption edit and transcript removal in that copy,
+the command returned exit code 2 and identified both files while confirming
+the video hash. The original package files and both latest pointers matched
+their pre-test hashes. The check results are saved under ignored
+`.local/dec01-package-check/launcher-smoke.json`.
+
+```powershell
+.\pc_demo\demo.ps1 check-package
+.\pc_demo\demo.ps1 check-package -PackageDirectory "D:\Review Copies\Real-ESRGAN"
+```

@@ -1,10 +1,11 @@
-"""Create a portable local review handoff from an already verified draft."""
+"""Create or check a portable local review handoff."""
 import html
 import json
 import re
 import shutil
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from .common import ROOT, LOCAL, checked_run_path, read_json, sha256, stamp, write_json
 from .captions import caption_text, write_captions
 from .creator_review import review_identity
@@ -12,6 +13,55 @@ from .status import draft_status
 from .storyboard import load_storyboard
 
 PACKAGE_FILES = ('draft.mp4', 'captions.srt', 'captions.vtt', 'transcript.txt', 'review.html', 'README.md')
+
+
+def check_package(directory=None):
+    """Compare a local or transferred package against its saved manifest."""
+    if directory is None:
+        pointer = LOCAL / 'latest-package.json'
+        if not pointer.is_file():
+            raise ValueError('No latest review package. Run package or provide --package-directory.')
+        record = read_json(pointer)
+        directory = record.get('directory') if isinstance(record, dict) else None
+        if not isinstance(directory, str) or not directory:
+            raise ValueError('Latest-package record has no valid directory')
+
+    package = Path(directory).resolve()
+    if not package.is_dir():
+        raise ValueError(f'Package directory is unavailable: {package}')
+    if (package / 'failure.json').exists():
+        raise ValueError('Package export failed. See failure.json in the package directory.')
+    manifest = package / 'package.json'
+    if manifest.is_symlink() or not manifest.is_file():
+        raise ValueError('Package directory must contain a regular package.json file')
+    record = read_json(manifest)
+    if (not isinstance(record, dict) or type(record.get('schema_version')) is not int
+            or record['schema_version'] != 1 or record.get('status') != 'complete'):
+        raise ValueError('Package manifest must be a complete version 1 record')
+    run_id = record.get('run_id')
+    hashes = record.get('files')
+    if not isinstance(run_id, str) or not run_id:
+        raise ValueError('Package manifest must include a run ID')
+    if not isinstance(hashes, dict) or set(hashes) != set(PACKAGE_FILES):
+        raise ValueError('Package manifest must list exactly the six exported review files')
+    expected_hashes = (*hashes.values(), record.get('storyboard_sha256'))
+    if any(not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest) for digest in expected_hashes):
+        raise ValueError('Package manifest must contain valid SHA-256 hashes for the files and storyboard')
+    if record.get('video_sha256') != hashes['draft.mp4']:
+        raise ValueError('Package manifest video hash does not match its draft.mp4 entry')
+
+    files = {}
+    for name in PACKAGE_FILES:
+        path = package / name
+        try:
+            if path.is_symlink() or not path.is_file():
+                files[name] = 'missing or not a regular file'
+            else:
+                files[name] = 'match' if sha256(path) == hashes[name] else 'sha256 mismatch'
+        except OSError as error:
+            files[name] = f'unreadable: {error}'
+    return {'passed': all(state == 'match' for state in files.values()), 'directory': str(package),
+            'run_id': run_id, 'video_sha256': record['video_sha256'], 'files': files}
 
 
 def export_package(run):
@@ -54,7 +104,11 @@ def export_package(run):
             'The run ID, video and storyboard must match the package.\n\n'
             'This folder excludes original images, runtime files, model weights, raw logs and machine inventory. '
             'The video, title, subtitles and transcript still contain your creative material; inspect them before sharing. '
-            'Preserve package.json to check file hashes.\n\n'
+            'Keep package.json with the exported files. To check a copied package, '
+            'run this command from the repository root.\n\n'
+            '```powershell\n'
+            '.\\pc_demo\\demo.ps1 check-package -PackageDirectory "C:\\path\\to\\package"\n'
+            '```\n\n'
             'This is a local draft, not a post. A completed creator review does not authorize publishing or establish asset/model rights. '
             'Instagram/X need authorized integrations; TikTok needs an approved route or a creator upload step. '
             'Check the project license review and your asset permissions before use.\n', encoding='utf-8')

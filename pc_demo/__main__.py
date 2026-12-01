@@ -29,6 +29,8 @@ def main():
     verify.add_argument('--run', help='Run directory; defaults to the latest completed local draft')
     package = sub.add_parser('package', help='Create a local creator-review package from a verified draft')
     package.add_argument('--run', help='Source run; defaults to the latest completed draft')
+    package_check = sub.add_parser('check-package', help='Check a review package against its saved file hashes')
+    package_check.add_argument('--package-directory', help='Package to check; defaults to the latest local export')
     review = sub.add_parser('review', help='Check or import a creator review for its saved draft')
     review.add_argument('--run', help='Expect this run directory; defaults to the run named in the review file')
     review.add_argument('--review-file', required=True, help='review.json downloaded from the local package review page')
@@ -54,6 +56,15 @@ def main():
         from .common import resolve_run
         from .package import export_package
         print(json.dumps(export_package(resolve_run(args.run)), indent=2))
+    elif args.action == 'check-package':
+        from .package import check_package
+        try:
+            result = check_package(args.package_directory)
+        except (OSError, ValueError, RuntimeError) as error:
+            parser.exit(2, f'Package check error. {error}\n')
+        print(json.dumps(result, indent=2))
+        if not result['passed']:
+            raise SystemExit(2)
     elif args.action == 'review':
         from .creator_review import import_creator_review
         try:

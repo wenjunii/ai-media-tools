@@ -81,8 +81,9 @@ library result identifies the saved profile edition without claiming freshness.
 
 ## Routine use without GitHub requests
 
-After setup, `preflight`, `run`, `revise`, `verify`, `package`, `review`, `status` and `history`
-use local files and do not fetch GitHub data. `run` reads this checkout's
+After setup, `preflight`, `run`, `revise`, `verify`, `package`, `check-package`,
+`review`, `status` and `history` use local files and do not fetch GitHub data.
+`run` reads this checkout's
 `public/library.json` by default, preserving its exact bytes, selected complete
 profile, edition and hash in the new run. `evidence/library-origin.json` records
 that it is a local snapshot, with no live freshness check. A missing or invalid
@@ -117,6 +118,7 @@ email workflow, including required publication checks. See the shared
 
 ```powershell
 .\pc_demo\demo.ps1 package
+.\pc_demo\demo.ps1 check-package
 $package = (Get-Content .\pc_demo\.local\latest-package.json -Raw | ConvertFrom-Json).directory
 Start-Process -FilePath (Join-Path $package 'review.html')
 ```
@@ -127,6 +129,18 @@ WebVTT, a transcript, an offline review page, instructions and a file-hash
 manifest. It does not rerun inference or re-encode the video. Only a successful
 export updates `.local/latest-package.json`; earlier packages and failed attempts
 remain available. Add `-RunDirectory` to package an older verified run.
+
+`check-package` compares all six exported files to `package.json` and reports
+each result, the run ID and the video hash. It reads the latest export by default.
+To check an older or transferred folder, keep the manifest with the files and
+pass the folder explicitly.
+
+```powershell
+.\pc_demo\demo.ps1 check-package -PackageDirectory "D:\Review Copies\Real-ESRGAN"
+```
+
+A missing or changed file is named in the result and causes the command to fail.
+The check leaves the tested folder and the source run intact.
 
 Open `review.html`, play the whole video, inspect its visual claims and captions,
 and listen to the narration. Use **Show spoken captions** for the optional
