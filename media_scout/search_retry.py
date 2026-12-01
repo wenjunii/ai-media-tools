@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlparse
 from .client import Client
 from .configuration import load_config
 from .coverage import verify_search
-from .discovery import model_search, normalize_repo, priority_score, repository_search, update_discovery_catalog
+from .discovery import model_search, model_search_url, normalize_repo, priority_score, repository_search, update_discovery_catalog
 from .planning import plan_digest, search_id
 from .storage import ROOT, locked, read_json, report_date, sha256, write_json
 
@@ -75,7 +75,9 @@ def _record_attempt(client, target, index, spec, original, cutoff, config):
     if original["provider"] == "github":
         observation, _ = repository_search(client, spec, cutoff, attempt, index, config["items_per_query"])
     else:
-        observation, _ = model_search(client, spec, cutoff, attempt, config.get("model_items_per_pipeline", 10))
+        limit = config.get("model_items_per_pipeline", 10)
+        full = original["url"] == model_search_url(spec, limit, full=True)
+        observation, _ = model_search(client, spec, cutoff, attempt, limit, full=full)
     _check_observation(observation, original)
     paths = _source_files(attempt, observation)
     write_json(target / "result.json", {
@@ -138,13 +140,16 @@ def retry_search(day=None, root=ROOT, client=None, *, on_progress=None):
         if not targets:
             return summary
 
-        for _, _, _, original in targets:
+        for _, _, spec, original in targets:
             if original["provider"] == "github":
                 label, limit = "per_page", config["items_per_query"]
             else:
                 label, limit = "limit", config.get("model_items_per_pipeline", 10)
             if parse_qs(urlparse(original["url"]).query).get(label) != [str(limit)]:
                 raise ValueError("Retry limits differ from the original search request")
+            if original["provider"] == "huggingface" and original["url"] not in (
+                    model_search_url(spec, limit), model_search_url(spec, limit, full=True)):
+                raise ValueError("Retry URL differs from the recorded model task")
         if not plan_path.exists():
             write_json(plan_path, identity)
 

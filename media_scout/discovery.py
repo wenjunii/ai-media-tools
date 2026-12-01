@@ -133,12 +133,24 @@ def repository_search(client, spec, cutoff, folder, query_index, per_page):
     return record, items
 
 
-def model_search(client, pipeline, cutoff, folder, limit):
-    """Archive one model task and retain its current model-card leads."""
-    url = "https://huggingface.co/api/models?" + urlencode({
+def model_search_url(pipeline, limit, *, full=False):
+    """Request the model-card fields used for discovery and source review."""
+    params = {
         "pipeline_tag": pipeline, "sort": "lastModified", "direction": -1,
-        "limit": limit, "full": "true", "cardData": "true",
-    })
+        "limit": limit,
+    }
+    if full:
+        # Older observations recorded a full response, including file inventories.
+        params.update(full="true", cardData="true")
+    else:
+        params["expand"] = ("cardData", "createdAt", "downloads", "gated", "lastModified",
+                            "library_name", "likes", "pipeline_tag", "sha", "tags")
+    return "https://huggingface.co/api/models?" + urlencode(params, doseq=True)
+
+
+def model_search(client, pipeline, cutoff, folder, limit, *, full=False):
+    """Archive one model task and retain its current model-card leads."""
+    url = model_search_url(pipeline, limit, full=full)
     record = {"provider": "huggingface", "category": pipeline, "url": url, "checked_at": now()}
     models = []
     try:
