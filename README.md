@@ -297,8 +297,11 @@ without a minimum-star filter. The default plan has **63 terms × 3 lanes = 189
 repository queries**. Recent activity and creation searches sort by updates;
 the established-project lane has no age filter. The research agent can add
 queries, categories, model tasks and deeper pagination each day. Hugging Face
-searches cover 13 model tasks with up to 50 leads per task. Collected metadata
-is retained for subsequent review, including earlier pilot discoveries.
+searches cover 13 model tasks with up to 50 leads per task. Requests select the
+model-card metadata, timestamps, tags and revision needed for review. Omitting
+file inventories reduces the chance of hitting the source response size limit.
+Collected metadata is retained for subsequent review, including earlier pilot
+discoveries.
 `plan` previews the full plan without collecting sources; `verify-search` checks
 that every planned GitHub query and model task was attempted. Missing attempts
 block new report builds. Connection drops and incomplete HTTP bodies become
@@ -309,8 +312,9 @@ SHA-256 checks for its archived responses. Repository candidates join the
 review backlog, and returned model cards stay in the retry evidence folder.
 Use the original coverage and the supplemental counts to disclose failures
 and bounded results.
-Reports and the library distinguish raw candidates, screened discoveries and
-complete profiles.
+Reports publish query-level gaps and counts of candidate source warnings. The
+local observation retains project-level errors. Reports and the library
+distinguish raw candidates, screened discoveries and complete profiles.
 
 Daily plan files must contain a JSON object, with lists for added categories,
 queries and model tasks. Missing files or malformed entries fail with a clear
@@ -547,7 +551,7 @@ running, open the URL instead of starting another server. A fresh clone needs
 | `public/reports/YYYY-MM-DD/` | published finished editions and recipient-free hashes |
 | `public/README.md` | browsable daily report list on GitHub |
 | `public/index.html` | public searchable library, with corrected report links |
-| `public/library.json` | cumulative tool data with every published review |
+| `public/library.json` | compact cumulative tool data with every published review |
 | `public/assets/` | dependency-free library styles and browser search |
 | `site/index.html` | filterable local library and report archive |
 | `state/catalog.json` | previous profiles and update tracking |

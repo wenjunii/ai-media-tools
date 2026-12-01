@@ -109,9 +109,13 @@ are under `research/YYYY-MM-DD/evidence/search-retry/`. Running the command agai
 reuses completed retry receipts and resumes unfinished tasks. Report the
 original `verify-search` figures and the supplemental outcomes, including any
 bounds or failures. Review recovered repositories with `review-backlog` and
-use the archived model cards as research leads.
+use the archived model cards as research leads. New model queries request the
+card metadata, revision and task tags. The saved URL also identifies older
+full-response queries so a retry repeats the recorded request.
 
-Read discovery JSON, coverage, warnings and model leads. Supplement the collector
+Read discovery JSON, coverage, warnings and model leads. The report shows counts
+of repository-source warnings and preserves query-level gaps. The local
+observation has the project-level details. Supplement the collector
 with live web research across every observed field, including the 30 starter
 fields and any added ones. Search beyond these fields whenever a new creative AI
 use emerges. Review GitLab, Codeberg, SourceHut, package registries, host/plugin

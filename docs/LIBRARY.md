@@ -201,7 +201,8 @@ updates the cumulative public and local library after adding the finished editio
 A fresh checkout retains older public tools even when its private catalog is empty.
 The library uses relative URLs and compact embedded data, so it works at a GitHub Pages
 project path and from local files. The embedded data retains every field and dated
-review; `library.json` remains the complete, readable download used by the PC.
+review. The complete `library.json` download uses compact JSON with the same
+schema and dated reviews, so readers such as the PC demo can load it as before.
 Browsing without text does not build a full-text index. Text search indexes only
 tools eligible for the selected filters and reuses each index within the tab.
 Only the current result set is cached: saving, comparing and pagination can reuse

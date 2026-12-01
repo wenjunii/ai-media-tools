@@ -104,14 +104,15 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(json.loads(embedded), data)
         self.assertIn('src="assets/library.js"', html)
 
-    def test_compact_browser_data_preserves_the_complete_downloadable_library(self):
+    def test_compact_library_download_and_browser_data_preserve_every_field(self):
         data = make_library([self.report, self.later()], self.config)
         files = library_files(data)
         embedded = files["index.html"].decode().split(
             '<script id="library-data" type="application/json">', 1)[1].split("</script>", 1)[0]
-        self.assertEqual(json.loads(embedded), json.loads(files["library.json"]))
-        self.assertEqual(files["library.json"].decode(), json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-        self.assertLess(len(embedded.encode()), len(files["library.json"]))
+        self.assertEqual(json.loads(embedded), data)
+        self.assertEqual(json.loads(files["library.json"]), data)
+        pretty_bytes = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+        self.assertLess(len(files["library.json"]), len(pretty_bytes))
         self.assertEqual(len(json.loads(embedded)["tools"][0]["versions"]), 2)
 
     def test_repeated_generation_is_deterministic_and_keeps_relative_links(self):

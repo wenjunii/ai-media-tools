@@ -55,6 +55,29 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(manifest, self.build())
         self.assertEqual(manifest, verify_report(self.day, self.root))
 
+    def test_report_summarizes_candidate_warnings_and_keeps_source_details_local(self):
+        query_gap = "images: bounded repository query (2 of 4 matches sampled)"
+        model_gap = "Hugging Face image-to-video: source unavailable"
+        self.discovery["warnings"] = [query_gap, "Watchlist example/unscreened: HTTP 404",
+                                      "Evidence example/excluded: source unavailable", model_gap]
+        observation = self.root / "research" / self.day / "discovery.json"
+        write_json(observation, self.discovery)
+        self.build()
+
+        self.assertEqual(read_json(observation), self.discovery)
+        report = self.root / "reports" / self.day
+        warnings = read_json(report / "report.json")["source_warnings"]
+        self.assertEqual(warnings[:2], [query_gap, model_gap])
+        self.assertEqual(len(warnings), 3)
+        for name in ("report.json", "report.html", "report.md"):
+            with self.subTest(file=name):
+                published = (report / name).read_text()
+                self.assertIn(query_gap, published)
+                self.assertIn(model_gap, published)
+                self.assertIn("2 repository-source warning records", published)
+                self.assertNotIn("example/unscreened", published)
+                self.assertNotIn("example/excluded", published)
+
     def test_restricted_findings_remain_notes_without_entering_library(self):
         self.editorial["watchlist"] = [{"name": "Restricted <tool>", "status": "excluded",
             "checked_on": self.day, "reason": "Software has non-commercial terms.",
