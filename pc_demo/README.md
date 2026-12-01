@@ -133,13 +133,16 @@ remain available. Add `-RunDirectory` to package an older verified run.
 `check-package` compares all six exported files to `package.json` and reports
 each result, the run ID and the video hash. It reads the latest export by default.
 To check an older or transferred folder, keep the manifest with the files and
-pass the folder explicitly.
+pass the folder explicitly. The copied folder contains everything the check needs
+from the original export.
 
 ```powershell
 .\pc_demo\demo.ps1 check-package -PackageDirectory "D:\Review Copies\Real-ESRGAN"
+# Equivalent Python command from the repository root
+python -m pc_demo check-package --package-directory "D:\Review Copies\Real-ESRGAN"
 ```
 
-A missing or changed file is named in the result and causes the command to fail.
+A missing or changed file is named in the result and returns Python exit code 2.
 The check leaves the tested folder and the source run intact.
 
 Open `review.html`, play the whole video, inspect its visual claims and captions,
