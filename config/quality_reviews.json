@@ -271044,77 +271044,94 @@
     "github:openroute-ai/vercelai-kaijing": {
       "basis_edition": "2026-11-21",
       "record_sha256": "09c0c73423ec112767123679eb71344153a22b3ccffff95caee616aa2e42fc6b",
-      "checked_on": "2026-11-30",
+      "checked_on": "2026-12-01",
       "assessment": {
-        "tier": "unverified",
+        "tier": "experimental",
         "method": "source-review",
-        "checked_on": "2026-11-30",
-        "summary": "Current complete documentation and software grant were compared to archived full sources. Recent release, code and support samples were reviewed with check-level limitations.",
-        "scope": "Screen a small scene generation and storyboard iteration in the self-hosted source workflow.",
+        "checked_on": "2026-12-01",
+        "summary": "The published code includes a local storyboard workspace. The model provider and short-drama direction paths remain unfinished.",
+        "scope": "Self-hosted storyboard-to-generation workflow for a short drama.",
         "caveats": [
-          "Source and documentation review. AI Media Scout did not execute the application.",
-          "One release, one commit and up to ten recently updated issue or PR entries were examined where returned."
+          "The reviewed source describes local manual storyboards. No creative app was run for this review."
         ],
         "sources": [
           {
-            "title": "Complete current project software license",
-            "url": "https://github.com/openroute-ai/vercelai-kaijing/blob/main/LICENSE"
+            "title": "Current official README",
+            "url": "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/README.md"
           },
           {
-            "title": "Current complete project documentation",
-            "url": "https://github.com/openroute-ai/vercelai-kaijing/blob/main/README.md"
+            "title": "Complete root LGPL license",
+            "url": "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/LICENSE"
           },
           {
-            "title": "Current source history",
+            "title": "Upstream source and third-party notice",
+            "url": "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/NOTICE"
+          },
+          {
+            "title": "Complete workspace Apache license",
+            "url": "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/apps/workspace/LICENSE"
+          },
+          {
+            "title": "Most recent implementation history",
             "url": "https://github.com/openroute-ai/vercelai-kaijing/commit/16ed9b3d6834072e016dc4d7129b17ec3293ae88"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/openroute-ai/vercelai-kaijing/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Public issue list reviewed",
+            "url": "https://github.com/openroute-ai/vercelai-kaijing/issues"
           }
         ],
+        "experimental_reason": {
+          "text": "The current source identifies model providers as stubs and states that the short-drama director and real provider calls are not implemented.",
+          "source_urls": [
+            "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/README.md",
+            "https://github.com/openroute-ai/vercelai-kaijing/commit/16ed9b3d6834072e016dc4d7129b17ec3293ae88"
+          ]
+        },
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The complete current software grant is byte-identical to the retained full-text review. Check the runtime, model and asset terms separately.",
+            "note": "Read the full root LGPL 2.1 software text and the separate complete Apache 2.0 grant covering the incorporated workspace. The project NOTICE identifies their distinct scopes.",
             "source_urls": [
-              "https://github.com/openroute-ai/vercelai-kaijing/blob/main/LICENSE"
+              "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/LICENSE",
+              "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/NOTICE",
+              "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/apps/workspace/LICENSE"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current workflow documentation matches the last reviewed complete source. It retains the same result evidence and limitations for the scoped workflow. Independent output reliability remains unverified.",
+            "note": "The current code describes a manual storyboard route and a provider stub. No scoped storyboard-to-generation output was verified.",
             "source_urls": [
-              "https://github.com/openroute-ai/vercelai-kaijing/blob/main/README.md"
+              "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/README.md"
             ]
           },
           "setup": {
-            "status": "unknown",
-            "note": "Current installation and first-use documentation matches the prior complete guide. The documented route and its prerequisites remain unchanged. Independent reproduction remains unverified.",
-            "source_urls": [
-              "https://github.com/openroute-ai/vercelai-kaijing/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
             "status": "documented",
-            "note": "The current documentation still declares the same model, runtime and service routes. Check terms and costs for the selected components. Complete scoped clearance remains unverified.",
+            "note": "The current source documents desktop setup and local manual storyboards. A reproducible AI generation route was not established.",
             "source_urls": [
-              "https://github.com/openroute-ai/vercelai-kaijing/blob/main/README.md"
+              "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/README.md"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current commit 2026-11-21 开镜：清理电商、接入画布与薄云，并开始 M1 短剧领域 将 Open Shop 跨境电商代码从仓库中移除，保留可复用基建；接入 BeatDesign 画布到 apps/workspace；拆分 cloud 与 web 两套 better-auth 登录；写入一. The source refresh establishes activity where listed. Reliability and continuing support for the scoped workflow remain unverified.",
+            "note": "The most recent commit starts the local script and storyboard implementation. The current README documents remaining director and provider work.",
             "source_urls": [
-              "https://github.com/openroute-ai/vercelai-kaijing/commit/16ed9b3d6834072e016dc4d7129b17ec3293ae88"
+              "https://github.com/openroute-ai/vercelai-kaijing/commit/16ed9b3d6834072e016dc4d7129b17ec3293ae88",
+              "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/README.md"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "The current documentation and bounded updated support sample yielded no verified independent implementation or first-hand creative run for this scope.",
+            "note": "The dated public issue search did not supply first-hand use of the scoped generation workflow.",
             "source_urls": [
-              "https://github.com/openroute-ai/vercelai-kaijing/blob/main/README.md",
-              "https://github.com/openroute-ai/vercelai-kaijing/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/openroute-ai/vercelai-kaijing/issues"
+            ]
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "The repo documents an upstream canvas and proposed cloud gateway. Exact model providers, release terms and use costs remain unresolved because the live provider path is unfinished.",
+            "source_urls": [
+              "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/README.md",
+              "https://github.com/openroute-ai/vercelai-kaijing/blob/16ed9b3d6834072e016dc4d7129b17ec3293ae88/NOTICE"
             ]
           }
         }
