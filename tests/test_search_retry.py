@@ -108,6 +108,24 @@ class SearchRetryTests(unittest.TestCase):
         self.assertEqual(retry_search(self.day, self.root, replay), result)
         self.assertFalse(replay.calls)
 
+    def test_legacy_model_retry_reuses_full_response_request(self):
+        observation = self.folder / "discovery.json"
+        discovery = read_json(observation)
+        primary = next(row for row in discovery["coverage"] if row["provider"] == "huggingface"
+                       and row["status"] == "failed")
+        legacy_url = ("https://huggingface.co/api/models?pipeline_tag=text-to-image"
+                      "&sort=lastModified&direction=-1&limit=4&full=true&cardData=true")
+        primary["url"] = legacy_url
+        write_json(observation, discovery)
+
+        source = FixtureSources()
+        result = retry_search(self.day, self.root, source)
+        self.assertIn(legacy_url, source.calls)
+        self.assertEqual(result["providers"]["huggingface"]["successful"], 1)
+        receipt = read_json(self.archive / "huggingface-0000/result.json")
+        self.assertEqual(receipt["observation"]["url"], legacy_url)
+        self.assertEqual(read_json(observation), discovery)
+
     def test_resume_reuses_completed_queries_and_preserves_interrupted_attempt(self):
         source = FixtureSources(interrupt_model=True)
         with self.assertRaises(KeyboardInterrupt):

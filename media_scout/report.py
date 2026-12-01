@@ -179,6 +179,17 @@ def validate(editorial, discovery, config, catalog, queue=None):
     return editorial
 
 
+def public_collection_warnings(discovery):
+    """Summarize per-repository warnings while keeping query-level gaps visible."""
+    warnings = discovery["warnings"]
+    public = [warning for warning in warnings if not warning.startswith(("Watchlist ", "Evidence "))]
+    candidate_warnings = len(warnings) - len(public)
+    if candidate_warnings:
+        public.append(f"Recorded {candidate_warnings} repository-source warning records during candidate checks. "
+                      "Project-level details are in the local research log.")
+    return public
+
+
 def search_coverage_text(value):
     text = (f"{value['fields']} creative fields; "
             f"{value['attempted_github_queries']}/{value['planned_github_queries']} repository queries attempted; "
@@ -298,8 +309,10 @@ def render_html(editorial, discovery, config):
            f'<header><div class="eyebrow">The daily field guide for digital media</div><h1>AI Media Scout</h1><p>{edition} · All platforms · Open-source software</p>',
            f'<p>{escape(editorial["summary"])}</p><div class="stats"><div><strong>{len(editorial["tools"])}</strong><span>Researched profiles</span></div>',
            f'<div><strong>{len(names)}</strong><span>Creative fields searched</span></div><div><strong>{len(discovery["candidates"])}</strong><span>Source candidates</span></div></div></header>']
-    if discovery["warnings"]:
-        out.append('<div class="notice"><strong>Collection limitations</strong><ul>' + ''.join(f'<li>{escape(warning)}</li>' for warning in discovery["warnings"]) + '</ul></div>')
+    warnings = public_collection_warnings(discovery)
+    if warnings:
+        out.append('<div class="notice"><strong>Collection limitations</strong><ul>' +
+                   ''.join(f'<li>{escape(warning)}</li>' for warning in warnings) + '</ul></div>')
     if editorial.get("search_coverage"):
         out.append('<section><h2>Search and review counts</h2><p>' +
                    escape(search_coverage_text(editorial["search_coverage"])) + '</p></section>')
@@ -355,8 +368,9 @@ def render_markdown(editorial, discovery, config):
         for check in editorial["ecosystem_checks"]:
             out.append(('- **' + check["ecosystem"] + '** · ' + check["status"] + ': ' + check["finding"] + ' ' +
                         ' '.join(f'[Source]({url})' for url in check.get("source_urls", []))).rstrip())
-    if discovery["warnings"]:
-        out += ['', '## Collection limitations', ''] + ['- ' + warning for warning in discovery["warnings"]]
+    warnings = public_collection_warnings(discovery)
+    if warnings:
+        out += ['', '## Collection limitations', ''] + ['- ' + warning for warning in warnings]
     for tool in editorial["tools"]:
         out += ['', f'## {tool["name"]}', '', ' · '.join(names[c] for c in tool["categories"]), '', tool["novelty"]["text"], '']
         if tool.get("quality_assessment"):
@@ -441,7 +455,8 @@ def build(editorial_path, root=ROOT):
         if config.get("scope", {}).get("require_expanded_search") or discovery.get("plan_version") == 2:
             search_coverage = verify_search(day, root, discovery)
         validate(editorial, discovery, config, catalog, queue)
-        report = dict(editorial, source_observation=discovery["completed_at"], source_warnings=discovery["warnings"],
+        report = dict(editorial, source_observation=discovery["completed_at"],
+                      source_warnings=public_collection_warnings(discovery),
                       category_labels=category_names(config, discovery))
         if revision > 1:
             report["revision"] = revision

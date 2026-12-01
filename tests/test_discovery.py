@@ -4,10 +4,11 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import Mock
 from urllib.parse import parse_qs, urlparse
 
 from media_scout.client import SourceError
-from media_scout.discovery import add_repository, collect, fingerprint, repository_search, review_license
+from media_scout.discovery import add_repository, collect, fingerprint, model_search, repository_search, review_license
 from media_scout.external import add_project
 from media_scout.planning import search_plan
 from media_scout.report import build
@@ -81,6 +82,32 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(candidate["homepage"], "https://example.org/art")
         self.assertNotIn(fake_token, page.read_text())
         self.assertNotIn("fixture-value", page.read_text())
+
+    def test_model_search_requests_card_metadata_without_file_inventories(self):
+        current = {"id": "example/video", "lastModified": "2026-10-01T00:00:00Z",
+                   "pipeline_tag": "image-to-video", "gated": "auto", "downloads": 18, "likes": 3,
+                   "cardData": {"license": "apache-2.0", "base_model": "example/base"}}
+        older = {"id": "example/older", "lastModified": "2026-08-15T00:00:00Z"}
+        client = Mock()
+        client.get.return_value = [current, older]
+        coverage, [lead] = model_search(client, "image-to-video", "2026-09-01", self.root, 2)
+
+        client.get.assert_called_once_with(coverage["url"])
+        params = parse_qs(urlparse(coverage["url"]).query)
+        self.assertEqual(params["pipeline_tag"], ["image-to-video"])
+        self.assertEqual(params["limit"], ["2"])
+        self.assertEqual(params["sort"], ["lastModified"])
+        self.assertEqual(params["direction"], ["-1"])
+        self.assertNotIn("full", params)
+        self.assertNotIn("cardData", params)
+        self.assertNotIn("siblings", params["expand"])
+        self.assertTrue({"cardData", "lastModified", "pipeline_tag", "gated", "tags", "sha"} <= set(params["expand"]))
+        self.assertEqual(coverage["sampled"], 2)
+        self.assertEqual(coverage["status"], "ok")
+        self.assertEqual(lead["id"], current["id"])
+        self.assertEqual(lead["license"], "apache-2.0")
+        self.assertEqual(lead["gated"], "auto")
+        self.assertEqual(read_json(self.root / "queries/hf-image-to-video.json"), [current, older])
 
     def test_daily_plan_can_add_a_field_outside_the_starter_taxonomy(self):
         config = {"categories": [{"id": "images", "name": "Images", "queries": ["AI image"], "seeds": []}],
