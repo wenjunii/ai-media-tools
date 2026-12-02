@@ -268,6 +268,13 @@ A revision records its parent manifest, the original inference run, inherited
 failures and current editing source. Original execution evidence stays under
 `evidence/inference/`, and the original command/logs are copied unchanged. Its
 process card labels the reused output and retains the original measured time.
+Revisions use the media tools in the current `.local/setup.json` when available.
+The render preflight checks their hashes, and the new run saves the same receipt
+in `evidence/setup.json` for video verification. The original inference setup
+stays in `evidence/inference/setup.json`. Without a current setup receipt, the
+revision uses the source run's saved receipt. The new run's `manifest.json`
+records the choice in `render_setup_origin` as `local setup` or `source run`.
+
 Previous manual review is not copied to the new video: play and inspect each new
 draft, and listen before uploading. Only a successfully completed revision moves
 the latest-draft pointer.
@@ -394,6 +401,10 @@ Read `logs/failure.txt` and `manifest.json` in the failed run; fix the cause and
 start a new run, or use `revise` when the saved inference succeeded. A narration
 timing rejection preserves the clips and measurements without starting inference.
 Shorten the named lines in the storyboard to clear the 0.35-second margin.
+
+If FFmpeg or FFprobe has moved or changed, review the dependency and run
+explicit setup to record its new path and hash. Retry `revise` against the same
+source run to use its saved app output with the current media tools.
 
 Audio mastering uses one FFmpeg command to pad the six clips to their scene
 boundaries, join them in order, and normalize the complete track. The command and

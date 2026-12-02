@@ -11,7 +11,8 @@ before GPU work. It reports blockers without downloading or running the app.
 `run` measures the spoken narration before inference and names any lines that
 need shortening.
 Use `history` to inspect past runs and `revise` to edit narration
-and captions using preserved app output. Add `-InputImage "path\to\artwork.png"`
+and captions using preserved app output and the current media-tool setup.
+Add `-InputImage "path\to\artwork.png"`
 to `run` to use your own PNG/JPEG illustration, with the original preserved.
 Use `package` to create an offline review folder with the video, subtitles and
 checklist. `check-package` checks the latest export or a copied folder against

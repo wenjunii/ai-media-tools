@@ -1,5 +1,6 @@
 """Create a new edit from preserved inference; never download or rerun the app."""
 import copy
+import json
 import shutil
 from datetime import datetime, timezone
 from .common import ROOT, LOCAL, checked_run_path, read_json, sha256, stamp, write_json
@@ -40,7 +41,14 @@ def prepare_revision(source, storyboard=None):
     original = reusable_inference(source)
     story = load_storyboard(storyboard or source / 'storyboard.json')
     inference_evidence = source / ('evidence/inference' if original.get('reused_inference') else 'evidence')
-    receipt = read_json(inference_evidence / 'setup.json')
+    inference_setup = inference_evidence / 'setup.json'
+    current_setup = LOCAL / 'setup.json'
+    parent_setup = source / 'evidence/setup.json'
+    render_setup = next((path for path in (current_setup, parent_setup) if path.is_file()), inference_setup)
+    if render_setup != inference_setup:
+        read_json(inference_setup)  # The original inference receipt still belongs with the source evidence.
+    receipt_bytes = render_setup.read_bytes()
+    receipt = json.loads(receipt_bytes.decode('utf-8-sig'))
     run = LOCAL / 'runs' / datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ-realesrgan-revision')
     run.mkdir(parents=True, exist_ok=False)
     for name in ('inputs', 'outputs', 'logs', 'audio', 'qa', 'evidence'):
@@ -51,6 +59,7 @@ def prepare_revision(source, storyboard=None):
     manifest.update(created_utc=stamp(), status='running', operation='revision', reused_inference=True,
                     parent_run=source.name, inference_origin_run=original.get('inference_origin_run', source.name),
                     inherited_failures=original.get('inherited_failures', []) + original.get('failures', []),
+                    render_setup_origin='local setup' if render_setup == current_setup else 'source run',
                     failures=[], social_publishing_enabled=False, schedule_enabled=False)
     write_json(run / 'manifest.json', manifest)
     from .pipeline import record_failure, snapshot_source
@@ -59,7 +68,7 @@ def prepare_revision(source, storyboard=None):
         manifest['parent_manifest_sha256'] = sha256(run / 'evidence/parent-manifest.json')
         # Flatten the original inference evidence across repeated revisions.
         shutil.copytree(inference_evidence, run / 'evidence/inference')
-        shutil.copyfile(inference_evidence / 'setup.json', run / 'evidence/setup.json')
+        (run / 'evidence/setup.json').write_bytes(receipt_bytes)
         for relative in (input_relative(original), 'outputs/actual-output.png',
                          'logs/inference.command.json', 'logs/inference.stdout.log', 'logs/inference.stderr.log'):
             shutil.copyfile(source / relative, run / relative)

@@ -264,6 +264,22 @@ class RevisionTests(unittest.TestCase):
             prepare_revision(self.source)
         self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
 
+    def test_revision_uses_current_render_setup_and_preserves_original_receipt(self):
+        original_setup = self.source / 'evidence/setup.json'
+        archived_bytes = original_setup.read_bytes()
+        setup = self.local / 'setup.json'
+        current = {'hardware': {'media_tools': {'ffmpeg': {'path': 'current-ffmpeg.exe'}}}}
+        write_json(setup, current)
+
+        with patch('pc_demo.pipeline.finish_draft') as finish:
+            run = revise_demo(self.source)
+
+        self.assertEqual(finish.call_args.args[2], current)
+        self.assertEqual((run / 'evidence/setup.json').read_bytes(), setup.read_bytes())
+        self.assertEqual((run / 'evidence/inference/setup.json').read_bytes(), archived_bytes)
+        self.assertEqual(original_setup.read_bytes(), archived_bytes)
+        self.assertEqual(read_json(run / 'manifest.json')['render_setup_origin'], 'local setup')
+
     def test_custom_artwork_revision_preserves_original_and_normalized_input(self):
         (self.source / 'inputs/input.png').write_bytes(b'normalized artwork')
         (self.source / 'inputs/source.jpg').write_bytes(b'original artwork with metadata')
@@ -296,12 +312,19 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
 
     def test_revision_of_revision_keeps_flat_original_evidence(self):
+        setup = self.local / 'setup.json'
+        write_json(setup, {'hardware': {}, 'created_utc': 'current'})
         first, _, _ = prepare_revision(self.source)
+        setup.unlink()
         second, manifest, _ = prepare_revision(first)
         self.assertEqual(manifest['parent_run'], first.name)
         self.assertEqual(manifest['inference_origin_run'], self.source.name)
         self.assertTrue((second / 'evidence/inference/library.json').is_file())
         self.assertFalse((second / 'evidence/inference/inference').exists())
+        self.assertEqual((second / 'evidence/setup.json').read_bytes(), (first / 'evidence/setup.json').read_bytes())
+        self.assertEqual((second / 'evidence/inference/setup.json').read_bytes(),
+                         (self.source / 'evidence/setup.json').read_bytes())
+        self.assertEqual(manifest['render_setup_origin'], 'source run')
 
     def test_render_failure_is_saved_without_moving_latest_pointer(self):
         pointer = (self.local / 'latest-run.json').read_bytes()
