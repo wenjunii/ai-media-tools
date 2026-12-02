@@ -40,9 +40,11 @@ are published in the [public report archive](public/README.md). Private settings
 raw research, and delivery records remain local.
 
 GitHub usage is reduced without narrowing discovery or removing the public site.
-The collector revalidates a local evidence cache with GitHub, uses complete
-README/license bodies already returned by the API, and avoids repeating a failed
-watchlist read across fields in one observation. Publication-only updates run
+The collector checks the current commit and latest release of each selected
+repository. A complete README saved for that exact commit can be reused locally
+after its Git blob hash verifies. Other repository reads revalidate with
+GitHub, and a failed watchlist read is shared across fields in one observation.
+Publication-only updates run
 archive and browser checks on both the PR and main, followed by Pages deployment;
 source changes still run the full Python and Windows suites.
 Pages upload and deployment share an artifact name unique to the workflow run

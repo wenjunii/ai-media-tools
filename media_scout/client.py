@@ -35,7 +35,43 @@ def _inline_content(metadata):
     return None
 
 
+def _verified_inline_document(metadata):
+    raw = _inline_content(metadata)
+    if raw is not None and len(raw) <= MAX_RESPONSE_BYTES and metadata.get("size") == len(raw):
+        blob = b"blob " + str(len(raw)).encode() + b"\0" + raw
+        if metadata.get("sha") == hashlib.sha1(blob).hexdigest():
+            return raw
+    return None
+
+
+def _pinned_readme_ref(parsed):
+    if not parsed.params and parsed.path.endswith("/readme") and re.fullmatch(r"ref=[0-9a-f]{40}", parsed.query):
+        return parsed.query[4:]
+    return None
+
+
+def repository_cache_key(url):
+    """Recognize the same disposable repository cache entries in reads and cleanup."""
+    parsed = urlparse(url)
+    if (parsed.scheme != "https" or parsed.netloc != "api.github.com" or parsed.fragment
+            or not re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
+                                r"(?:/readme|/license|/releases|/commits)?", parsed.path)
+            or (parsed.query not in {"", "per_page=1"} and not _pinned_readme_ref(parsed))):
+        return None
+    return hashlib.sha256(url.encode()).hexdigest()
+
+
+def _complete_pinned_readme(parsed, ref, metadata):
+    link = metadata.get("html_url") if isinstance(metadata, dict) else None
+    repository = parsed.path.removeprefix("/repos/").removesuffix("/readme")
+    prefix = f"https://github.com/{repository}/blob/{ref}/".lower()
+    return (isinstance(link, str) and link.lower().startswith(prefix)
+            and _verified_inline_document(metadata) is not None)
+
+
 def _private_response(value, etag):
+    if isinstance(value, dict) and value.get("private") is True:
+        return True
     if has_credential_material(etag) or redact_source_json(value)[1]:
         return True
     # The Contents API can hide a README or license in a base64 JSON field.
@@ -108,7 +144,8 @@ class Client:
         self.usage = {"network_requests": 0, "conditional_requests": 0,
                       "not_modified": 0, "downloaded_bytes": 0,
                       "inline_documents": 0, "cache_errors": 0,
-                      "github_connection_reuses": 0, "cache_privacy_skips": 0}
+                      "github_connection_reuses": 0, "cache_privacy_skips": 0,
+                      "pinned_readme_reuses": 0}
         self._github_https = _GitHubHTTPSHandler(self.usage) if reuse_github_connection else None
         handlers = [SafeRedirect()]
         if self._github_https is not None:
@@ -122,13 +159,10 @@ class Client:
     def _cache_path(self, url, json_response):
         # Discovery queries are always live. Cache only known repository reads;
         # never persist request headers, tokens, or arbitrary API URL parameters.
-        parsed = urlparse(url)
-        if (self.cache_dir is None or not json_response or parsed.netloc != "api.github.com"
-                or not re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
-                                    r"(?:/readme|/license|/releases|/commits)?", parsed.path)
-                or parsed.query not in {"", "per_page=1"} or parsed.fragment):
+        if self.cache_dir is None or not json_response:
             return None
-        return self.cache_dir / (hashlib.sha256(url.encode()).hexdigest() + ".json")
+        key = repository_cache_key(url)
+        return self.cache_dir / (key + ".json") if key else None
 
     def _cached(self, path, url):
         if path is None:
@@ -191,6 +225,12 @@ class Client:
                    "Accept": "application/vnd.github+json" if parsed.hostname == "api.github.com" else "application/json"}
         cache_path = self._cache_path(url, json_response)
         cached = self._cached(cache_path, url)
+        ref = _pinned_readme_ref(parsed) if cache_path else None
+        if cached and ref:
+            if _complete_pinned_readme(parsed, ref, cached[1]):
+                self.usage["pinned_readme_reuses"] += 1
+                return cached[1]
+            cached = None
         if cached:
             headers["If-None-Match"] = cached[0]
             self.usage["conditional_requests"] += 1
@@ -214,7 +254,7 @@ class Client:
                 value = raw.decode("utf-8", errors="replace")
                 result = json.loads(value) if json_response else value
                 # A redirected response's validator belongs to the other URL.
-                if response.geturl() == url:
+                if response.geturl() == url and (not ref or _complete_pinned_readme(parsed, ref, result)):
                     self._save_cache(cache_path, url, raw, result, response.headers.get("ETag"))
                 return result
         except HTTPError as error:
@@ -234,13 +274,11 @@ class Client:
 
 def repository_document(client, metadata):
     """Use the complete Contents API body when its Git blob hash verifies."""
-    raw = _inline_content(metadata)
-    if raw is not None and len(raw) <= MAX_RESPONSE_BYTES and metadata.get("size") == len(raw):
-        blob = b"blob " + str(len(raw)).encode() + b"\0" + raw
-        if metadata.get("sha") == hashlib.sha1(blob).hexdigest():
-            if hasattr(client, "usage"):
-                client.usage["inline_documents"] += 1
-            return raw.decode("utf-8", errors="replace")
+    raw = _verified_inline_document(metadata)
+    if raw is not None:
+        if hasattr(client, "usage"):
+            client.usage["inline_documents"] += 1
+        return raw.decode("utf-8", errors="replace")
     url = metadata.get("download_url")
     if not url:
         raise SourceError("Complete repository document was not available")

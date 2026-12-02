@@ -7,11 +7,19 @@ are unchanged. This mode does not add a service, subscription or scheduler.
 
 ## Evidence reads
 
-The first successful repository metadata, README, license, release or commit API
-read can save a response body and ETag in ignored `state/http-cache/`. Subsequent
-reads send `If-None-Match`. Only a fresh `304 Not Modified` response for that URL
-permits reuse of a hash-checked body. A changed response replaces the cache.
-No requests are skipped based on repository age, stars or a previous push date.
+Repository metadata, unpinned READMEs, licenses, releases and commits can save
+response bodies and ETags in ignored `state/http-cache/`. A fresh
+`304 Not Modified` for the same URL permits reuse of its hash-checked body.
+A changed response replaces the cache.
+
+Daily enrichment checks the default-branch commit before reading the README.
+The first read for that commit warms an exact-commit cache. Later observations
+can reuse it when GitHub confirms the same commit and the cached README has
+a matching commit URL, complete bytes and a valid Git blob hash. A new commit
+gets its own README request. An unavailable commit lookup leaves the comparison
+pending and still allows the ordinary README and release reads. Every selected
+repository gets a fresh release check because a release can change at the same
+commit. [GitHub README endpoint](https://docs.github.com/en/rest/repos/contents#get-a-repository-readme)
 
 Authenticated 304 responses do not consume GitHub's primary REST rate limit.
 They still make network requests and remain subject to other limits.
@@ -107,6 +115,8 @@ For new observations, `discover` prints `request_usage`, also stored in
 - `not_modified`: successful fresh 304 validations, included in network requests.
 - `downloaded_bytes`: response body bytes read by the client.
 - `inline_documents`: complete document bodies used without a raw-file download.
+- `pinned_readme_reuses`: complete exact-commit README reads served from the
+  local cache after the current commit check. Each reuse avoids one API request.
 - `watchlist_reuses`: repeated failed watchlist reads avoided within the observation.
 - `cache_errors`: invalid/unreadable or unwritable cache entries.
 - `cache_privacy_skips`: cache writes or cached reads skipped because the
@@ -114,9 +124,9 @@ For new observations, `discover` prints `request_usage`, also stored in
 
 These are collector-only counters; supplemental research, later `add-repository`
 or `review-license` commands, publication and browser traffic are not included.
-Older sealed observations have no counters and are not rewritten. CI run summaries
-explain the selected validation path. Do not claim a measured percentage saving
-before comparing real runs.
+Older sealed observations retain the counters available when they were collected.
+CI run summaries explain the selected validation path. Compare cold and warm
+observations and record their search plans when measuring savings.
 
 Standard GitHub-hosted runner minutes are free for public repositories. This
 project's `ubuntu-latest` and `windows-latest` jobs use standard runners.
