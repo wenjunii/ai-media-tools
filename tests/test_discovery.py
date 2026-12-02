@@ -223,6 +223,7 @@ class DailyComparisonTests(unittest.TestCase):
         self.readme = "Official documentation of local creative AI inference."
         self.license = "Complete license fixture already reviewed for the previous edition."
         self.failed_commit = False
+        self.head = "head001"
         self.draft_release = False
         write_json(self.root / "config/scout.json", {
             "timezone": "America/New_York", "lookback_days": 30, "items_per_query": 100,
@@ -243,16 +244,18 @@ class DailyComparisonTests(unittest.TestCase):
             return {"total_count": 1, "items": [repo]}
         if url.endswith("/" + self.repository):
             return repo
-        if url.endswith(("/readme", "/license")):
-            filename = "README.md" if url.endswith("/readme") else "LICENSE"
-            return {"download_url": "https://raw.githubusercontent.com/test/creative-ai/main/" + filename,
-                    "html_url": "https://github.com/test/creative-ai/blob/main/" + filename, "sha": "blob"}
+        parsed = urlparse(url)
+        if parsed.path.endswith(("/readme", "/license")):
+            filename = "README.md" if parsed.path.endswith("/readme") else "LICENSE"
+            ref = parse_qs(parsed.query).get("ref", ["main"])[0]
+            return {"download_url": f"https://raw.githubusercontent.com/test/creative-ai/{ref}/{filename}",
+                    "html_url": f"https://github.com/test/creative-ai/blob/{ref}/{filename}", "sha": "blob"}
         if urlparse(url).hostname == "raw.githubusercontent.com":
             return self.readme if url.endswith("README.md") else self.license
         if "/commits?" in url:
             if self.failed_commit:
                 raise SourceError("HTTP 503 from commit endpoint")
-            return [{"sha": "head001", "html_url": "https://github.com/test/creative-ai/commit/head001"}]
+            return [{"sha": self.head, "html_url": "https://github.com/test/creative-ai/commit/" + self.head}]
         if "/releases?" in url:
             return ([{"tag_name": "v2-draft", "draft": True,
                       "html_url": "https://github.com/test/creative-ai/releases/tag/v2-draft"}]
@@ -299,6 +302,28 @@ class DailyComparisonTests(unittest.TestCase):
         self.assertNotIn("collection_warning", reviewed)
         self.assertEqual(reviewed["novelty"], "unchanged")
         self.assertEqual((self.root / "state/catalog.json").read_bytes(), self.catalog_before)
+
+    def test_daily_readme_is_pinned_only_after_a_current_commit_lookup(self):
+        self.head = "a" * 40
+        client = Mock(spec=["get"], wraps=self)
+        base = "https://api.github.com/repos/" + self.repository
+        item = collect(self.day, self.root, client)["candidates"][0]
+        self.assertEqual(item["head_sha"], self.head)
+        self.assertIn("/blob/" + self.head + "/", item["evidence"][0]["url"])
+        urls = [request.args[0] for request in client.get.call_args_list]
+        self.assertLess(urls.index(base + "/commits?per_page=1"),
+                        urls.index(base + "/readme?ref=" + self.head))
+        self.assertIn(base + "/releases?per_page=1", urls)
+
+        client.reset_mock()
+        self.failed_commit = True
+        item = collect("2026-10-03", self.root, client)["candidates"][0]
+        self.assertNotIn("head_sha", item)
+        self.assertIn("HTTP 503", item["collection_warning"])
+        self.assertIn("/blob/main/", item["evidence"][0]["url"])
+        urls = [request.args[0] for request in client.get.call_args_list]
+        self.assertIn(base + "/readme", urls)
+        self.assertFalse(any("readme?ref=" in url for url in urls))
 
     def test_readme_or_license_change_survives_full_review(self):
         for changed_source in ("readme", "license"):

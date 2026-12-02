@@ -12,8 +12,8 @@ import subprocess
 import sys
 import time
 import uuid
-from urllib.parse import urlparse
 
+from .client import repository_cache_key
 from .storage import ROOT, locked, read_json, report_date, sha256, write_json
 
 DAY = 86_400
@@ -262,14 +262,9 @@ def _plan(root, day, stamp):
                     try:
                         entry = read_json(path)
                         url = entry.get("url")
-                        parsed = urlparse(url) if isinstance(url, str) else None
                         if (entry.get("version") == 1 and isinstance(url, str)
                                 and set(entry) == {"version", "url", "etag", "sha256", "body"}
-                                and parsed.scheme == "https" and parsed.netloc == "api.github.com"
-                                and re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
-                                                 r"(?:/readme|/license|/releases|/commits)?", parsed.path)
-                                and parsed.query in {"", "per_page=1"} and not parsed.fragment
-                                and path.stem == hashlib.sha256(url.encode()).hexdigest()):
+                                and path.stem == repository_cache_key(url)):
                             add(path, "unused-http-cache", CACHE_DAYS)
                     except (ValueError, AttributeError, UnicodeError):
                         pass

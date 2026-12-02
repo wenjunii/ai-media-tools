@@ -119,6 +119,24 @@ class CoverageTests(unittest.TestCase):
         collect("2026-10-03", self.root, source)
         self.assertEqual(sum(url.lower().endswith("/repos/missing/art") for url in source.calls), 2)
 
+    def test_a_watchlist_repository_that_became_private_is_not_enriched(self):
+        self.config["categories"][0]["seeds"] = ["private/art"]
+        write_json(self.root / "config/scout.json", self.config)
+        base = "https://api.github.com/repos/private/art"
+
+        class PrivateWatchlist(PublicSources):
+            def get(self, url, **kwargs):
+                if url == base:
+                    self.calls.append(url)
+                    return {"full_name": "private/art", "html_url": "https://github.com/private/art", "private": True}
+                return super().get(url, **kwargs)
+
+        source = PrivateWatchlist()
+        observation = collect(self.day, self.root, source)
+        self.assertEqual([item["id"] for item in observation["candidates"]], ["github:example/art"])
+        self.assertIn("Watchlist private/art: Repository is not a public source", observation["warnings"])
+        self.assertEqual([url for url in source.calls if url.startswith(base)], [base])
+
     def test_resume_rejects_a_changed_explicit_plan_before_source_or_state_updates(self):
         self.collect()
         plan_path = self.root / "plan.json"

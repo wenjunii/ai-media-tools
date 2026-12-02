@@ -73,6 +73,14 @@ class ClientTests(unittest.TestCase):
     def warm(self):
         self.client(Reply(self.url, self.raw)).get(self.url)
 
+    def pinned_readme(self, ref, **changes):
+        raw = b"Creative tool documentation\n"
+        blob = b"blob " + str(len(raw)).encode() + b"\0" + raw
+        metadata = {"encoding": "base64", "content": base64.b64encode(raw).decode(),
+                    "size": len(raw), "sha": hashlib.sha1(blob).hexdigest(),
+                    "html_url": f"https://github.com/example/art/blob/{ref}/README.md"}
+        return json.dumps(dict(metadata, **changes)).encode()
+
     @contextmanager
     def persistent_client(self, *connections, proxies=None):
         with patch.dict("os.environ", {"GITHUB_TOKEN": "private-token-for-test-only"}), \
@@ -208,6 +216,36 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(client.get(self.url), json.loads(new))
         self.assertEqual(self.requests[-1].get_header("If-none-match"), '"v2"')
 
+    def test_complete_commit_pinned_readme_reuses_exact_commit_without_network(self):
+        ref, next_ref = "a" * 40, "b" * 40
+        url, next_url = self.url + "?ref=" + ref, self.url + "?ref=" + next_ref
+        cold = self.client(Reply(url, self.pinned_readme(ref)))
+        original = cold.get(url)
+        path = next(self.cache.glob("*.json"))
+        os.utime(path, (1, 1))
+        warm = self.client(Reply(next_url, self.pinned_readme(next_ref)))
+        self.assertEqual(warm.get(url), original)
+        self.assertGreater(path.stat().st_mtime, 1)
+        self.assertEqual(warm.usage["pinned_readme_reuses"], 1)
+        self.assertEqual(warm.usage["network_requests"], 0)
+        self.assertIn(next_ref, warm.get(next_url)["html_url"])
+        self.assertEqual(warm.usage["network_requests"], 1)
+        self.assertIsNone(self.requests[-1].get_header("If-none-match"))
+
+    def test_pinned_readme_needs_complete_blob_and_exact_commit_link(self):
+        ref = "a" * 40
+        url = self.url + "?ref=" + ref
+        for changes in ({"sha": "bad"}, {"size": 1},
+                        {"html_url": "https://github.com/example/art/blob/main/README.md"}):
+            with self.subTest(changes=changes):
+                raw = self.pinned_readme(ref, **changes)
+                client = self.client(Reply(url, raw), Reply(url, raw))
+                client.get(url)
+                client.get(url)
+                self.assertEqual(client.usage["pinned_readme_reuses"], 0)
+                self.assertEqual(client.usage["network_requests"], 2)
+                self.assertFalse(self.cache.exists())
+
     def test_verified_cache_use_refreshes_retention_without_changing_its_bytes(self):
         self.warm()
         path = next(self.cache.glob("*.json"))
@@ -272,6 +310,8 @@ class ClientTests(unittest.TestCase):
         for url in ["https://api.github.com/search/repositories?q=AI",
                     "https://huggingface.co/api/models",
                     "https://api.github.com/repos/example/art/readme?secret=private",
+                    "https://api.github.com/repos/example/art/readme?ref=main",
+                    "https://api.github.com/repos/example/art/license?ref=" + "a" * 40,
                     "https://api.github.com/repos/example/art/issues"]:
             client = self.client(Reply(url, b"{}"), Reply(url, b"{}"))
             with patch("media_scout.client.time.sleep"):

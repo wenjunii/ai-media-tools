@@ -317,6 +317,17 @@ class CleanupTests(unittest.TestCase):
         self.assertFalse(cached.exists() or atomic.exists())
         self.assertTrue(current.exists())
 
+    def test_only_exact_commit_readme_cache_urls_are_eligible_for_cleanup(self):
+        base = "https://api.github.com/repos/owner/art/readme?ref="
+        paths = []
+        for url in (base + "a" * 40, base + "main", base + "b" * 40 + "&other=value"):
+            name = hashlib.sha256(url.encode()).hexdigest() + ".json"
+            paths.append(self.old("state/http-cache/" + name, json.dumps(
+                {"version": 1, "url": url, "etag": '"v1"', "sha256": "hash", "body": "data"})))
+        self.assertEqual(self.run_cleanup(apply=True)["deleted_files"], 1)
+        self.assertFalse(paths[0].exists())
+        self.assertTrue(paths[1].exists() and paths[2].exists())
+
     def test_reused_cache_and_recently_completed_metadata_are_retained(self):
         url = "https://api.github.com/repos/owner/art/readme"
         name = hashlib.sha256(url.encode()).hexdigest() + ".json"
