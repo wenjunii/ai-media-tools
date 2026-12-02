@@ -369,3 +369,25 @@ their pre-test hashes. The check results are saved under ignored
 .\pc_demo\demo.ps1 check-package
 .\pc_demo\demo.ps1 check-package -PackageDirectory "D:\Review Copies\Real-ESRGAN"
 ```
+
+## Recover revisions with the current media tools (2026-12-02)
+
+An isolated copy of `20261023T113137136490Z-realesrgan` used deliberately
+missing FFmpeg and FFprobe paths in its archived setup receipt. Both media-tool
+checks failed against that receipt. The revision command used the current setup
+for rendering and verification and preserved the test's archived inference
+receipt separately.
+
+The revision reused the actual output PNG and all three inference logs
+byte for byte. It produced a 45.022-second, 1080-by-1920 draft that passed full
+decode, six scene comparisons, and audio-level checks. Mean and peak sample
+levels measured -20.3 and -1.5 dBFS. The MP4 matched the earlier successful
+October revision byte for byte. The original run files and latest-run pointer
+matched their pre-test hashes. The result and media-tool receipt hashes are
+recorded in `.local/dec02-revision-media/revision-smoke.json`.
+
+This command creates a revision from the original saved run with the current setup.
+
+```powershell
+.\pc_demo\demo.ps1 revise -RunDirectory .\pc_demo\.local\runs\20261023T113137136490Z-realesrgan
+```
