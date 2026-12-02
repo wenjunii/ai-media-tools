@@ -5,6 +5,7 @@ from datetime import date, timedelta
 import hashlib
 import math
 from pathlib import Path
+import re
 from urllib.parse import urlencode
 
 from .client import Client, SourceError, repository_document
@@ -297,6 +298,8 @@ def collect(day=None, root=ROOT, client=None, plan_path=None, *, on_progress=Non
             else:
                 try:
                     repo, _ = redact_source_json(client.get("https://api.github.com/repos/" + repository))
+                    if repo.get("private"):
+                        raise SourceError("Repository is not a public source")
                     merge(repo, category_id, "watchlist")
                 except SourceError as error:
                     failed_watchlist[key] = str(error)
@@ -333,8 +336,20 @@ def collect(day=None, root=ROOT, client=None, plan_path=None, *, on_progress=Non
             item = candidates[key]
             repository = item["repository"]
             base = "https://api.github.com/repos/" + repository
+            commit_error = None
             try:
-                readme = client.get(base + "/readme", allow_missing=True)
+                commits = client.get(base + "/commits?per_page=1")
+            except SourceError as error:
+                # An unavailable HEAD still permits a current README and release
+                # read. It cannot authorize reuse of a pinned README.
+                commits = []
+                commit_error = error
+            head = commits[0]["sha"] if commits else ""
+            readme_url = base + "/readme"
+            if re.fullmatch(r"[0-9a-f]{40}", head):
+                readme_url += "?ref=" + head
+            try:
+                readme = client.get(readme_url, allow_missing=True)
                 if readme:
                     _archive_readme(root, folder, item, client, readme)
                 releases = client.get(base + "/releases?per_page=1")
@@ -347,9 +362,10 @@ def collect(day=None, root=ROOT, client=None, plan_path=None, *, on_progress=Non
                                               "url": release["html_url"], "notes": (release.get("body") or "")[:16000]}
                     item["evidence"].append({"title": "Most recent published release (may be prerelease)",
                                              "url": release["html_url"], "checked_at": now()})
-                commits = client.get(base + "/commits?per_page=1")
+                if commit_error is not None:
+                    raise commit_error
                 if commits:
-                    item["head_sha"] = commits[0]["sha"]
+                    item["head_sha"] = head
                     commit_url, _ = redact_source_text(commits[0]["html_url"])
                     item["evidence"].append({"title": "Latest default-branch commit", "url": commit_url, "checked_at": now()})
                 item["source_fingerprint"] = fingerprint(item)
