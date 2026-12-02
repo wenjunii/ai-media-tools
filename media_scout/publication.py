@@ -343,6 +343,40 @@ def _verify_live_pages(base_url, contents):
             raise RuntimeError(f"Live GitHub Pages differs from the synchronized commit for {name}")
 
 
+def _verified_push_run(repository, branch, workflow, head, root):
+    def is_expected_push(run):
+        return run.get("headSha") == head and run.get("headBranch") == branch and run.get("event") == "push"
+
+    listing = ["gh", "run", "list", "--repo", repository, "--workflow", workflow,
+               "--json", "databaseId,headSha,headBranch,event,number,status,conclusion,url"]
+    # A new run can appear in its workflow's recent list before the commit filter finds it.
+    lookups = (
+        ["--branch", branch, "--commit", head, "--event", "push", "--limit", "20"],
+        ["--limit", "50"],
+    )
+    for filters in lookups:
+        runs = json.loads(_run(listing + filters, root))
+        selected = max((run for run in runs if is_expected_push(run)),
+                       key=lambda run: run["number"], default=None)
+        if selected is not None:
+            break
+    if selected is None:
+        raise RuntimeError(f"GitHub Actions shows no visible CI push run for {head} on {branch}. Email is blocked.")
+    run_id = selected["databaseId"]
+    if selected.get("status") != "completed" or selected.get("conclusion") != "success":
+        raise RuntimeError(f"GitHub CI run {run_id} must pass before email.")
+
+    run = json.loads(_run(["gh", "run", "view", str(run_id), "--repo", repository,
+                          "--json", "databaseId,headSha,headBranch,event,status,conclusion,jobs"], root))
+    if (run.get("databaseId") != run_id or not is_expected_push(run)
+            or run.get("status") != "completed" or run.get("conclusion") != "success"):
+        raise RuntimeError(f"GitHub CI run {run_id} does not confirm a successful synchronized push. Email is blocked.")
+    pages = [job for job in run.get("jobs", []) if job.get("name") == "deploy-pages"]
+    if len(pages) != 1 or pages[0].get("status") != "completed" or pages[0].get("conclusion") != "success":
+        raise RuntimeError("GitHub Pages deployment must succeed for the synchronized commit before email.")
+    return selected
+
+
 def _verified_remote(day, root, manifest, config, *, check_live_pages=False):
     repository, branch, workflow = _github_settings(config)
     remote_url = _run(["git", "remote", "get-url", "origin"], root).decode().strip()
@@ -372,18 +406,7 @@ def _verified_remote(day, root, manifest, config, *, check_live_pages=False):
         actual = _run(["git", "show", head + ":" + name], root)
         if actual != expected:
             raise ValueError("The GitHub commit does not contain the complete current report and archive")
-    runs = json.loads(_run(["gh", "run", "list", "--repo", repository, "--branch", branch,
-        "--workflow", workflow, "--commit", head, "--event", "push", "--limit", "20",
-        "--json", "databaseId,headSha,status,conclusion,url"], root))
-    matches = [run for run in runs if run.get("headSha") == head]
-    if not matches or matches[0].get("status") != "completed" or matches[0].get("conclusion") != "success":
-        raise RuntimeError("GitHub CI has not succeeded for the synchronized main commit; email is blocked")
-    run = json.loads(_run(["gh", "run", "view", str(matches[0]["databaseId"]), "--repo", repository,
-                          "--json", "headSha,status,conclusion,jobs"], root))
-    pages = [job for job in run.get("jobs", []) if job.get("name") == "deploy-pages"]
-    if (run.get("headSha") != head or run.get("status") != "completed" or run.get("conclusion") != "success"
-            or len(pages) != 1 or pages[0].get("status") != "completed" or pages[0].get("conclusion") != "success"):
-        raise RuntimeError("GitHub Pages deployment has not succeeded for the synchronized main commit; email is blocked")
+    push_run = _verified_push_run(repository, branch, workflow, head, root)
     pages_proof = {}
     if check_live_pages:
         base_url = _pages_url(repository)
@@ -395,7 +418,7 @@ def _verified_remote(day, root, manifest, config, *, check_live_pages=False):
             or _run(["git", "status", "--porcelain"], root).strip()):
         raise ValueError("The project or GitHub changed during verification; email is blocked")
     return {"repository": repository, "branch": branch, "commit": head,
-            "ci_run_id": matches[0]["databaseId"], "ci_url": matches[0]["url"],
+            "ci_run_id": push_run["databaseId"], "ci_url": push_run["url"],
             "public_files_sha256": {name: _digest(value) for name, value in contents.items()},
             **pages_proof}
 

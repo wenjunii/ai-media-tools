@@ -83,6 +83,8 @@ platform jobs. Main still requires successful validation and Pages deployment.
 6. Fetch origin, return to main, and fast-forward to `origin/main`. Wait for the
    configured CI workflow on the exact merged main commit, using `gh run list`
    with `--commit`, `--workflow`, `--branch`, and `--event push`, then watch that run.
+   If the filtered lookup lacks the push, use the recent-run lookup below to
+   identify the run and watch it by ID.
    A passing PR run alone does not establish successful main CI. Clean up the
    completed publication branch after it is merged.
    The main CI run deploys only `public/` to GitHub Pages after all checks pass.
@@ -115,6 +117,17 @@ rechecks the checkout and remote branch before writing an ignored checkpoint in
 `state/publications/YYYY-MM-DD.json` with the Pages URL and verification time.
 If Pages is unavailable or still serves older content, check the deployment and
 rerun `record-sync` after the new files are available.
+
+If the filtered lookup has no matching push, the verifier checks up to 50 recent
+runs from the configured workflow. It selects the highest workflow run number
+matching the full commit SHA, publication branch, and `push` event, then confirms
+the run and its Pages job by ID. A visible queued, running, or failed push blocks
+verification. To inspect the recent runs for the default workflow, use
+
+```sh
+gh run list --repo OWNER/REPO --workflow ci.yml --limit 50 \
+  --json number,databaseId,headSha,headBranch,event,status,conclusion,url
+```
 
 `verify-sync` rechecks the commit, archive and CI, then validates the saved Pages
 proof for that content and CI run. This avoids downloading the live files again

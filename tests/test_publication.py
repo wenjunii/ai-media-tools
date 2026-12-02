@@ -216,21 +216,37 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.ci_status, self.ci_conclusion = "completed", "success"
         self.pages_conclusion = "success"
         self.include_older_success = False
+        self.commit_index_delayed = False
+        self.push_visible = True
         actual_run = publication._run
 
         def local_git_and_ci(args, root):
             if args[:4] == ["git", "remote", "get-url", "origin"]:
                 return self.remote_url.encode()
             if args[:3] == ["gh", "run", "list"]:
+                if "--commit" in args and self.commit_index_delayed:
+                    return b"[]"
                 head = self.git("rev-parse", "HEAD").decode().strip()
-                result = [{"headSha": head, "databaseId": 10, "status": self.ci_status,
-                           "conclusion": self.ci_conclusion, "url": "https://github.com/example/scout/actions/runs/10"}]
+                push = {"headSha": head, "headBranch": "main", "event": "push",
+                        "databaseId": 10, "number": 10, "status": self.ci_status,
+                        "conclusion": self.ci_conclusion, "url": "https://github.com/example/scout/actions/runs/10"}
+                result = [push] if self.push_visible else []
                 if self.include_older_success:
-                    old = dict(result[0], databaseId=9, status="completed", conclusion="success")
-                    result.append(old)
+                    old = dict(push, databaseId=9, number=9, status="completed", conclusion="success")
+                    result.insert(0, old)
+                if "--commit" not in args:
+                    self.assertTrue(self.commit_index_delayed)
+                    result[:0] = [
+                        dict(push, databaseId=14, number=14, headSha="0" * 40),
+                        dict(push, databaseId=13, number=13, headBranch="other"),
+                        dict(push, databaseId=12, number=12, event="pull_request"),
+                        dict(push, databaseId=11, number=11, event="workflow_dispatch"),
+                    ]
                 return json.dumps(result).encode()
             if args[:3] == ["gh", "run", "view"]:
+                self.assertEqual(args[3], "10")
                 return json.dumps({"headSha": self.git("rev-parse", "HEAD").decode().strip(),
+                    "headBranch": "main", "event": "push", "databaseId": 10,
                     "status": self.ci_status, "conclusion": self.ci_conclusion,
                     "jobs": [{"name": "deploy-pages", "status": "completed",
                               "conclusion": self.pages_conclusion}]}).encode()
@@ -288,12 +304,32 @@ class PublicationCheckpointTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Reconcile"):
             delivery.prepare(self.day, self.root)
 
+    def test_delayed_commit_index_uses_the_exact_recent_push_run(self):
+        self.commit_index_delayed = True
+        receipt = publication.record_sync(self.day, self.root)
+        self.assertEqual(receipt["ci_run_id"], 10)
+        self.assertTrue(receipt["pages_verified_at"])
+        self.assertEqual(publication.verify_sync(self.day, self.root), receipt)
+        self.commit_index_delayed = False
+        self.assertEqual(publication.verify_sync(self.day, self.root), receipt)
+
+    def test_recent_runs_without_the_exact_push_cannot_authorize_a_checkpoint(self):
+        self.commit_index_delayed = True
+        self.push_visible = False
+        with self.assertRaisesRegex(RuntimeError, "no visible CI push run"):
+            publication.record_sync(self.day, self.root)
+        self.assertFalse((self.root / "state/publications" / (self.day + ".json")).exists())
+        self.pages_requests.assert_not_called()
+        self.assert_unreserved()
+
     def test_failed_latest_ci_cannot_use_an_older_success(self):
         publication.record_sync(self.day, self.root)
         self.ci_conclusion, self.include_older_success = "failure", True
-        with self.assertRaisesRegex(RuntimeError, "CI"):
-            delivery.prepare(self.day, self.root)
-        self.assert_unreserved()
+        for delayed in (False, True):
+            self.commit_index_delayed = delayed
+            with self.subTest(commit_index_delayed=delayed), self.assertRaisesRegex(RuntimeError, "CI run 10"):
+                delivery.prepare(self.day, self.root)
+            self.assert_unreserved()
 
     def test_pending_ci_blocks_a_sync_checkpoint(self):
         self.ci_status, self.ci_conclusion = "in_progress", ""
