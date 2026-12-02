@@ -272,7 +272,8 @@ Revisions use the media tools in the current `.local/setup.json` when available.
 The render preflight checks their hashes, and the new run saves the same receipt
 in `evidence/setup.json` for video verification. The original inference setup
 stays in `evidence/inference/setup.json`. Without a current setup receipt, the
-revision uses the source run's saved receipt.
+revision uses the source run's saved receipt. The new run's `manifest.json`
+records the choice in `render_setup_origin` as `local setup` or `source run`.
 
 Previous manual review is not copied to the new video: play and inspect each new
 draft, and listen before uploading. Only a successfully completed revision moves
