@@ -170259,11 +170259,11 @@
     "github:renderkit/oidn": {
       "basis_edition": "2026-11-09",
       "record_sha256": "4cd0c7cee2eb245eee0c9d420665247b963c4a50e890a1714853f29f04964630",
-      "checked_on": "2026-11-30",
+      "checked_on": "2026-12-03",
       "assessment": {
         "tier": "ready_to_try",
         "method": "source-review",
-        "checked_on": "2026-11-30",
+        "checked_on": "2026-12-03",
         "summary": "Current source evidence supports this bounded workflow. The checks record the retrieved software grant, results, installation, support, independent implementation and dependency terms.",
         "scope": "CPU RT denoising of ordinary single beauty frames using the documented OIDN API/CLI, with independent Blender Cycles CPU integration. This assessment does not cover temporal animation consistency, thin hair/fur, volumes, additive AOV workflows, automatic GPU selection or untested ports.",
         "caveats": [
@@ -170315,6 +170315,10 @@
           {
             "title": "Windows ARM64 packaging request",
             "url": "https://github.com/RenderKit/oidn/issues/304"
+          },
+          {
+            "title": "Official OIDN still-frame gallery with guide buffers",
+            "url": "https://www.openimagedenoise.org/gallery.html"
           }
         ],
         "checks": {
@@ -170328,11 +170332,12 @@
           },
           "results": {
             "status": "documented",
-            "note": "Project examples and an independent discussion document the ordinary beauty-frame workflow. The current 2.5.1 regression report #303 asks for hardware and a reproduction. There is no confirmed result for the scoped CPU path from this report.",
+            "note": "The current official gallery shows before/after still renders with color, albedo and normal guides, including examples with noisy and prefiltered guide buffers. Its published setup does not identify the scoped CPU-only beauty-frame invocation. The v2.5.1 issue remains open without a confirmed reproduction for that scope. The examples document results, and exact scoped output verification remains pending.",
             "source_urls": [
               "https://github.com/RenderKit/oidn/blob/master/README.md",
               "https://github.com/RenderKit/oidn/issues/246",
-              "https://github.com/RenderKit/oidn/issues/303"
+              "https://github.com/RenderKit/oidn/issues/303",
+              "https://www.openimagedenoise.org/gallery.html"
             ]
           },
           "setup": {
