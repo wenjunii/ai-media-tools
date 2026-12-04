@@ -34607,76 +34607,89 @@
     "github:rioshiina47/comfy-webui": {
       "basis_edition": "2026-10-05",
       "record_sha256": "31bd2d79c9b34b4ca93ae97ababb084d5a01fa0a85e19a6f659392c0c0d13a24",
-      "checked_on": "2026-11-30",
+      "checked_on": "2026-12-04",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-11-30",
-        "summary": "The current project sources and support evidence were rechecked for the scoped workflow. Available source evidence and retrieval gaps are recorded in the six checks.",
-        "scope": "Expose a chosen ComfyUI creative recipe through the current Gradio or model-agent interface.",
+        "checked_on": "2026-12-04",
+        "summary": "The source describes a working recipe interface. The current project license file differs from the publisher’s Apache 2.0 text. Full-profile eligibility for the current version remains unresolved.",
+        "scope": "Configure a recipe around a ComfyUI workflow and let creators send scoped generation requests through a local browser interface.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample."
+          "The application is documented for a trusted local network.",
+          "The latest screened record retains its historical license citation. The current grant still needs clarification."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Complete current repository license",
             "url": "https://github.com/RioShiina47/comfy-webui/blob/main/LICENSE"
           },
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Current setup and workflow documentation",
             "url": "https://github.com/RioShiina47/comfy-webui/blob/main/README.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/RioShiina47/comfy-webui/commit/c636b9ee16d00250d58d103c5cd2e3bebb9a3f82"
+            "title": "Apache License 2.0 publisher text",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/RioShiina47/comfy-webui/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Current project notice or release record",
+            "url": "https://github.com/RioShiina47/comfy-webui/blob/main/NOTICE"
+          },
+          {
+            "title": "Dated public support history",
+            "url": "https://github.com/RioShiina47/comfy-webui/issues/1"
+          },
+          {
+            "title": "Current default-branch revision",
+            "url": "https://github.com/RioShiina47/comfy-webui/commit/c636b9ee16d00250d58d103c5cd2e3bebb9a3f82"
           }
         ],
         "checks": {
           "license": {
             "status": "unknown",
-            "note": "The 2026-11-30 read did not establish the full current grant for this workflow. Prior license screening remains dated.",
+            "note": "The current LICENSE file replaces the consequential-damages term in Section 8 with exemplary damages. The NOTICE and repository classification refer to Apache 2.0. Confirm which complete grant controls current code.",
             "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/blob/main/LICENSE"
+              "https://github.com/RioShiina47/comfy-webui/blob/main/LICENSE",
+              "https://www.apache.org/licenses/LICENSE-2.0.txt",
+              "https://github.com/RioShiina47/comfy-webui/blob/main/NOTICE"
             ]
           },
           "results": {
             "status": "documented",
-            "note": "Current primary sources document a generated result or a scoped example. Reliability on new creative material remains unverified.",
+            "note": "The README shows recipe workflow and image-generation interface examples. Concrete results for a particular installed model and recipe remain unverified.",
             "source_urls": [
               "https://github.com/RioShiina47/comfy-webui/blob/main/README.md"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "Current project documentation describes an installation or first-use path. Reproduction and platform coverage remain unverified.",
+            "note": "The maintainer documents Python 3.10+, a separate ComfyUI installation, local configuration and an app entry point. Independent completion of the scoped first use remains unverified.",
             "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current project material describes dependencies. Exact model, host, service and cost terms need review for the selected workflow.",
-            "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/blob/main/README.md"
+              "https://github.com/RioShiina47/comfy-webui/blob/main/README.md",
+              "https://github.com/RioShiina47/comfy-webui/blob/main/NOTICE"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current source revision 2026-11-29. Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "note": "A current revision and an open model-path support question were reviewed. A stable distribution and scope-specific resolution remain unverified.",
             "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/commit/c636b9ee16d00250d58d103c5cd2e3bebb9a3f82"
+              "https://github.com/RioShiina47/comfy-webui/commit/c636b9ee16d00250d58d103c5cd2e3bebb9a3f82",
+              "https://github.com/RioShiina47/comfy-webui/issues/1",
+              "https://github.com/RioShiina47/comfy-webui/blob/main/NOTICE"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "The public support question is about configuring model paths. It leaves successful independent recipe execution unverified.",
             "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/RioShiina47/comfy-webui/issues/1"
+            ]
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The documented route needs ComfyUI plus the selected checkpoints, LoRAs and VAEs. Weight rights and hardware cost depend on the recipe.",
+            "source_urls": [
+              "https://github.com/RioShiina47/comfy-webui/blob/main/README.md"
             ]
           }
         }
@@ -45016,81 +45029,89 @@
     "github:hyyyyyyz/dramai": {
       "basis_edition": "2026-10-19",
       "record_sha256": "4cb948edd667f5ef094459444057e9b96c350cc3b74ca2577c5953dd77b00c16",
-      "checked_on": "2026-11-30",
+      "checked_on": "2026-12-04",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-11-30",
-        "summary": "The current project sources and support evidence were rechecked for the scoped workflow. Available source evidence and retrieval gaps are recorded in the six checks.",
-        "scope": "Prepare a short-drama rough cut and inspect the project’s documented editable Jianying handoff.",
+        "checked_on": "2026-12-04",
+        "summary": "The maintainer documents a beta studio and separate current source features. The repository’s license file differs from the Apache 2.0 reference, leaving software-grant verification open.",
+        "scope": "Review an AI-assisted short-drama storyboard and generate a small media sequence with a supported provider.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample."
+          "The current feature documentation includes work after the installer release.",
+          "The latest screened record retains its historical license citation. The current grant still needs clarification."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Complete current repository license",
             "url": "https://github.com/hyyyyyyz/dramai/blob/main/LICENSE"
           },
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Current setup and workflow documentation",
             "url": "https://github.com/hyyyyyyz/dramai/blob/main/README.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Apache License 2.0 publisher text",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+          },
+          {
+            "title": "Current project notice or release record",
             "url": "https://github.com/hyyyyyyz/dramai/releases/tag/v0.5.0-beta.1"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/hyyyyyyz/dramai/commit/37755e174d59142285f9cad7948752c928a20c0f"
+            "title": "Dated public support history",
+            "url": "https://github.com/hyyyyyyz/dramai/issues"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/hyyyyyyz/dramai/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Current default-branch revision",
+            "url": "https://github.com/hyyyyyyz/dramai/commit/37755e174d59142285f9cad7948752c928a20c0f"
           }
         ],
         "checks": {
           "license": {
             "status": "unknown",
-            "note": "The 2026-11-30 read did not establish the full current grant for this workflow. Prior license screening remains dated.",
+            "note": "The complete repository file differs in the Section 7 disclaimer and the Section 9 wording about additional liability and support. Confirm the applicable grant with the publisher before treating the current source as the standard Apache 2.0 license.",
             "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/blob/main/LICENSE"
+              "https://github.com/hyyyyyyz/dramai/blob/main/LICENSE",
+              "https://www.apache.org/licenses/LICENSE-2.0.txt",
+              "https://github.com/hyyyyyyz/dramai/releases/tag/v0.5.0-beta.1"
             ]
           },
           "results": {
             "status": "documented",
-            "note": "Current primary sources document a generated result or a scoped example. Reliability on new creative material remains unverified.",
+            "note": "The source and beta release document storyboard and shot assembly. Demo actions and generated output through a live provider need separate assessment.",
             "source_urls": [
               "https://github.com/hyyyyyyz/dramai/blob/main/README.md"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "Current project documentation describes an installation or first-use path. Reproduction and platform coverage remain unverified.",
+            "note": "The beta release supplies macOS, Windows and Linux installers. Current source documents a separate pnpm-built route. Independent reproduction of the specific provider flow remains unverified.",
             "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current project material describes dependencies. Exact model, host, service and cost terms need review for the selected workflow.",
-            "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/blob/main/README.md"
+              "https://github.com/hyyyyyyz/dramai/blob/main/README.md",
+              "https://github.com/hyyyyyyz/dramai/releases/tag/v0.5.0-beta.1"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Published release 2026-11-12. Current source revision 2026-11-16. Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "note": "The November 12 release and November 16 source update document distinct capabilities. Current provider integration issues remain unverified in the reviewed public history.",
             "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/releases/tag/v0.5.0-beta.1",
-              "https://github.com/hyyyyyyz/dramai/commit/37755e174d59142285f9cad7948752c928a20c0f"
+              "https://github.com/hyyyyyyz/dramai/commit/37755e174d59142285f9cad7948752c928a20c0f",
+              "https://github.com/hyyyyyyz/dramai/issues",
+              "https://github.com/hyyyyyyz/dramai/releases/tag/v0.5.0-beta.1"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "The dated public issue search and release review did not establish independent first-hand use of the assessed provider workflow.",
             "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/hyyyyyyz/dramai/issues"
+            ]
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The demo mode and local editor have documented setup. Real generation needs compatible text and media providers with separate model, account and service terms.",
+            "source_urls": [
+              "https://github.com/hyyyyyyz/dramai/blob/main/README.md"
             ]
           }
         }
@@ -333510,6 +333531,202 @@
             "source_urls": [
               "https://github.com/tpenzkofer/Macolorize/issues/1",
               "https://api.github.com/repos/tpenzkofer/macolorize/issues?state=all&sort=updated&direction=desc&per_page=10"
+            ]
+          }
+        }
+      }
+    },
+    "github:ideasglow/ideasglow-studio": {
+      "basis_edition": "2026-12-02",
+      "record_sha256": "4ff1ef741bf2535760e4c851151a50262a6f6958e87626d1a9042028b98c6a1c",
+      "checked_on": "2026-12-04",
+      "assessment": {
+        "tier": "experimental",
+        "method": "source-review",
+        "checked_on": "2026-12-04",
+        "summary": "The current standalone frontend is explicitly a preview. It demonstrates planning and media layout with synthetic fixtures. Actual generation needs an implementation of the published backend contracts.",
+        "scope": "Open frontend preview for planning a short film using the released fixture workspace.",
+        "caveats": [
+          "The released frontend scope uses fixtures.",
+          "The hosted studio and its managed model routing have separate service terms."
+        ],
+        "sources": [
+          {
+            "title": "Official current README",
+            "url": "https://github.com/ideasglow/ideasglow-studio/blob/main/README.md"
+          },
+          {
+            "title": "Complete MIT software grant",
+            "url": "https://github.com/ideasglow/ideasglow-studio/blob/main/LICENSE"
+          },
+          {
+            "title": "Dated public support history",
+            "url": "https://github.com/ideasglow/ideasglow-studio/issues"
+          },
+          {
+            "title": "Current default-branch revision",
+            "url": "https://github.com/ideasglow/ideasglow-studio/commit/a33808e5a6e150cec0dcf1991260f30cca09aef9"
+          },
+          {
+            "title": "Official architecture and implementation source",
+            "url": "https://raw.githubusercontent.com/ideasglow/ideasglow-studio/main/docs/architecture.md"
+          }
+        ],
+        "experimental_reason": {
+          "text": "The current standalone frontend is explicitly a preview. It demonstrates planning and media layout with synthetic fixtures. Actual generation needs an implementation of the published backend contracts.",
+          "source_urls": [
+            "https://github.com/ideasglow/ideasglow-studio/blob/main/README.md",
+            "https://raw.githubusercontent.com/ideasglow/ideasglow-studio/main/docs/architecture.md"
+          ]
+        },
+        "checks": {
+          "license": {
+            "status": "verified",
+            "note": "Read and compared the complete MIT software license, including permission, notice and disclaimer clauses.",
+            "source_urls": [
+              "https://github.com/ideasglow/ideasglow-studio/blob/main/LICENSE"
+            ]
+          },
+          "results": {
+            "status": "unknown",
+            "note": "The preview demonstrates storyboard layout, node workflow and previs with fixture data. Retrieved sources establish no scoped generated output from the released standalone code.",
+            "source_urls": [
+              "https://github.com/ideasglow/ideasglow-studio/blob/main/README.md",
+              "https://raw.githubusercontent.com/ideasglow/ideasglow-studio/main/docs/architecture.md"
+            ]
+          },
+          "setup": {
+            "status": "documented",
+            "note": "The current README documents the local frontend startup and its sample workflow. Installing and connecting a concrete backend for this use remains unresolved.",
+            "source_urls": [
+              "https://github.com/ideasglow/ideasglow-studio/blob/main/README.md",
+              "https://raw.githubusercontent.com/ideasglow/ideasglow-studio/main/docs/architecture.md"
+            ]
+          },
+          "maintenance": {
+            "status": "documented",
+            "note": "The current default-branch source, implementation scope and dated support history were reviewed. Production support for the complete creative workflow remains unresolved.",
+            "source_urls": [
+              "https://github.com/ideasglow/ideasglow-studio/blob/main/README.md",
+              "https://github.com/ideasglow/ideasglow-studio/commit/a33808e5a6e150cec0dcf1991260f30cca09aef9",
+              "https://github.com/ideasglow/ideasglow-studio/issues"
+            ]
+          },
+          "independent_use": {
+            "status": "unknown",
+            "note": "The dated public issue search supplied no independent first-hand account of this workflow.",
+            "source_urls": [
+              "https://github.com/ideasglow/ideasglow-studio/issues"
+            ]
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "The published source and architecture describe a fixture-backed workspace. Real generation requires a separately implemented backend and its own model, resource and service choices.",
+            "source_urls": [
+              "https://github.com/ideasglow/ideasglow-studio/blob/main/README.md",
+              "https://raw.githubusercontent.com/ideasglow/ideasglow-studio/main/docs/architecture.md"
+            ]
+          }
+        }
+      }
+    },
+    "github:yeongwonshin/xr-space-forge-system": {
+      "basis_edition": "2026-11-30",
+      "record_sha256": "2ebca1617810a1361133d944224cc2ab7da7206cfaa3c770edbef81e243d1e11",
+      "checked_on": "2026-12-04",
+      "assessment": {
+        "tier": "experimental",
+        "method": "source-review",
+        "checked_on": "2026-12-04",
+        "summary": "The currently published software implements an API scaffold and job-plan records. The examined reconstruction function returns stage descriptions and an asset manifest. The cited source leaves execution of learned reconstruction and the final viewer unfinished.",
+        "scope": "Check the present reconstruction-planning prototype for a captured-video XR project.",
+        "caveats": [
+          "The scoped review covers the demo API and reconstruction plan.",
+          "Model execution and export fidelity remain open."
+        ],
+        "sources": [
+          {
+            "title": "Official current README",
+            "url": "https://github.com/yeongwonshin/xr-space-forge-system/blob/main/README.md"
+          },
+          {
+            "title": "Complete MIT software grant",
+            "url": "https://github.com/yeongwonshin/xr-space-forge-system/blob/main/LICENSE"
+          },
+          {
+            "title": "Dated public support history",
+            "url": "https://github.com/yeongwonshin/xr-space-forge-system/issues"
+          },
+          {
+            "title": "Current default-branch revision",
+            "url": "https://github.com/yeongwonshin/xr-space-forge-system/commit/d29c4340aab93e456df151a92bc9471b0e5eea51"
+          },
+          {
+            "title": "Official architecture and implementation source",
+            "url": "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/apps/api/app/pipelines/reconstruction_pipeline.py"
+          },
+          {
+            "title": "Official architecture and implementation source",
+            "url": "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/docs/03_RECONSTRUCTION_PIPELINE.md"
+          }
+        ],
+        "experimental_reason": {
+          "text": "The currently published software implements an API scaffold and job-plan records. The examined reconstruction function returns stage descriptions and an asset manifest. The cited source leaves execution of learned reconstruction and the final viewer unfinished.",
+          "source_urls": [
+            "https://github.com/yeongwonshin/xr-space-forge-system/blob/main/README.md",
+            "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/apps/api/app/pipelines/reconstruction_pipeline.py",
+            "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/docs/03_RECONSTRUCTION_PIPELINE.md"
+          ]
+        },
+        "checks": {
+          "license": {
+            "status": "verified",
+            "note": "Read and compared the complete MIT software license, including permission, notice and disclaimer clauses.",
+            "source_urls": [
+              "https://github.com/yeongwonshin/xr-space-forge-system/blob/main/LICENSE"
+            ]
+          },
+          "results": {
+            "status": "unknown",
+            "note": "No source-proven learned reconstruction output was found for the released scaffold.",
+            "source_urls": [
+              "https://github.com/yeongwonshin/xr-space-forge-system/blob/main/README.md",
+              "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/apps/api/app/pipelines/reconstruction_pipeline.py",
+              "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/docs/03_RECONSTRUCTION_PIPELINE.md"
+            ]
+          },
+          "setup": {
+            "status": "documented",
+            "note": "The README documents local setup for a demo API and creation of a project. An executable reconstruction and deployment setup for the proposed workflow remains unresolved.",
+            "source_urls": [
+              "https://github.com/yeongwonshin/xr-space-forge-system/blob/main/README.md",
+              "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/apps/api/app/pipelines/reconstruction_pipeline.py",
+              "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/docs/03_RECONSTRUCTION_PIPELINE.md"
+            ]
+          },
+          "maintenance": {
+            "status": "documented",
+            "note": "The current default-branch source, implementation scope and dated support history were reviewed. Production support for the complete creative workflow remains unresolved.",
+            "source_urls": [
+              "https://github.com/yeongwonshin/xr-space-forge-system/blob/main/README.md",
+              "https://github.com/yeongwonshin/xr-space-forge-system/commit/d29c4340aab93e456df151a92bc9471b0e5eea51",
+              "https://github.com/yeongwonshin/xr-space-forge-system/issues"
+            ]
+          },
+          "independent_use": {
+            "status": "unknown",
+            "note": "The dated public issue search supplied no independent first-hand account of this workflow.",
+            "source_urls": [
+              "https://github.com/yeongwonshin/xr-space-forge-system/issues"
+            ]
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "The current plan describes expected pose, depth, splat and semantic stages. Model weights, execution environment and costs for a functioning end-to-end pipeline remain unknown.",
+            "source_urls": [
+              "https://github.com/yeongwonshin/xr-space-forge-system/blob/main/README.md",
+              "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/apps/api/app/pipelines/reconstruction_pipeline.py",
+              "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/docs/03_RECONSTRUCTION_PIPELINE.md"
             ]
           }
         }
