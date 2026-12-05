@@ -53835,103 +53835,88 @@
     "github:vanyu0710/varen-ai-cad": {
       "basis_edition": "2026-10-14",
       "record_sha256": "f1955639f9e6e9b5fd92ed58a4c0c40db843869ba9557318afe9b8a7b0654f87",
-      "checked_on": "2026-11-30",
+      "checked_on": "2026-12-05",
       "assessment": {
         "tier": "experimental",
         "method": "source-review",
-        "checked_on": "2026-11-30",
-        "summary": "The current project sources and support evidence were rechecked for the scoped workflow. Available source evidence and retrieval gaps are recorded in the six checks.",
-        "scope": "Assess the distributed Windows beta for editable CAD, based on the current public repository and documented release route.",
+        "checked_on": "2026-12-05",
+        "summary": "The upstream project is now a release and documentation portal. Its current application code is private and the published beta remains for prototype review.",
+        "scope": "The current Windows beta's reviewable STEP and STL workflow advertised by the public release portal.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample."
+          "Older screened editions retain their dated record.",
+          "The public Windows beta was reviewed through its source documentation and release evidence."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Publisher's current source availability and Windows beta notice",
+            "url": "https://github.com/vanyu0710/Varen-AI-CAD"
+          },
+          {
+            "title": "Complete license file in the current public portal",
             "url": "https://github.com/vanyu0710/Varen-AI-CAD/blob/main/LICENSE"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/vanyu0710/Varen-AI-CAD/pull/8"
-          },
-          {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/vanyu0710/Varen-AI-CAD/issues/9"
-          },
-          {
-            "title": "Current cited maturity evidence",
-            "url": "https://github.com/vanyu0710/Varen-AI-CAD/blob/main/README.md"
-          },
-          {
-            "title": "Current evidence or dated source attempt",
+            "title": "Publisher's current Windows beta release",
             "url": "https://github.com/vanyu0710/Varen-AI-CAD/releases/tag/v0.30.0-beta"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/vanyu0710/Varen-AI-CAD/commit/b7bc2f665c494780d91f1b2d54744d2b604c010a"
-          },
-          {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://api.github.com/repos/vanyu0710/varen-ai-cad/issues?state=all&sort=updated&direction=desc&per_page=10"
+            "title": "Public issue and beta application history",
+            "url": "https://github.com/vanyu0710/Varen-AI-CAD/issues"
           }
         ],
         "experimental_reason": {
-          "text": "The current project still explicitly describes a closed Windows beta, with production qualification off and unfinished CAD functionality.",
+          "text": "The maintainer labels the current Windows release a closed beta for concept and rapid prototype workflows and describes missing production drawing and assembly features.",
           "source_urls": [
-            "https://github.com/vanyu0710/Varen-AI-CAD/blob/main/README.md"
+            "https://github.com/vanyu0710/Varen-AI-CAD"
           ]
         },
         "checks": {
           "license": {
-            "status": "verified",
-            "note": "The complete current software grant matches the archived verified text or the reviewed standard reference. Dependency terms remain separate.",
+            "status": "failed",
+            "note": "The public portal has complete AGPL text and explicitly states that the current application source is private. The grant in the documentation repository does not establish availability of corresponding current code.",
             "source_urls": [
+              "https://github.com/vanyu0710/Varen-AI-CAD",
               "https://github.com/vanyu0710/Varen-AI-CAD/blob/main/LICENSE"
             ]
           },
           "results": {
-            "status": "unknown",
-            "note": "The current source review leaves this check open. The retrieved examples do not establish reliable creative output for the assessed workflow.",
+            "status": "documented",
+            "note": "The publisher describes STEP and STL assembly examples, model history and interference review for the beta.",
             "source_urls": [
-              "https://github.com/vanyu0710/Varen-AI-CAD/pull/8",
-              "https://github.com/vanyu0710/Varen-AI-CAD/issues/9",
-              "https://github.com/vanyu0710/Varen-AI-CAD/blob/main/README.md"
+              "https://github.com/vanyu0710/Varen-AI-CAD",
+              "https://github.com/vanyu0710/Varen-AI-CAD/releases/tag/v0.30.0-beta"
             ]
           },
           "setup": {
-            "status": "unknown",
-            "note": "The current source review leaves this check open. Install or first-use reproduction for this specific workflow and platform remains unresolved.",
-            "source_urls": [
-              "https://github.com/vanyu0710/Varen-AI-CAD/pull/8",
-              "https://github.com/vanyu0710/Varen-AI-CAD/issues/9",
-              "https://github.com/vanyu0710/Varen-AI-CAD/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
             "status": "documented",
-            "note": "The current project material describes dependencies. Exact model, host, service and cost terms need review for the selected workflow.",
+            "note": "The publisher documents a Windows package and endpoint configuration in its beta release. Independent reproduction remains unknown.",
             "source_urls": [
-              "https://github.com/vanyu0710/Varen-AI-CAD/blob/main/README.md",
-              "https://github.com/vanyu0710/Varen-AI-CAD/pull/8",
-              "https://github.com/vanyu0710/Varen-AI-CAD/issues/9"
+              "https://github.com/vanyu0710/Varen-AI-CAD",
+              "https://github.com/vanyu0710/Varen-AI-CAD/releases/tag/v0.30.0-beta"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Published release 2026-11-23. Current source revision 2026-11-23. Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "note": "A current Windows beta and public reports are available. Source maintenance and third-party contribution to the current application are private.",
             "source_urls": [
+              "https://github.com/vanyu0710/Varen-AI-CAD",
               "https://github.com/vanyu0710/Varen-AI-CAD/releases/tag/v0.30.0-beta",
-              "https://github.com/vanyu0710/Varen-AI-CAD/commit/b7bc2f665c494780d91f1b2d54744d2b604c010a",
-              "https://github.com/vanyu0710/Varen-AI-CAD/pull/8",
-              "https://github.com/vanyu0710/Varen-AI-CAD/issues/9"
+              "https://github.com/vanyu0710/Varen-AI-CAD/issues"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "The inspected public issues include beta applicants and tasks. Independent first-hand use of the current release for this scoped workflow remains unknown.",
             "source_urls": [
-              "https://api.github.com/repos/vanyu0710/varen-ai-cad/issues?state=all&sort=updated&direction=desc&per_page=10"
+              "https://github.com/vanyu0710/Varen-AI-CAD/issues"
+            ]
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The application uses an OpenAI-compatible endpoint or an invitation-based cloud option. Provider, model, hardware and deployment costs depend on the selected route.",
+            "source_urls": [
+              "https://github.com/vanyu0710/Varen-AI-CAD",
+              "https://github.com/vanyu0710/Varen-AI-CAD/releases/tag/v0.30.0-beta"
             ]
           }
         }
@@ -124287,82 +124272,80 @@
     "github:sanaro99/genasl": {
       "basis_edition": "2026-10-28",
       "record_sha256": "5227f3839bb7e493a950dc95358b33e0e19204d47c45fb3532ac90473232ac2d",
-      "checked_on": "2026-11-30",
+      "checked_on": "2026-12-05",
       "assessment": {
         "tier": "experimental",
         "method": "source-review",
-        "checked_on": "2026-11-30",
-        "summary": "The current project sources and support evidence were rechecked for the scoped workflow. Available source evidence and retrieval gaps are recorded in the six checks.",
-        "scope": "Researching an accessible signing overlay for video, with substantial unfinished motion and avatar stages.",
+        "checked_on": "2026-12-05",
+        "summary": "Current sources document a GPL prototype with remaining motion and avatar work. The older overlay demo belongs to a deprecated prototype.",
+        "scope": "The current v5.0 browser-based signed avatar pipeline for an authorized video.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample."
+          "The current pipeline has no cited independent end-to-end validation.",
+          "Signed media quality requires assessment by proficient users of the relevant language."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Current v5.0 development and dependency notes",
+            "url": "https://github.com/sanaro99/GenASL"
+          },
+          {
+            "title": "Complete project GPL software grant",
             "url": "https://github.com/sanaro99/GenASL/blob/master/LICENSE"
           },
           {
-            "title": "Current cited maturity evidence",
-            "url": "https://github.com/sanaro99/GenASL/blob/master/README.md"
-          },
-          {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/sanaro99/GenASL/commit/7dfdc04158ed8b838e3358401237fe95b642d9a6"
-          },
-          {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://api.github.com/repos/sanaro99/genasl/issues?state=all&sort=updated&direction=desc&per_page=10"
+            "title": "Current public development issues",
+            "url": "https://github.com/sanaro99/GenASL/issues"
           }
         ],
         "experimental_reason": {
-          "text": "The current README explicitly calls the new pipeline a prototype in build-out; motion synthesis, avatar display and end-to-end delivery remain pending.",
+          "text": "Maintainer documentation labels the current release a prototype in build-out, with remaining motion synthesis, avatar and end-to-end API stages.",
           "source_urls": [
-            "https://github.com/sanaro99/GenASL/blob/master/README.md"
+            "https://github.com/sanaro99/GenASL"
           ]
         },
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The complete current software grant matches the archived verified text or the reviewed standard reference. Dependency terms remain separate.",
+            "note": "The complete GPL v3 code grant matches the operative terms and application appendix. Signer data, avatars and external models retain separate terms.",
             "source_urls": [
               "https://github.com/sanaro99/GenASL/blob/master/LICENSE"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "The current source review leaves this check open. The retrieved examples do not establish reliable creative output for the assessed workflow.",
+            "note": "The current README documents a deprecated demo and incomplete end-to-end v5.0 stages. Creative output quality of the current pipeline is unknown.",
             "source_urls": [
-              "https://github.com/sanaro99/GenASL/blob/master/README.md"
+              "https://github.com/sanaro99/GenASL"
             ]
           },
           "setup": {
-            "status": "unknown",
-            "note": "The current source review leaves this check open. Install or first-use reproduction for this specific workflow and platform remains unresolved.",
-            "source_urls": [
-              "https://github.com/sanaro99/GenASL/blob/master/README.md"
-            ]
-          },
-          "dependencies": {
             "status": "documented",
-            "note": "The current project material describes dependencies. Exact model, host, service and cost terms need review for the selected workflow.",
+            "note": "The prototype has documented quick-start and test entry points. Required motion and browser integration for this workflow remain in development.",
             "source_urls": [
-              "https://github.com/sanaro99/GenASL/blob/master/README.md"
+              "https://github.com/sanaro99/GenASL"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current source revision 2026-06-07. Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "note": "The maintainer tracks current milestones, architecture and implementation gaps in public documentation and issue history.",
             "source_urls": [
-              "https://github.com/sanaro99/GenASL/commit/7dfdc04158ed8b838e3358401237fe95b642d9a6"
+              "https://github.com/sanaro99/GenASL",
+              "https://github.com/sanaro99/GenASL/issues"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "The bounded current issues and source search did not substantiate first-hand outside use of the current end-to-end overlay.",
             "source_urls": [
-              "https://api.github.com/repos/sanaro99/genasl/issues?state=all&sort=updated&direction=desc&per_page=10"
+              "https://github.com/sanaro99/GenASL",
+              "https://github.com/sanaro99/GenASL/issues"
+            ]
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The developer names Whisper, language-model routes, signing motion assets and a VRM avatar. Current asset licenses and full cost for the final path remain unresolved.",
+            "source_urls": [
+              "https://github.com/sanaro99/GenASL"
             ]
           }
         }
@@ -151062,77 +151045,79 @@
     "github:locnguyensgu/whiteboard-explainer-engine": {
       "basis_edition": "2026-11-08",
       "record_sha256": "685d4c0bec03010a041c6732bdaf1f90f48d8e3ff082840398b438a6449d44c4",
-      "checked_on": "2026-11-30",
+      "checked_on": "2026-12-05",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-11-30",
-        "summary": "Current complete documentation and software grant were compared to archived full sources. Recent release, code and support samples were reviewed with check-level limitations.",
-        "scope": "Narrated whiteboard explainers driven by an editable YAML plan.",
+        "checked_on": "2026-12-05",
+        "summary": "The open engine aligns visual elements to supplied speech timings and renders a video. The publisher's model-based research and voice generation are outside the public source.",
+        "scope": "The current published source renderer for word-aligned whiteboard animation delivered as a video file.",
         "caveats": [
-          "Source and documentation review. AI Media Scout did not execute the application.",
-          "One release, one commit and up to ten recently updated issue or PR entries were examined where returned."
+          "Publisher example assets are supplied for the demo. The open renderer's output is distinct from the author's broader production stack."
         ],
         "sources": [
           {
-            "title": "Complete current project software license",
+            "title": "Publisher scope, first-use guide and example videos",
+            "url": "https://github.com/LocNguyenSGU/whiteboard-explainer-engine"
+          },
+          {
+            "title": "Complete engine MIT grant",
             "url": "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/blob/main/LICENSE"
           },
           {
-            "title": "Current complete project documentation",
-            "url": "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/blob/main/README.md"
+            "title": "Remotion publisher license conditions",
+            "url": "https://www.remotion.dev/license"
           },
           {
-            "title": "Current source history",
-            "url": "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/commit/acf59662bfa0a917b4df4c9c200f836c2ad7b75a"
-          },
-          {
-            "title": "Current bounded support query",
-            "url": "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Publisher public support issues",
+            "url": "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/issues"
           }
         ],
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The complete current software grant is byte-identical to the retained full-text review. Check the runtime, model and asset terms separately.",
+            "note": "The complete renderer MIT grant matches the copyright notice, redistribution, warranty and liability conditions. Remotion and example assets have separate terms.",
             "source_urls": [
-              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/blob/main/LICENSE"
+              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/blob/main/LICENSE",
+              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine",
+              "https://www.remotion.dev/license"
             ]
           },
           "results": {
-            "status": "unknown",
-            "note": "Current workflow documentation matches the last reviewed complete source. It retains the same result evidence and limitations for the scoped workflow. Independent output reliability remains unverified.",
+            "status": "documented",
+            "note": "The author provides whiteboard-video examples generated by the open renderer. A model-based voice or alignment path is outside the published implementation.",
             "source_urls": [
-              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/blob/main/README.md"
+              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine"
             ]
           },
           "setup": {
-            "status": "unknown",
-            "note": "Current installation and first-use documentation matches the prior complete guide. The documented route and its prerequisites remain unchanged. Independent reproduction remains unverified.",
-            "source_urls": [
-              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
             "status": "documented",
-            "note": "The current documentation still declares the same model, runtime and service routes. Check terms and costs for the selected components. Complete scoped clearance remains unverified.",
+            "note": "The source documents Python 3.12, Node 20+, FFmpeg and a render from bundled narration and word timings.",
             "source_urls": [
-              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/blob/main/README.md"
+              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current commit 2026-11-07 Replace mermaid pipeline with paper-style overview figure, fix cost numbers, add search keywords Co-Authored-By: Claude Opus 5.5 <. The source refresh establishes activity where listed. Reliability and continuing support for the scoped workflow remain unverified.",
+            "note": "The public source documents supported input formats, demo checks and issue reporting. Current workflow support remains unverified.",
             "source_urls": [
-              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/commit/acf59662bfa0a917b4df4c9c200f836c2ad7b75a"
+              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine",
+              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/issues"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "The current documentation and bounded updated support sample yielded no verified independent implementation or first-hand creative run for this scope.",
+            "note": "The inspected current issue list and web results did not establish independent first-hand use of the documented renderer.",
             "source_urls": [
-              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/blob/main/README.md",
-              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine/issues"
+            ]
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "Remotion has separate licensing. Supplied speech timings, narration and assets can have additional production dependencies or rights.",
+            "source_urls": [
+              "https://github.com/LocNguyenSGU/whiteboard-explainer-engine",
+              "https://www.remotion.dev/license"
             ]
           }
         }
@@ -302158,77 +302143,87 @@
     "github:adnanbarwaniwala/vision-for-the-blind": {
       "basis_edition": "2026-11-27",
       "record_sha256": "81f06761c731a629fd0a29050c89bd0dd2a1c0eea163e4e232990d807ba55ed5",
-      "checked_on": "2026-11-30",
+      "checked_on": "2026-12-05",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-11-30",
-        "summary": "Current complete documentation and software grant were compared to archived full sources. Recent release, code and support samples were reviewed with check-level limitations.",
-        "scope": "Review a first spoken description of a cleared still from an exhibition or media project with its editor.",
+        "checked_on": "2026-12-05",
+        "summary": "The open code's image-analysis path selects a model the provider has retired. The README and current source document different model providers.",
+        "scope": "Draft a spoken accessible description from an authorized still using the current Streamlit implementation.",
         "caveats": [
-          "Source and documentation review. AI Media Scout did not execute the application.",
-          "One release, one commit and up to ten recently updated issue or PR entries were examined where returned."
+          "The library retains its dated screened discovery.",
+          "Current equivalent scene-description output and independent usage remain unverified."
         ],
         "sources": [
           {
-            "title": "Complete current project software license",
+            "title": "Publisher overview and intended use",
+            "url": "https://github.com/adnanbarwaniwala/Vision-for-the-Blind"
+          },
+          {
+            "title": "Complete Apache-2.0 software grant",
             "url": "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/blob/main/LICENSE.txt"
           },
           {
-            "title": "Current complete project documentation",
-            "url": "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/blob/main/README.md"
+            "title": "Current publisher Streamlit source",
+            "url": "https://raw.githubusercontent.com/adnanbarwaniwala/Vision-for-the-Blind/main/st_app.py"
           },
           {
-            "title": "Current source history",
-            "url": "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/commit/662263172b181be1e97b205a1e464881756aae8d"
+            "title": "Groq's exact model shutdown notice",
+            "url": "https://console.groq.com/docs/deprecations"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Public project support history",
+            "url": "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/issues"
           }
         ],
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The complete current software grant is byte-identical to the retained full-text review. Check the runtime, model and asset terms separately.",
+            "note": "The complete Apache License 2.0 terms govern this application software. Inference services are separate.",
             "source_urls": [
               "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/blob/main/LICENSE.txt"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current workflow documentation matches the last reviewed complete source. It retains the same result evidence and limitations for the scoped workflow. Independent output reliability remains unverified.",
+            "note": "Current reliable accessible descriptions remain unverified because the published image-analysis path selects a retired endpoint.",
             "source_urls": [
-              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/blob/main/README.md"
+              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind",
+              "https://raw.githubusercontent.com/adnanbarwaniwala/Vision-for-the-Blind/main/st_app.py",
+              "https://console.groq.com/docs/deprecations"
             ]
           },
           "setup": {
-            "status": "unknown",
-            "note": "Current installation and first-use documentation matches the prior complete guide. The documented route and its prerequisites remain unchanged. Independent reproduction remains unverified.",
+            "status": "failed",
+            "note": "The checked program's image-description model is listed as shut down by its provider. The README names a different route and the reviewed source gives no matching current configuration.",
             "source_urls": [
-              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current documentation still declares the same model, runtime and service routes. Check terms and costs for the selected components. Complete scoped clearance remains unverified.",
-            "source_urls": [
-              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/blob/main/README.md"
+              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind",
+              "https://raw.githubusercontent.com/adnanbarwaniwala/Vision-for-the-Blind/main/st_app.py",
+              "https://console.groq.com/docs/deprecations"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current commit 2025-10-20 Update README.md. The source refresh establishes activity where listed. Reliability and continuing support for the scoped workflow remain unverified.",
+            "note": "The source and public issue locations document the application, with a discrepancy between the named model and the current provider status.",
             "source_urls": [
-              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/commit/662263172b181be1e97b205a1e464881756aae8d"
+              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind",
+              "https://raw.githubusercontent.com/adnanbarwaniwala/Vision-for-the-Blind/main/st_app.py",
+              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/issues"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "The current documentation and bounded updated support sample yielded no verified independent implementation or first-hand creative run for this scope.",
+            "note": "The scoped public issue search did not substantiate independent first-hand use of the current source workflow.",
             "source_urls": [
-              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/blob/main/README.md",
-              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/adnanbarwaniwala/Vision-for-the-Blind/issues"
+            ]
+          },
+          "dependencies": {
+            "status": "failed",
+            "note": "The actual image route uses Groq's retired Llama vision preview. Separate speech synthesis is defined, and model substitution and current operating cost remain unverified.",
+            "source_urls": [
+              "https://raw.githubusercontent.com/adnanbarwaniwala/Vision-for-the-Blind/main/st_app.py",
+              "https://console.groq.com/docs/deprecations"
             ]
           }
         }
@@ -333727,6 +333722,204 @@
               "https://github.com/yeongwonshin/xr-space-forge-system/blob/main/README.md",
               "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/apps/api/app/pipelines/reconstruction_pipeline.py",
               "https://raw.githubusercontent.com/yeongwonshin/xr-space-forge-system/main/docs/03_RECONSTRUCTION_PIPELINE.md"
+            ]
+          }
+        }
+      }
+    },
+    "github:skyworkai/matrix-3d": {
+      "basis_edition": "2026-12-02",
+      "record_sha256": "eb2414e1306393bd4a1f18609fa2736b7c9d576eb92c58f6f4d75545223772eb",
+      "checked_on": "2026-12-05",
+      "assessment": {
+        "tier": "unverified",
+        "method": "source-review",
+        "checked_on": "2026-12-05",
+        "summary": "The current code notices identify restricted software in the documented scene reconstruction stack. The full workflow remains ineligible for a new open-source profile.",
+        "scope": "The current Linux/NVIDIA image-to-panorama and reconstructed 3D scene workflow in the latest screened record.",
+        "caveats": [
+          "The source review covers the current advertised whole-scene workflow. A historical screened edition is preserved.",
+          "The author demonstrates example scenes, and an outside user reports an exported splat followed by a rendering problem."
+        ],
+        "sources": [
+          {
+            "title": "Publisher source and setup guide",
+            "url": "https://github.com/SkyworkAI/Matrix-3D"
+          },
+          {
+            "title": "Complete Matrix-3D root software license",
+            "url": "https://github.com/SkyworkAI/Matrix-3D/blob/main/LICENSE"
+          },
+          {
+            "title": "Publisher's bundled software and license notices",
+            "url": "https://raw.githubusercontent.com/SkyworkAI/Matrix-3D/main/NOTICE"
+          },
+          {
+            "title": "Current official dependency recipe",
+            "url": "https://raw.githubusercontent.com/SkyworkAI/Matrix-3D/main/install.sh"
+          },
+          {
+            "title": "Author's scene-generation demonstrations",
+            "url": "https://matrix-3d.github.io/"
+          },
+          {
+            "title": "Independent operator's exported splat and follow-up question",
+            "url": "https://github.com/SkyworkAI/Matrix-3D/issues/31"
+          },
+          {
+            "title": "Independent report on current installation dependencies",
+            "url": "https://github.com/SkyworkAI/Matrix-3D/issues/37"
+          },
+          {
+            "title": "Author's model distribution page",
+            "url": "https://huggingface.co/Skywork/Matrix-3D"
+          },
+          {
+            "title": "Operator report of model-gate behavior",
+            "url": "https://github.com/SkyworkAI/Matrix-3D/issues/27"
+          },
+          {
+            "title": "Full upstream Inria renderer software grant",
+            "url": "https://raw.githubusercontent.com/graphdeco-inria/gaussian-splatting/main/LICENSE.md"
+          },
+          {
+            "title": "Full NVIDIA nvdiffrast software grant",
+            "url": "https://raw.githubusercontent.com/NVlabs/nvdiffrast/main/LICENSE.txt"
+          }
+        ],
+        "checks": {
+          "license": {
+            "status": "failed",
+            "note": "The complete MIT root text covers original software. The separate notices and install recipe identify restricted reconstruction software, including NVIDIA nvdiffrast, the noncommercial Inria renderer, and StableSR under its S-Lab terms.",
+            "source_urls": [
+              "https://github.com/SkyworkAI/Matrix-3D/blob/main/LICENSE",
+              "https://raw.githubusercontent.com/SkyworkAI/Matrix-3D/main/NOTICE",
+              "https://raw.githubusercontent.com/SkyworkAI/Matrix-3D/main/install.sh",
+              "https://raw.githubusercontent.com/graphdeco-inria/gaussian-splatting/main/LICENSE.md",
+              "https://raw.githubusercontent.com/NVlabs/nvdiffrast/main/LICENSE.txt"
+            ]
+          },
+          "results": {
+            "status": "documented",
+            "note": "The authors show generated panoramas and 3D examples. An outside operator reports producing a PLY and asks how to render it from arbitrary trajectories.",
+            "source_urls": [
+              "https://matrix-3d.github.io/",
+              "https://github.com/SkyworkAI/Matrix-3D/issues/31"
+            ]
+          },
+          "setup": {
+            "status": "documented",
+            "note": "Linux and NVIDIA flags and dependencies are documented. A current user report describes a PyTorch3D conflict.",
+            "source_urls": [
+              "https://github.com/SkyworkAI/Matrix-3D",
+              "https://raw.githubusercontent.com/SkyworkAI/Matrix-3D/main/install.sh",
+              "https://github.com/SkyworkAI/Matrix-3D/issues/37"
+            ]
+          },
+          "maintenance": {
+            "status": "documented",
+            "note": "The public project has an open dependency report and user questions about rendering. A supported, current stack remains unverified.",
+            "source_urls": [
+              "https://github.com/SkyworkAI/Matrix-3D",
+              "https://github.com/SkyworkAI/Matrix-3D/issues/37",
+              "https://github.com/SkyworkAI/Matrix-3D/issues/31"
+            ]
+          },
+          "independent_use": {
+            "status": "verified",
+            "note": "An outside operator states that they used the project and produced a specific intended 3DGS PLY artifact.",
+            "source_urls": [
+              "https://github.com/SkyworkAI/Matrix-3D/issues/31"
+            ],
+            "source_kind": "independent"
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The reconstruction recipe has separate components and the operator history describes model checkpoint gating. Per-model rights, exact supported versions and all operating costs remain unresolved.",
+            "source_urls": [
+              "https://raw.githubusercontent.com/SkyworkAI/Matrix-3D/main/install.sh",
+              "https://raw.githubusercontent.com/SkyworkAI/Matrix-3D/main/NOTICE",
+              "https://huggingface.co/Skywork/Matrix-3D",
+              "https://github.com/SkyworkAI/Matrix-3D/issues/27"
+            ]
+          }
+        }
+      }
+    },
+    "github:serdaraltin/fusion-motion-engine": {
+      "basis_edition": "2026-12-02",
+      "record_sha256": "4176742163378e192b19d2f2e0b733e262df890a869bde95d9bd182f34018b83",
+      "checked_on": "2026-12-05",
+      "assessment": {
+        "tier": "unverified",
+        "method": "source-review",
+        "checked_on": "2026-12-05",
+        "summary": "The current license file and README give conflicting software conditions. The documented camera and sensor workflow remains a screened historical entry.",
+        "scope": "Capture a human performer with the documented sensors and review the result in a game-engine animation scene.",
+        "caveats": [
+          "The README explicitly prohibits commercial use even though the repository includes the complete AGPL text. Rights for the current assessed software are unresolved."
+        ],
+        "sources": [
+          {
+            "title": "Current publisher setup and software terms",
+            "url": "https://github.com/serdaraltin/fusion-motion-engine"
+          },
+          {
+            "title": "Complete software license file",
+            "url": "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/LICENSE"
+          },
+          {
+            "title": "Publisher current source commit",
+            "url": "https://github.com/serdaraltin/fusion-motion-engine/commit/a4f9fbaf776dd41147a961900939abfb7a637d27"
+          },
+          {
+            "title": "Publisher's public issue list",
+            "url": "https://github.com/serdaraltin/fusion-motion-engine/issues"
+          }
+        ],
+        "checks": {
+          "license": {
+            "status": "failed",
+            "note": "The repository contains the complete AGPL v3 text. Its README names GPL v3 and explicitly prohibits commercial use. The discrepancy must be resolved before the current implementation can be treated as openly licensed.",
+            "source_urls": [
+              "https://github.com/serdaraltin/fusion-motion-engine",
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/LICENSE"
+            ]
+          },
+          "results": {
+            "status": "unknown",
+            "note": "The publisher describes a real-time animation goal. The quality of creative output from the documented capture path remains unverified.",
+            "source_urls": [
+              "https://github.com/serdaraltin/fusion-motion-engine"
+            ]
+          },
+          "setup": {
+            "status": "documented",
+            "note": "The source names Kinect2, IMU sensors, compatible microcontrollers, OpenCV and Unreal Engine. The exact reproducible hardware and software combination remains unverified.",
+            "source_urls": [
+              "https://github.com/serdaraltin/fusion-motion-engine"
+            ]
+          },
+          "maintenance": {
+            "status": "documented",
+            "note": "The current commit and public source describe development and setup. Ongoing support for the tested creative route remains unverified.",
+            "source_urls": [
+              "https://github.com/serdaraltin/fusion-motion-engine/commit/a4f9fbaf776dd41147a961900939abfb7a637d27",
+              "https://github.com/serdaraltin/fusion-motion-engine/issues"
+            ]
+          },
+          "independent_use": {
+            "status": "unknown",
+            "note": "The scoped public issue search and project sources did not substantiate first-hand outside use of the current capture workflow.",
+            "source_urls": [
+              "https://github.com/serdaraltin/fusion-motion-engine/issues"
+            ]
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "Kinect2, IMUs, Unreal Engine and OpenCV are named. Training dependencies, model terms and the costs of a complete configuration are unresolved.",
+            "source_urls": [
+              "https://github.com/serdaraltin/fusion-motion-engine"
             ]
           }
         }
