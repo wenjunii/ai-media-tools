@@ -611,6 +611,8 @@ and catalogs when a resume is rejected.
 Publication checks cover report byte integrity, private-data screening, actual
 Git commit agreement, delayed CI indexing, current main CI, stale checkpoints,
 and blocking email before reservation when publication is incomplete.
+The `sk-` credential check looks for the start of a token so ordinary source
+links with names such as `multi-task` can be exported with their sealed bytes.
 The public archive check validates each edition's files, hashes, dates, counts,
 publication metadata, report list, and library links. It also reconstructs the
 cumulative library and checks its complete data, HTML and browser assets.

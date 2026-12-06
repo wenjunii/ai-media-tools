@@ -75,6 +75,27 @@ class PublicationExportTests(unittest.TestCase):
         self.assertNotIn(token, str(raised.exception))
         self.assertFalse((self.root / "public").exists())
 
+    def test_token_like_fragment_inside_a_repository_slug_can_export(self):
+        url = "https://github.com/example/multi-task-defocus-deblurring-dual-pixel"
+        self.fixture.editorial["summary"] = f"Read the source at {url}."
+        write_json(self.fixture.editorial_path, self.fixture.editorial)
+        self.fixture.build()
+
+        publication.export_report(self.day, self.root)
+
+        sealed = self.root / "reports" / self.day / "report.md"
+        exported = self.root / "public/reports" / self.day / "report.md"
+        self.assertIn(url, sealed.read_text())
+        self.assertEqual(sealed.read_bytes(), exported.read_bytes())
+
+    def test_key_at_a_token_boundary_still_blocks_public_content(self):
+        token = "sk-" + "a" * 24
+        for content in (f"Bearer {token}", f"https://example.com/?key={token}", f"key_{token}"):
+            with self.subTest(prefix=content.split(token)[0]):
+                with self.assertRaisesRegex(ValueError, "credential") as raised:
+                    publication._check_public_content(content.encode(), self.root, self.fixture.config)
+                self.assertNotIn(token, str(raised.exception))
+
     def test_symlinked_export_directory_is_rejected(self):
         self.fixture.build()
         target = self.root / "unrelated"
