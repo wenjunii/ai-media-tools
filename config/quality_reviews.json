@@ -333924,6 +333924,154 @@
           }
         }
       }
+    },
+    "github:webodm/opensplat": {
+      "basis_edition": "2026-12-01",
+      "record_sha256": "ab686a3b785097e04442459f964f2a6a0affd66af4e49c66212336c349f9a1bf",
+      "checked_on": "2026-12-06",
+      "assessment": {
+        "tier": "unverified",
+        "method": "source-review",
+        "checked_on": "2026-12-06",
+        "summary": "The pinned CPU workflow has documented installation and independent use. Dependencies were reviewed. Exact creative output and CPU support remain open.",
+        "scope": "Train a small, user-supplied COLMAP scene on Ubuntu 24.04 with the independently documented OpenSplat 1.2.2 build at 688944f and the LibTorch 2.5.1 CPU archive.",
+        "caveats": [
+          "The scope uses a small prepared scene, local CPU processing and the trainer without the optional Pangolin viewer. GPU builds and large image inputs have separate support evidence."
+        ],
+        "sources": [
+          {
+            "title": "Software",
+            "url": "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/LICENSE.txt"
+          },
+          {
+            "title": "Build",
+            "url": "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/CMakeLists.txt"
+          },
+          {
+            "title": "Release",
+            "url": "https://api.github.com/repos/WebODM/OpenSplat/releases/tags/v1.2.2"
+          },
+          {
+            "title": "Workshop",
+            "url": "https://raw.githubusercontent.com/AbdoullahNdoye/cnria-2026-3dgs-tutorial/main/README.md"
+          },
+          {
+            "title": "Comparison",
+            "url": "https://cgvgroup.github.io/gaussian-splatting-tools-comparison/how-to/trainers/opensplat.html"
+          },
+          {
+            "title": "Support",
+            "url": "https://api.github.com/repos/WebODM/OpenSplat/issues/252"
+          },
+          {
+            "title": "Torch",
+            "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.5.1/LICENSE"
+          },
+          {
+            "title": "Opencv",
+            "url": "https://raw.githubusercontent.com/opencv/opencv/4.6.0/LICENSE"
+          },
+          {
+            "title": "Ubuntu",
+            "url": "https://packages.ubuntu.com/noble/libopencv-dev"
+          },
+          {
+            "title": "Vendored miniz",
+            "url": "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/miniz/LICENSE"
+          },
+          {
+            "title": "Vendored zstd",
+            "url": "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/zstd/LICENSE"
+          },
+          {
+            "title": "Vendored spz",
+            "url": "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/spz/LICENSE"
+          },
+          {
+            "title": "Vendored cxxopts",
+            "url": "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/cxxopts/LICENSE"
+          },
+          {
+            "title": "Vendored nanoflann",
+            "url": "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/nanoflann/LICENSE"
+          },
+          {
+            "title": "Vendored nlohmann",
+            "url": "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/nlohmann/LICENSE"
+          },
+          {
+            "title": "Vendored tinyglm",
+            "url": "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/tinyglm/LICENSE"
+          }
+        ],
+        "checks": {
+          "license": {
+            "status": "verified",
+            "note": "Compared the complete pinned AGPL version 3 software grant with the publisher text, including the network use, distribution and source requirements. The application uses components with separately archived notices.",
+            "source_urls": [
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/LICENSE.txt",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/cxxopts/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/miniz/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/nanoflann/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/nlohmann/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/spz/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/tinyglm/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/zstd/LICENSE"
+            ]
+          },
+          "results": {
+            "status": "documented",
+            "note": "The workshop describes a small CPU training test. The separate comparison offers an export procedure. Visual fidelity on the exact pinned Ubuntu workload has not been independently assessed here.",
+            "source_urls": [
+              "https://raw.githubusercontent.com/AbdoullahNdoye/cnria-2026-3dgs-tutorial/main/README.md",
+              "https://cgvgroup.github.io/gaussian-splatting-tools-comparison/how-to/trainers/opensplat.html"
+            ]
+          },
+          "setup": {
+            "status": "verified",
+            "note": "The workshop identifies Ubuntu 24.04, exact commit 688944f, the CPU LibTorch 2.5.1 archive and the CPU CMake flags. The pinned CMake source confirms the CPU build and optional viewer handling.",
+            "source_urls": [
+              "https://raw.githubusercontent.com/AbdoullahNdoye/cnria-2026-3dgs-tutorial/main/README.md",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/CMakeLists.txt"
+            ]
+          },
+          "maintenance": {
+            "status": "documented",
+            "note": "The 1.2.2 release reports fixes to tile binning and caching. The reviewed open CPU crash report has no confirmed resolution. Support for the assessed workload still needs evidence.",
+            "source_urls": [
+              "https://api.github.com/repos/WebODM/OpenSplat/releases/tags/v1.2.2",
+              "https://api.github.com/repos/WebODM/OpenSplat/issues/252"
+            ]
+          },
+          "independent_use": {
+            "status": "verified",
+            "note": "The independent workshop author reports testing this CPU build and specifies its commit. The separate comparison documents the trainer and export workflow.",
+            "source_urls": [
+              "https://raw.githubusercontent.com/AbdoullahNdoye/cnria-2026-3dgs-tutorial/main/README.md",
+              "https://cgvgroup.github.io/gaussian-splatting-tools-comparison/how-to/trainers/opensplat.html"
+            ],
+            "source_kind": "independent"
+          },
+          "dependencies": {
+            "status": "verified",
+            "note": "The pinned CPU trainer uses the documented LibTorch and Ubuntu OpenCV dependencies plus reviewed vendored libraries. It trains a local Gaussian representation from the supplied scene without external checkpoints or paid inference.",
+            "source_urls": [
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/CMakeLists.txt",
+              "https://raw.githubusercontent.com/AbdoullahNdoye/cnria-2026-3dgs-tutorial/main/README.md",
+              "https://raw.githubusercontent.com/pytorch/pytorch/v2.5.1/LICENSE",
+              "https://raw.githubusercontent.com/opencv/opencv/4.6.0/LICENSE",
+              "https://packages.ubuntu.com/noble/libopencv-dev",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/cxxopts/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/miniz/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/nanoflann/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/nlohmann/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/spz/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/tinyglm/LICENSE",
+              "https://raw.githubusercontent.com/WebODM/OpenSplat/688944f/vendor/zstd/LICENSE"
+            ]
+          }
+        }
+      }
     }
   }
 }

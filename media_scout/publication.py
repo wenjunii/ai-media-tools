@@ -23,7 +23,9 @@ from .storage import ROOT, edition_revision, locked, now, read_json, report_date
 
 REPORT_FILES = ("report.html", "report.md", "report.json")
 SECRET_PATTERNS = (
-    r"(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,})",
+    r"(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})",
+    # A key prefix starts a token. Public slugs can contain words like multi-task.
+    r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}",
     r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
 )
 
