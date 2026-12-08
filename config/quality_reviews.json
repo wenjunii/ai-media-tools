@@ -247224,115 +247224,133 @@
     "github:cpjku/beat_this": {
       "basis_edition": "2026-11-19",
       "record_sha256": "332b0a505b1bb5b52db85c6e2564497ea86437b59a999f297f220130f80f9cf9",
-      "checked_on": "2026-12-07",
+      "checked_on": "2026-12-08",
       "assessment": {
         "tier": "ready_to_try",
         "method": "source-review",
-        "checked_on": "2026-12-07",
-        "summary": "Reviewed the current software grant, scoped results, setup, support, independent implementation and model or service dependencies.",
+        "checked_on": "2026-12-08",
+        "summary": "Fresh source review adds independently measured CPU reference timing evidence. The available evidence supports a trial of draft beat markers while accuracy for the intended recordings remains to be reviewed.",
         "scope": "Beat This! 1.1.0, default final0 model, offline beat and downbeat markers from audio using a local CPU-supported PyTorch environment.",
         "caveats": [
-          "Source and documentation review.",
-          "Check rhythm and meter on annotated reference clips. The checkpoint host responded at review time."
+          "The independent audit compares numerical behavior on two existing calibration clips with an earlier pinned official revision. It describes one-frame timestamp differences for part of its resampling route.",
+          "Verify beat and downbeat positions against the source before editing to the markers, especially in the documented séga example and outside the evaluation genres."
         ],
         "sources": [
           {
-            "title": "Complete software license reviewed",
-            "url": "https://github.com/CPJKU/beat_this/blob/main/LICENSE"
+            "title": "Current complete project MIT text",
+            "url": "https://raw.githubusercontent.com/CPJKU/beat_this/main/LICENSE"
           },
           {
-            "title": "Additional primary documentation",
-            "url": "https://arxiv.org/abs/2407.21658"
+            "title": "Release v1.1.0 complete license",
+            "url": "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/LICENSE"
           },
           {
-            "title": "Published version 1.1.0 package",
+            "title": "Official v1.1.0 setup and checkpoint documentation",
+            "url": "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/README.md"
+          },
+          {
+            "title": "Tagged CPU inference implementation",
+            "url": "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/beat_this/inference.py"
+          },
+          {
+            "title": "PyPI 1.1.0 publisher metadata",
             "url": "https://pypi.org/pypi/beat-this/1.1.0/json"
           },
           {
-            "title": "Maintainer release and fixes",
+            "title": "Official v1.1.0 release",
             "url": "https://github.com/CPJKU/beat_this/releases/tag/v1.1.0"
           },
           {
-            "title": "Maintainer checkpoint service fix",
-            "url": "https://github.com/CPJKU/beat_this/issues/23"
+            "title": "Bounded current official support queue",
+            "url": "https://api.github.com/repos/CPJKU/beat_this/issues?per_page=20&state=open&sort=updated"
           },
           {
-            "title": "Maintainer confirmation of weight terms",
-            "url": "https://github.com/CPJKU/beat_this/issues/21"
-          },
-          {
-            "title": "Independent Musetric implementation at its released tag",
-            "url": "https://github.com/musetric/musetric-toolkit/blob/v0.0.19/musetric_toolkit/rhythm_audio/beat_this_runner.py"
-          },
-          {
-            "title": "Independent integration dependency pin",
-            "url": "https://github.com/musetric/musetric-toolkit/blob/v0.0.19/pyproject.toml"
-          },
-          {
-            "title": "Published final0 weight artifact",
-            "url": "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"
-          },
-          {
-            "title": "Current first-hand rhythmic subdivision report",
+            "title": "Current first-hand rhythm and fine-tuning support discussion",
             "url": "https://github.com/CPJKU/beat_this/issues/25"
           },
           {
-            "title": "Current independent checkpoint-use report",
-            "url": "https://github.com/CPJKU/beat_this/issues/25#issuecomment-7409653956"
+            "title": "Maintainer discussion of released checkpoint terms",
+            "url": "https://github.com/CPJKU/beat_this/issues/21"
+          },
+          {
+            "title": "University-hosted default checkpoint",
+            "url": "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"
+          },
+          {
+            "title": "Independent Musetric versioned implementation",
+            "url": "https://raw.githubusercontent.com/musetric/musetric-toolkit/v0.0.19/musetric_toolkit/rhythm_audio/beat_this_runner.py"
+          },
+          {
+            "title": "Independent Rhythm Map numerical parity audit",
+            "url": "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/baselines/beat-this-reference-parity-v1.md"
+          },
+          {
+            "title": "Independent parity aggregate record",
+            "url": "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/parity/baseline-v1.json"
+          },
+          {
+            "title": "Authors’ beat and downbeat evaluation",
+            "url": "https://arxiv.org/abs/2407.21658"
           }
         ],
         "checks": {
           "license": {
             "status": "verified",
-            "note": "Compared the complete current software license with the previously reviewed full source. The texts match byte for byte, including grant, conditions and disclaimer. Model and service terms have separate checks.",
+            "note": "Read the complete MIT software license on both current main and the tagged 1.1.0 release. The software grant, notice condition and warranty/liability text have identical captured bytes.",
             "source_urls": [
-              "https://github.com/CPJKU/beat_this/blob/main/LICENSE"
+              "https://raw.githubusercontent.com/CPJKU/beat_this/main/LICENSE",
+              "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/LICENSE"
             ]
           },
           "results": {
             "status": "documented",
-            "note": "The authors’ evaluation and issue #25 document beat and downbeat timing, including a first-hand subdivision concern for some séga recordings. This leaves accuracy in a chosen new music corpus open.",
+            "note": "The authors document beat and downbeat evaluation. An independent reference comparison identifies the official final0 model and CPU outputs on two calibration clips. Its results establish limited parity and timing differences in one file-decoding route. Musical correctness for the intended material remains open, including subdivision issues in the recent support discussion.",
             "source_urls": [
               "https://arxiv.org/abs/2407.21658",
-              "https://github.com/musetric/musetric-toolkit/blob/v0.0.19/musetric_toolkit/rhythm_audio/beat_this_runner.py",
+              "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/baselines/beat-this-reference-parity-v1.md",
+              "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/parity/baseline-v1.json",
               "https://github.com/CPJKU/beat_this/issues/25"
             ]
           },
           "setup": {
             "status": "verified",
-            "note": "The official PyPI 1.1.0 distribution and tagged release continue to define the install route. The pinned Musetric wrapper still loads the named model and uses the CPU-supported inference path. The exact final0 file responded to HEAD.",
+            "note": "The tagged package and PyPI 1.1.0 metadata describe the local install, and the versioned third-party runner calls the named final0 model with a CPU-capable route.",
             "source_urls": [
               "https://pypi.org/pypi/beat-this/1.1.0/json",
               "https://github.com/CPJKU/beat_this/releases/tag/v1.1.0",
-              "https://github.com/musetric/musetric-toolkit/blob/v0.0.19/musetric_toolkit/rhythm_audio/beat_this_runner.py",
-              "https://github.com/musetric/musetric-toolkit/blob/v0.0.19/pyproject.toml"
+              "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/README.md",
+              "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/beat_this/inference.py",
+              "https://raw.githubusercontent.com/musetric/musetric-toolkit/v0.0.19/musetric_toolkit/rhythm_audio/beat_this_runner.py"
             ]
           },
           "maintenance": {
             "status": "verified",
-            "note": "The current tagged release is v1.1.0. The official file host returned HTTP 200 and a length of 81,058,141 bytes. The current support conversation discusses fine-tuning and preserves the reported genre-specific timing caveat.",
+            "note": "Re-read the latest release and bounded current upstream issue list. The supported default checkpoint responded at review time, and current cases identify style-specific and conversion limitations without withdrawing the scoped CPU workflow.",
             "source_urls": [
               "https://github.com/CPJKU/beat_this/releases/tag/v1.1.0",
-              "https://github.com/CPJKU/beat_this/issues/23",
+              "https://api.github.com/repos/CPJKU/beat_this/issues?per_page=20&state=open&sort=updated",
+              "https://github.com/CPJKU/beat_this/issues/25",
               "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"
             ]
           },
           "independent_use": {
             "status": "verified",
-            "note": "The versioned Musetric code implements local Beat This file inference. The December 4 independent comment also describes direct work with the small0 and final0 checkpoints. The comment concerns fine-tuning as additional evidence.",
+            "note": "The independent Musetric wrapper uses the named Beat This checkpoint. The independent Rhythm Map authors actually ran the official reference CPU route on known audio and report output times and numerical comparisons.",
             "source_urls": [
-              "https://github.com/musetric/musetric-toolkit/blob/v0.0.19/musetric_toolkit/rhythm_audio/beat_this_runner.py",
-              "https://github.com/CPJKU/beat_this/issues/25#issuecomment-7409653956"
+              "https://raw.githubusercontent.com/musetric/musetric-toolkit/v0.0.19/musetric_toolkit/rhythm_audio/beat_this_runner.py",
+              "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/baselines/beat-this-reference-parity-v1.md",
+              "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/parity/baseline-v1.json"
             ],
             "source_kind": "independent"
           },
           "dependencies": {
             "status": "verified",
-            "note": "The maintainers’ full software grant and published statements cover the released model terms. The exact default checkpoint remains on the university host. The checked route uses local Python and PyTorch without a paid service.",
+            "note": "The CPU package metadata, tagged inference code and maintainer checkpoint terms were reviewed. The university file server returned the expected 81,058,141 byte artifact. The scoped workflow uses local CPU inference with a separately fetched model and no required paid service.",
             "source_urls": [
+              "https://pypi.org/pypi/beat-this/1.1.0/json",
+              "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/beat_this/inference.py",
               "https://github.com/CPJKU/beat_this/issues/21",
-              "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt",
-              "https://pypi.org/pypi/beat-this/1.1.0/json"
+              "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"
             ]
           }
         }
