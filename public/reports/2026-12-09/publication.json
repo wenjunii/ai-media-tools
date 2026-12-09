@@ -1,0 +1,11 @@
+{
+  "report_date": "2026-12-09",
+  "sealed_at": "2026-12-09T14:49:34.229281+00:00",
+  "profile_count": 84,
+  "lead_count": 35,
+  "sha256": {
+    "report.html": "c386222b3b30444958606680568c4d33cd813d32324dfc17b54147aeec3e8a90",
+    "report.md": "fc0233ce0ed88da15cc7883c440df7ae1b775d9865da7bbfa2562dd246307955",
+    "report.json": "e1e50b624a47738e5b8a1ebea15d96dbe96ff3fedcb8afd4b4d5483e3a1982a7"
+  }
+}
