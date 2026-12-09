@@ -100825,92 +100825,99 @@
     "external:https://gitlab.com/openpixelsapp/OpenPixels": {
       "basis_edition": "2026-10-27",
       "record_sha256": "74ff1f67a36ca939aa8cc28ef3787ddd2d17a089ea9e6c8d09dbf13915589294",
-      "checked_on": "2026-12-07",
+      "checked_on": "2026-12-09",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-07",
-        "summary": "The current project sources and support evidence were rechecked for the scoped workflow. Available source evidence and retrieval gaps are recorded in the six checks.",
-        "scope": "Restoring and upscaling creative reference images, cleaning compression artifacts and preparing visual drafts without uploading photo pixels for inference.",
+        "checked_on": "2026-12-09",
+        "summary": "The complete software grants and the current release history are available. Project examples and model documentation support a scoped browser workflow with independent reproduction still open.",
+        "scope": "Local browser upscaling of a creative reference image with the listed browser model. Desktop, Android and extension distributions were inspected for release context.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample."
+          "The published browser comparison uses a deliberately reduced JPEG. It cannot establish fidelity for other original sources.",
+          "The v1.0.6 release candidate and v1.0.5 stable release describe different support and packaging routes."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/repository/files/LICENSE-MIT/raw?ref=main"
+            "title": "Complete MIT option",
+            "url": "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/LICENSE-MIT"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/repository/files/README.md/raw?ref=main"
+            "title": "Complete Apache-2.0 option",
+            "url": "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/LICENSE-APACHE"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://gitlab.com/openpixelsapp/OpenPixels"
+            "title": "Workspace license election",
+            "url": "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/Cargo.toml"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/repository/files/MODELS.md/raw?ref=main"
+            "title": "Current project documentation",
+            "url": "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/README.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Browser model inventory and upstream terms",
+            "url": "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/MODELS.md"
+          },
+          {
+            "title": "Publisher's stable and candidate release evidence",
+            "url": "https://gitlab.com/api/v4/projects/openpixelsapp%2Fopenpixels/releases?per_page=5"
+          },
+          {
+            "title": "Public issues listing",
+            "url": "https://gitlab.com/api/v4/projects/openpixelsapp%2Fopenpixels/issues?scope=all&per_page=15"
+          },
+          {
+            "title": "Author browser comparison",
             "url": "https://openpixels.app/"
-          },
-          {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/repository/commits?per_page=1"
-          },
-          {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/releases?per_page=1"
           }
         ],
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The complete current software grant matches the archived verified text or the reviewed standard reference. Dependency terms remain separate.",
+            "note": "Read and compared the complete alternate MIT and Apache-2.0 grants and the workspace's election. The copyright, notice, patent and redistribution conditions are present for the applicable option.",
             "source_urls": [
-              "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/repository/files/LICENSE-MIT/raw?ref=main"
+              "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/LICENSE-MIT",
+              "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/LICENSE-APACHE",
+              "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/Cargo.toml"
             ]
           },
           "results": {
             "status": "documented",
-            "note": "The primary README documents local browser upscaling and restoration examples. Typical result quality across codecs and source resolutions remains unverified.",
+            "note": "The site describes a concrete author comparison on a downsampled JPEG. Independent output results for other source images remain open.",
             "source_urls": [
-              "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/repository/files/README.md/raw?ref=main"
+              "https://openpixels.app/",
+              "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/README.md"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "The current README describes the WebGPU-capable browser path and a browser extension. This check does not certify all device/browser combinations.",
+            "note": "The README describes local browser execution and distinct extension and app routes. Current independent reproduction on a named browser and device remains open.",
             "source_urls": [
-              "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/repository/files/README.md/raw?ref=main"
-            ]
-          },
-          "dependencies": {
-            "status": "unknown",
-            "note": "The current source review leaves this check open. Model, service, runtime terms and operating costs remain unresolved for the specific workflow.",
-            "source_urls": [
-              "https://gitlab.com/openpixelsapp/OpenPixels",
-              "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/repository/files/README.md/raw?ref=main",
-              "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/repository/files/MODELS.md/raw?ref=main"
+              "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/README.md",
+              "https://gitlab.com/api/v4/projects/openpixelsapp%2Fopenpixels/releases?per_page=5"
             ]
           },
           "maintenance": {
-            "status": "unknown",
-            "note": "The 2026-12-07 support capture has an unresolved retrieval gap. Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "status": "documented",
+            "note": "The stable v1.0.5 notes document mobile memory and cancellation fixes. The later-created v1.0.6 candidate documents a separate extension and Windows test release. The bounded public issue query returned no entries.",
             "source_urls": [
-              "https://openpixels.app/",
-              "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/repository/commits?per_page=1",
-              "https://gitlab.com/api/v4/projects/openpixelsapp%2FOpenPixels/releases?per_page=1"
+              "https://gitlab.com/api/v4/projects/openpixelsapp%2Fopenpixels/releases?per_page=5",
+              "https://gitlab.com/api/v4/projects/openpixelsapp%2Fopenpixels/issues?scope=all&per_page=15"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "The current public issue endpoint and targeted web review did not establish independent first-hand use of the scoped browser restoration workflow.",
             "source_urls": [
-              "https://gitlab.com/openpixelsapp/OpenPixels",
+              "https://gitlab.com/api/v4/projects/openpixelsapp%2Fopenpixels/issues?scope=all&per_page=15",
+              "https://openpixels.app/"
+            ]
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The current model list separates the browser, extension and app assets. It lists pinned browser-model downloads and weight publisher terms. The author describes local enhancement without per-image fees for the default route.",
+            "source_urls": [
+              "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/MODELS.md",
+              "https://gitlab.com/openpixelsapp/openpixels/-/raw/main/README.md",
               "https://openpixels.app/"
             ]
           }
