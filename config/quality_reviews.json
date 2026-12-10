@@ -373583,93 +373583,110 @@
     "external:https://codeberg.org/adaures/mufidiwiwhi": {
       "basis_edition": "2026-12-06",
       "record_sha256": "3ae0e54837e9b79389d4b211b477902d6b1a5a2a5b202686358fb2de6d8a7a0f",
-      "checked_on": "2026-12-07",
+      "checked_on": "2026-12-10",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-07",
-        "summary": "The current project sources and support evidence were rechecked for the scoped workflow. Available source evidence and retrieval gaps are recorded in the six checks.",
-        "scope": "Draft a timed transcript for a multitrack podcast or audio documentary.",
+        "checked_on": "2026-12-10",
+        "summary": "The full current grant was recovered and compared. Current release and package documentation establish a local multitrack transcription route with unresolved independent use and output checks.",
+        "scope": "Draft a timed transcript for a podcast or audio documentary using separately recorded, isolated tracks and a local Whisper Small CPU route.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample."
+          "File labels follow isolated source tracks. Inspect bleed, overlap and word-level errors in the source recording.",
+          "The published Linux package and macOS or Windows source-build routes have different evidence.",
+          "Source and documentation review."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://codeberg.org/adaures/mufidiwiwhi/raw/branch/main/LICENSE"
+            "title": "License",
+            "url": "https://codeberg.org/AdAures/Mufidiwiwhi/raw/branch/main/LICENSE"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://codeberg.org/adaures/mufidiwiwhi/raw/branch/main/README.md"
+            "title": "Mirror grant",
+            "url": "https://raw.githubusercontent.com/Ad-Aures/Mufidiwiwhi/main/LICENSE"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://codeberg.org/adaures/mufidiwiwhi/raw/branch/main/DOCS.md"
+            "title": "Readme",
+            "url": "https://codeberg.org/AdAures/Mufidiwiwhi/raw/branch/main/README.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://codeberg.org/adaures/mufidiwiwhi/releases"
+            "title": "Documentation",
+            "url": "https://codeberg.org/AdAures/Mufidiwiwhi/raw/branch/main/DOCS.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://codeberg.org/adaures/mufidiwiwhi"
+            "title": "Package",
+            "url": "https://codeberg.org/AdAures/Mufidiwiwhi/raw/branch/main/setup.py"
           },
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Releases",
+            "url": "https://codeberg.org/AdAures/Mufidiwiwhi/releases"
+          },
+          {
+            "title": "Activity",
             "url": "https://github.com/ad-aures/mufidiwiwhi/commit/e5baea5e080be42215f9573f7b103b4f1eb98701"
+          },
+          {
+            "title": "Issue",
+            "url": "https://codeberg.org/adaures/mufidiwiwhi/issues/4"
+          },
+          {
+            "title": "Author",
+            "url": "https://blog.castopod.org/transcribe-your-podcast-with-accurate-speaker-diarisation-for-free-with-whisper/"
+          },
+          {
+            "title": "Weights",
+            "url": "https://huggingface.co/Systran/faster-whisper-small"
           }
         ],
         "checks": {
           "license": {
-            "status": "unknown",
-            "note": "The 2026-12-07 read did not establish the full current grant for this workflow. Prior license screening remains dated.",
+            "status": "verified",
+            "note": "Read the complete current GNU GPL version 3 grant. The Codeberg and author-maintained mirror files match byte for byte, and the full terms match the reviewed reference after typography and publisher link normalization.",
             "source_urls": [
-              "https://codeberg.org/adaures/mufidiwiwhi/raw/branch/main/LICENSE"
+              "https://codeberg.org/AdAures/Mufidiwiwhi/raw/branch/main/LICENSE",
+              "https://raw.githubusercontent.com/Ad-Aures/Mufidiwiwhi/main/LICENSE"
             ]
           },
           "results": {
-            "status": "unknown",
-            "note": "The current source review leaves this check open. The retrieved examples do not establish reliable creative output for the assessed workflow.",
+            "status": "documented",
+            "note": "The maintainer documents timed transcript output from separately recorded speaker tracks. File attribution follows the assigned input track. Published examples and the maintainer's workflow article leave current word accuracy and handling of crosstalk unverified.",
             "source_urls": [
-              "https://codeberg.org/adaures/mufidiwiwhi/raw/branch/main/README.md",
-              "https://codeberg.org/adaures/mufidiwiwhi/raw/branch/main/DOCS.md",
-              "https://codeberg.org/adaures/mufidiwiwhi/releases",
-              "https://codeberg.org/adaures/mufidiwiwhi"
+              "https://codeberg.org/AdAures/Mufidiwiwhi/raw/branch/main/DOCS.md",
+              "https://blog.castopod.org/transcribe-your-podcast-with-accurate-speaker-diarisation-for-free-with-whisper/"
             ]
           },
           "setup": {
-            "status": "unknown",
-            "note": "The current source review leaves this check open. Install or first-use reproduction for this specific workflow and platform remains unresolved.",
+            "status": "documented",
+            "note": "The current workflow uses isolated files, Python 3.10+, FFmpeg and faster-whisper. Codeberg publishes a Linux x86_64 v2.1.0 binary and documents other platform build steps. Independent current installation reproduction is unresolved.",
             "source_urls": [
-              "https://codeberg.org/adaures/mufidiwiwhi/raw/branch/main/README.md",
-              "https://codeberg.org/adaures/mufidiwiwhi/raw/branch/main/DOCS.md",
-              "https://codeberg.org/adaures/mufidiwiwhi/releases",
-              "https://codeberg.org/adaures/mufidiwiwhi"
-            ]
-          },
-          "dependencies": {
-            "status": "unknown",
-            "note": "The current source review leaves this check open. Model, service, runtime terms and operating costs remain unresolved for the specific workflow.",
-            "source_urls": [
-              "https://codeberg.org/adaures/mufidiwiwhi/raw/branch/main/README.md",
-              "https://codeberg.org/adaures/mufidiwiwhi/raw/branch/main/DOCS.md",
-              "https://codeberg.org/adaures/mufidiwiwhi/releases",
-              "https://codeberg.org/adaures/mufidiwiwhi"
+              "https://codeberg.org/AdAures/Mufidiwiwhi/raw/branch/main/README.md",
+              "https://codeberg.org/AdAures/Mufidiwiwhi/raw/branch/main/setup.py",
+              "https://codeberg.org/AdAures/Mufidiwiwhi/releases"
             ]
           },
           "maintenance": {
-            "status": "unknown",
-            "note": "Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "status": "documented",
+            "note": "The v2.1.0 release repairs Audacity cached track extraction and the subsequent mirror commit enables the parallel orchestrator. The open Codeberg writer report concerns a 2023 dependency path. The evidence leaves current support for that particular failure unresolved.",
             "source_urls": [
-              "https://github.com/ad-aures/mufidiwiwhi/commit/e5baea5e080be42215f9573f7b103b4f1eb98701"
+              "https://codeberg.org/AdAures/Mufidiwiwhi/releases",
+              "https://github.com/ad-aures/mufidiwiwhi/commit/e5baea5e080be42215f9573f7b103b4f1eb98701",
+              "https://codeberg.org/adaures/mufidiwiwhi/issues/4"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "The Castopod article is authored by this tool's maintainer. Codeberg records a third-party run of the older writer path and leaves independent use of the current scoped package unresolved.",
             "source_urls": [
-              "https://codeberg.org/adaures/mufidiwiwhi"
+              "https://blog.castopod.org/transcribe-your-podcast-with-accurate-speaker-diarisation-for-free-with-whisper/",
+              "https://codeberg.org/adaures/mufidiwiwhi/issues/4"
+            ]
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The selected local CPU route uses a converted Whisper Small model with MIT metadata, CTranslate2, FFmpeg and the documented packages. Other checkpoints and optional correction resources have their own terms. Rented compute is outside this local scope.",
+            "source_urls": [
+              "https://codeberg.org/AdAures/Mufidiwiwhi/raw/branch/main/setup.py",
+              "https://codeberg.org/AdAures/Mufidiwiwhi/raw/branch/main/DOCS.md",
+              "https://huggingface.co/Systran/faster-whisper-small"
             ]
           }
         }
