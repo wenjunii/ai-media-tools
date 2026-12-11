@@ -159783,76 +159783,99 @@
     "github:seme-org/open-director": {
       "basis_edition": "2026-11-06",
       "record_sha256": "6c841b0fae851fb62e4ea0bc65b9e3804d2ebe938abee26bc61d36c8ca11e5c6",
-      "checked_on": "2026-12-07",
+      "checked_on": "2026-12-11",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-07",
-        "summary": "Current full-text project and software-license evidence and dated repository support samples were rechecked.",
-        "scope": "Prototyping one-brief video production or batch variations.",
+        "checked_on": "2026-12-11",
+        "summary": "The current repository changes wording in the LGPL text. An indexed publisher FAQ describes MIT, and the direct site lookup returned a DNS failure.",
+        "scope": "Docker-based editable script, shot storyboard and voice workflow using the publisher's selected media providers.",
         "caveats": [
-          "Source review. No installation or creative-output testing by AI Media Scout.",
-          "Up to one release, one current mainline commit and ten support entries informed the status."
+          "The available indexed FAQ calls the software MIT. The direct site could not be resolved. The repository carries an LGPL version 3 text with a wording difference in section 2.",
+          "The Docker path configures separate text, image and other generation services with their own availability and charges."
         ],
         "sources": [
           {
-            "title": "Current complete software grant or attempted license retrieval",
-            "url": "https://github.com/seme-org/open-director/blob/main/LICENSE"
-          },
-          {
-            "title": "Current project documentation",
+            "title": "Current source README",
             "url": "https://github.com/seme-org/open-director/blob/main/README.md"
           },
           {
-            "title": "Most recent default-branch source change",
+            "title": "Current complete repository grant",
+            "url": "https://github.com/seme-org/open-director/blob/main/LICENSE"
+          },
+          {
+            "title": "Publisher FAQ as indexed and directly attempted",
+            "url": "https://od.seme.cc/"
+          },
+          {
+            "title": "Complete GNU LGPL version 3",
+            "url": "https://www.gnu.org/licenses/lgpl-3.0.txt"
+          },
+          {
+            "title": "Incorporated GNU GPL version 3",
+            "url": "https://www.gnu.org/licenses/gpl-3.0.txt"
+          },
+          {
+            "title": "Current official source commit",
             "url": "https://github.com/seme-org/open-director/commit/16922ab34c905b6c2983fbb844fc62c9cc3ed2c9"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/seme-org/open-director/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Public release lookup",
+            "url": "https://api.github.com/repos/seme-org/open-director/releases?per_page=3"
+          },
+          {
+            "title": "Bounded public setup and provider support",
+            "url": "https://api.github.com/repos/seme-org/open-director/issues?state=all&per_page=20&sort=updated"
           }
         ],
         "checks": {
           "license": {
-            "status": "verified",
-            "note": "The full current file is byte-identical to the prior verified grant. The grant applies to the code, with dependency terms checked separately.",
+            "status": "unknown",
+            "note": "The full repository text was read alongside GNU's complete LGPL and incorporated GPL. The indexed FAQ claims MIT and the direct site lookup failed. The source grant carries LGPL with different language in section 2. The exact current grant remains unresolved.",
             "source_urls": [
-              "https://github.com/seme-org/open-director/blob/main/LICENSE"
+              "https://github.com/seme-org/open-director/blob/main/LICENSE",
+              "https://od.seme.cc/",
+              "https://www.gnu.org/licenses/lgpl-3.0.txt",
+              "https://www.gnu.org/licenses/gpl-3.0.txt"
             ]
           },
           "results": {
-            "status": "unknown",
-            "note": "Current project material did not establish repeatable scoped creative results. Classify any demonstration in the sources as supporting context only.",
+            "status": "documented",
+            "note": "The current source displays script and storyboard workflows and output examples. Independently evaluated artifacts for the current provider configuration remain open.",
             "source_urls": [
               "https://github.com/seme-org/open-director/blob/main/README.md"
             ]
           },
           "setup": {
-            "status": "unknown",
-            "note": "Current source material did not establish a reproducible first run for the scoped workflow and platform.",
+            "status": "documented",
+            "note": "Current sources document Docker, the development Node route and separate configured media engines. The checked issue list includes an initialization report.",
             "source_urls": [
-              "https://github.com/seme-org/open-director/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "unknown",
-            "note": "The selected models and runtime, their applicable terms and likely costs were not fully established by the current sources.",
-            "source_urls": [
-              "https://github.com/seme-org/open-director/blob/main/README.md"
+              "https://github.com/seme-org/open-director/blob/main/README.md",
+              "https://api.github.com/repos/seme-org/open-director/issues?state=all&per_page=20&sort=updated"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Sampled source change 2026-05-29. Support and unresolved blockers for the scoped workflow remain only partially established.",
+            "note": "Current source and public issue history support a May 2026 baseline. The checked tag feed returned no release and the provider quota report remains a scoped service concern.",
             "source_urls": [
-              "https://github.com/seme-org/open-director/commit/16922ab34c905b6c2983fbb844fc62c9cc3ed2c9"
+              "https://github.com/seme-org/open-director/commit/16922ab34c905b6c2983fbb844fc62c9cc3ed2c9",
+              "https://api.github.com/repos/seme-org/open-director/issues?state=all&per_page=20&sort=updated",
+              "https://api.github.com/repos/seme-org/open-director/releases?per_page=3"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Reviewed 3 returned support entries. The current sample does not establish an independent first-hand creative result for this workflow.",
+            "note": "The bounded source review found reported setup or quota issues. First-hand completion of the scoped storyboard and review workflow was not established.",
             "source_urls": [
-              "https://github.com/seme-org/open-director/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://api.github.com/repos/seme-org/open-director/issues?state=all&per_page=20&sort=updated"
+            ]
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The documented workflow calls configured language and media services. The selected model grants, access and charges vary by provider and account.",
+            "source_urls": [
+              "https://github.com/seme-org/open-director/blob/main/README.md",
+              "https://api.github.com/repos/seme-org/open-director/issues?state=all&per_page=20&sort=updated"
             ]
           }
         }
@@ -247231,110 +247254,104 @@
     "github:cpjku/beat_this": {
       "basis_edition": "2026-11-19",
       "record_sha256": "332b0a505b1bb5b52db85c6e2564497ea86437b59a999f297f220130f80f9cf9",
-      "checked_on": "2026-12-08",
+      "checked_on": "2026-12-11",
       "assessment": {
-        "tier": "ready_to_try",
+        "tier": "recommended",
         "method": "source-review",
-        "checked_on": "2026-12-08",
-        "summary": "Fresh source review adds independently measured CPU reference timing evidence. The available evidence supports a trial of draft beat markers while accuracy for the intended recordings remains to be reviewed.",
-        "scope": "Beat This! 1.1.0, default final0 model, offline beat and downbeat markers from audio using a local CPU-supported PyTorch environment.",
+        "checked_on": "2026-12-11",
+        "summary": "Independent measurements support Beat This! for drafting beat markers in mixed music similar to the evaluated material. All six checks have cited evidence for the scoped CPU path.",
+        "scope": "Draft beat-only markers from mixed music using Beat This! 1.1.0 on CPU, default final0 and default peak picking.",
         "caveats": [
-          "The independent audit compares numerical behavior on two existing calibration clips with an earlier pinned official revision. It describes one-frame timestamp differences for part of its resampling route.",
-          "Verify beat and downbeat positions against the source before editing to the markers, especially in the documented séga example and outside the evaluation genres."
+          "The evidence is scoped to annotated beat timing in similar recordings. Downbeat accuracy and broader musical styles remain open.",
+          "Check subdivision and tempo changes by ear. The independent comparisons document timing trade-offs and training overlap on GuitarSet for the default checkpoint.",
+          "The checkpoint check establishes current availability and size. The independent evaluation reports the artifact hash. The Scout reviewed sources and measurements."
         ],
         "sources": [
           {
-            "title": "Current complete project MIT text",
+            "title": "Current complete MIT software license",
             "url": "https://raw.githubusercontent.com/CPJKU/beat_this/main/LICENSE"
           },
           {
-            "title": "Release v1.1.0 complete license",
+            "title": "Tagged v1.1.0 complete MIT software license",
             "url": "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/LICENSE"
           },
           {
-            "title": "Official v1.1.0 setup and checkpoint documentation",
-            "url": "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/README.md"
+            "title": "Independent Chordotomy CPU benchmark and variants",
+            "url": "https://raw.githubusercontent.com/zeikar/chordotomy/main/docs/evaluation-history.md"
           },
           {
-            "title": "Tagged CPU inference implementation",
-            "url": "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/beat_this/inference.py"
+            "title": "Independent Chordotomy reference evaluation",
+            "url": "https://raw.githubusercontent.com/zeikar/chordotomy/main/docs/evaluation.md"
           },
           {
-            "title": "PyPI 1.1.0 publisher metadata",
-            "url": "https://pypi.org/pypi/beat-this/1.1.0/json"
-          },
-          {
-            "title": "Official v1.1.0 release",
-            "url": "https://github.com/CPJKU/beat_this/releases/tag/v1.1.0"
-          },
-          {
-            "title": "Bounded current official support queue",
-            "url": "https://api.github.com/repos/CPJKU/beat_this/issues?per_page=20&state=open&sort=updated"
-          },
-          {
-            "title": "Current first-hand rhythm and fine-tuning support discussion",
-            "url": "https://github.com/CPJKU/beat_this/issues/25"
-          },
-          {
-            "title": "Maintainer discussion of released checkpoint terms",
-            "url": "https://github.com/CPJKU/beat_this/issues/21"
-          },
-          {
-            "title": "University-hosted default checkpoint",
-            "url": "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"
-          },
-          {
-            "title": "Independent Musetric versioned implementation",
-            "url": "https://raw.githubusercontent.com/musetric/musetric-toolkit/v0.0.19/musetric_toolkit/rhythm_audio/beat_this_runner.py"
-          },
-          {
-            "title": "Independent Rhythm Map numerical parity audit",
+            "title": "Independent Rhythm Map numerical parity review",
             "url": "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/baselines/beat-this-reference-parity-v1.md"
           },
           {
-            "title": "Independent parity aggregate record",
-            "url": "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/parity/baseline-v1.json"
+            "title": "Published Beat This! 1.1.0 package metadata",
+            "url": "https://pypi.org/pypi/beat-this/1.1.0/json"
           },
           {
-            "title": "Authors’ beat and downbeat evaluation",
-            "url": "https://arxiv.org/abs/2407.21658"
+            "title": "Current upstream release record",
+            "url": "https://api.github.com/repos/CPJKU/beat_this/releases/latest"
+          },
+          {
+            "title": "Tagged configuration and model terms",
+            "url": "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/README.md"
+          },
+          {
+            "title": "Tagged CPU inference and peak picking",
+            "url": "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/beat_this/inference.py"
+          },
+          {
+            "title": "Current bounded upstream support queue",
+            "url": "https://api.github.com/repos/CPJKU/beat_this/issues?per_page=20&state=open&sort=updated"
+          },
+          {
+            "title": "Open upstream first-hand genre limitation",
+            "url": "https://github.com/CPJKU/beat_this/issues/25"
+          },
+          {
+            "title": "Maintainer confirmation of weight terms",
+            "url": "https://github.com/CPJKU/beat_this/issues/21"
+          },
+          {
+            "title": "University-hosted final0 checkpoint availability check",
+            "url": "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"
           }
         ],
         "checks": {
           "license": {
             "status": "verified",
-            "note": "Read the complete MIT software license on both current main and the tagged 1.1.0 release. The software grant, notice condition and warranty/liability text have identical captured bytes.",
+            "note": "Read the entire current and tagged MIT grant. The complete files match byte-for-byte and the permission, notice, warranty and liability clauses match the archived MIT reference.",
             "source_urls": [
               "https://raw.githubusercontent.com/CPJKU/beat_this/main/LICENSE",
               "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/LICENSE"
             ]
           },
           "results": {
-            "status": "documented",
-            "note": "The authors document beat and downbeat evaluation. An independent reference comparison identifies the official final0 model and CPU outputs on two calibration clips. Its results establish limited parity and timing differences in one file-decoding route. Musical correctness for the intended material remains open, including subdivision issues in the recent support discussion.",
+            "status": "verified",
+            "note": "Chordotomy independently measured Beat This! 1.1.0 native peak picking on the 20 mixed tracks of Tiny AAM, reporting beat F 0.946 and continuity scores CMLt and AMLt of 0.869. Its comparisons cover both the native path and a separate one-tempo grid, and flag training overlap for final0 on GuitarSet.",
             "source_urls": [
-              "https://arxiv.org/abs/2407.21658",
-              "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/baselines/beat-this-reference-parity-v1.md",
-              "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/parity/baseline-v1.json",
-              "https://github.com/CPJKU/beat_this/issues/25"
+              "https://raw.githubusercontent.com/zeikar/chordotomy/main/docs/evaluation-history.md",
+              "https://raw.githubusercontent.com/zeikar/chordotomy/main/docs/evaluation.md"
             ]
           },
           "setup": {
             "status": "verified",
-            "note": "The tagged package and PyPI 1.1.0 metadata describe the local install, and the versioned third-party runner calls the named final0 model with a CPU-capable route.",
+            "note": "The tagged guide and package metadata establish a local CPU path with final0 and the default postprocessor. The independent run records the Apple M4 CPU, Python 3.13.2, torch 2.14.1 and beat-this 1.1.0 for the compared trackers.",
             "source_urls": [
               "https://pypi.org/pypi/beat-this/1.1.0/json",
-              "https://github.com/CPJKU/beat_this/releases/tag/v1.1.0",
               "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/README.md",
               "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/beat_this/inference.py",
-              "https://raw.githubusercontent.com/musetric/musetric-toolkit/v0.0.19/musetric_toolkit/rhythm_audio/beat_this_runner.py"
+              "https://raw.githubusercontent.com/zeikar/chordotomy/main/docs/evaluation-history.md"
             ]
           },
           "maintenance": {
             "status": "verified",
-            "note": "Re-read the latest release and bounded current upstream issue list. The supported default checkpoint responded at review time, and current cases identify style-specific and conversion limitations without withdrawing the scoped CPU workflow.",
+            "note": "The current upstream release matches 1.1.0. The checked issue list and recent séga report identify rhythm and conversion limits. The university's published default checkpoint responded at the expected byte length.",
             "source_urls": [
-              "https://github.com/CPJKU/beat_this/releases/tag/v1.1.0",
+              "https://api.github.com/repos/CPJKU/beat_this/releases/latest",
               "https://api.github.com/repos/CPJKU/beat_this/issues?per_page=20&state=open&sort=updated",
               "https://github.com/CPJKU/beat_this/issues/25",
               "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"
@@ -247342,20 +247359,20 @@
           },
           "independent_use": {
             "status": "verified",
-            "note": "The independent Musetric wrapper uses the named Beat This checkpoint. The independent Rhythm Map authors actually ran the official reference CPU route on known audio and report output times and numerical comparisons.",
+            "note": "Chordotomy independently ran the native tracker and evaluated its output against annotated mixed tracks. Rhythm Map separately compared CPU reference timings on two clips and identifies route-specific differences.",
             "source_urls": [
-              "https://raw.githubusercontent.com/musetric/musetric-toolkit/v0.0.19/musetric_toolkit/rhythm_audio/beat_this_runner.py",
-              "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/baselines/beat-this-reference-parity-v1.md",
-              "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/parity/baseline-v1.json"
+              "https://raw.githubusercontent.com/zeikar/chordotomy/main/docs/evaluation-history.md",
+              "https://raw.githubusercontent.com/zeikar/chordotomy/main/docs/evaluation.md",
+              "https://raw.githubusercontent.com/NagareWorks/rhythm-map/main/evaluation/baselines/beat-this-reference-parity-v1.md"
             ],
             "source_kind": "independent"
           },
           "dependencies": {
             "status": "verified",
-            "note": "The CPU package metadata, tagged inference code and maintainer checkpoint terms were reviewed. The university file server returned the expected 81,058,141 byte artifact. The scoped workflow uses local CPU inference with a separately fetched model and no required paid service.",
+            "note": "The selected CPU route runs after fetching the default 81,058,141-byte checkpoint. The upstream release and maintainer confirm MIT for the published weights, and package metadata lists the local runtime dependencies.",
             "source_urls": [
               "https://pypi.org/pypi/beat-this/1.1.0/json",
-              "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/beat_this/inference.py",
+              "https://raw.githubusercontent.com/CPJKU/beat_this/v1.1.0/README.md",
               "https://github.com/CPJKU/beat_this/issues/21",
               "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final0.ckpt"
             ]
@@ -333441,76 +333458,91 @@
     "github:serdaraltin/fusion-motion-engine": {
       "basis_edition": "2026-12-02",
       "record_sha256": "4176742163378e192b19d2f2e0b733e262df890a869bde95d9bd182f34018b83",
-      "checked_on": "2026-12-07",
+      "checked_on": "2026-12-11",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-07",
-        "summary": "The current project sources and support evidence were rechecked for the scoped workflow. Available source evidence and retrieval gaps are recorded in the six checks.",
-        "scope": "Capture a human performer with the documented sensors and review the result in a game-engine animation scene.",
+        "checked_on": "2026-12-11",
+        "summary": "The current documentation and grant disagree on commercial use. The reviewed source tree leaves an actual learned Kinect and IMU capture workflow unresolved.",
+        "scope": "Documented Kinect 2 and IMU capture concept for an Unreal animation scene.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample."
+          "The repository file contains AGPL version 3. Its current README declares GPL v3 and says commercial use is prohibited.",
+          "The source checked has no published release and lacks a reproducible learned capture implementation for the proposed workflow."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/LICENSE"
-          },
-          {
-            "title": "Current evidence or dated source attempt",
+            "title": "Current project README and use declaration",
             "url": "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Complete license file",
+            "url": "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/LICENSE"
+          },
+          {
+            "title": "Current default-branch implementation inventory",
+            "url": "https://api.github.com/repos/serdaraltin/fusion-motion-engine/git/trees/dev?recursive=1"
+          },
+          {
+            "title": "Current default-branch commit",
             "url": "https://github.com/serdaraltin/fusion-motion-engine/commit/a4f9fbaf776dd41147a961900939abfb7a637d27"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/serdaraltin/fusion-motion-engine/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Current public release lookup",
+            "url": "https://api.github.com/repos/serdaraltin/fusion-motion-engine/releases?per_page=3"
+          },
+          {
+            "title": "Bounded public support lookup",
+            "url": "https://api.github.com/repos/serdaraltin/fusion-motion-engine/issues?state=all&per_page=20&sort=updated"
           }
         ],
         "checks": {
           "license": {
-            "status": "verified",
-            "note": "The complete current software grant matches the archived verified text or the reviewed standard reference. Dependency terms remain separate.",
+            "status": "unknown",
+            "note": "The entire current AGPL version 3 license was reviewed. The current README instead names GPL v3 and bars commercial use. Which grant applies to this workflow needs clarification.",
             "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/LICENSE"
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/LICENSE",
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "The current source review leaves this check open. The retrieved examples do not establish reliable creative output for the assessed workflow.",
+            "note": "The described real-time animation remains a workflow claim. The current tree and release list supplied no scoped output evaluation.",
             "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md"
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md",
+              "https://api.github.com/repos/serdaraltin/fusion-motion-engine/git/trees/dev?recursive=1",
+              "https://api.github.com/repos/serdaraltin/fusion-motion-engine/releases?per_page=3"
             ]
           },
           "setup": {
-            "status": "documented",
-            "note": "Current project documentation describes an installation or first-use path. Reproduction and platform coverage remain unverified.",
+            "status": "unknown",
+            "note": "The readme lists Unreal, OpenCV, Kinect 2 and IMU sensors. The reviewed source inventory lacks the stated ready-to-build workflow.",
             "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current project material describes dependencies. Exact model, host, service and cost terms need review for the selected workflow.",
-            "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md"
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md",
+              "https://api.github.com/repos/serdaraltin/fusion-motion-engine/git/trees/dev?recursive=1"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current source revision 2025-08-30. Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "note": "The current branch ends at an August 2025 commit. The latest public release and issue searches returned no entries.",
             "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/commit/a4f9fbaf776dd41147a961900939abfb7a637d27"
+              "https://github.com/serdaraltin/fusion-motion-engine/commit/a4f9fbaf776dd41147a961900939abfb7a637d27",
+              "https://api.github.com/repos/serdaraltin/fusion-motion-engine/releases?per_page=3",
+              "https://api.github.com/repos/serdaraltin/fusion-motion-engine/issues?state=all&per_page=20&sort=updated"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "Current independent search and repository support did not establish first-hand use of the proposed learned capture workflow.",
             "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://api.github.com/repos/serdaraltin/fusion-motion-engine/issues?state=all&per_page=20&sort=updated"
+            ]
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "The publisher lists the required engine and sensors. The current source leaves the exact model, weight terms and device integration undefined.",
+            "source_urls": [
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md",
+              "https://api.github.com/repos/serdaraltin/fusion-motion-engine/git/trees/dev?recursive=1"
             ]
           }
         }
