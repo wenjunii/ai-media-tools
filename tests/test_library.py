@@ -1,11 +1,19 @@
 """Cumulative library history, safe data export and clone portability."""
 
+from base64 import b64decode, b64encode
 import copy
+import gzip
 import json
 import unittest
 
 import test_workflow
 from media_scout.library import SEARCH_COUNTS, library_files, make_library
+
+DATA_TAG = b'<script id="library-data" type="application/octet-stream">'
+
+
+def embedded_payload(index):
+    return index.split(DATA_TAG, 1)[1].split(b"</script>", 1)[0]
 
 
 class LibraryTests(unittest.TestCase):
@@ -97,23 +105,38 @@ class LibraryTests(unittest.TestCase):
     def test_inline_source_text_cannot_break_out_of_the_data_script(self):
         data = make_library([self.report], self.config)
         data["tools"][0]["name"] = ('</script><script>alert("untrusted")</script> & <tag> 中文 🎨 '
-                                    '{{REPORT_PREFIX}} {{REPORT_LINKS}} {{LIBRARY_JSON}}')
-        html = library_files(data)["index.html"].decode()
-        embedded = html.split('<script id="library-data" type="application/json">', 1)[1].split("</script>", 1)[0]
-        self.assertNotIn("<", embedded)
-        self.assertEqual(json.loads(embedded), data)
-        self.assertIn('src="assets/library.js"', html)
+                                    '{{REPORT_PREFIX}} {{REPORT_LINKS}} {{LIBRARY_DATA}}')
+        html = library_files(data)["index.html"]
+        embedded = embedded_payload(html)
+        self.assertNotIn(b"alert(", html)
+        self.assertEqual(json.loads(gzip.decompress(b64decode(embedded, validate=True))), data)
+        self.assertIn(b'src="assets/library.js?v=2"', html)
 
     def test_compact_library_download_and_browser_data_preserve_every_field(self):
         data = make_library([self.report, self.later()], self.config)
         files = library_files(data)
-        embedded = files["index.html"].decode().split(
-            '<script id="library-data" type="application/json">', 1)[1].split("</script>", 1)[0]
-        self.assertEqual(json.loads(embedded), data)
+        browser_data = gzip.decompress(b64decode(embedded_payload(files["index.html"]), validate=True))
+        self.assertEqual(browser_data, files["library.json"])
         self.assertEqual(json.loads(files["library.json"]), data)
         pretty_bytes = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
         self.assertLess(len(files["library.json"]), len(pretty_bytes))
-        self.assertEqual(len(json.loads(embedded)["tools"][0]["versions"]), 2)
+        self.assertEqual(len(json.loads(browser_data)["tools"][0]["versions"]), 2)
+
+    def test_saved_page_verifies_the_template_and_lossless_gzip_data(self):
+        data = make_library([self.report], self.config)
+        files = library_files(data)
+        index, serialized = files["index.html"], files["library.json"]
+        embedded = embedded_payload(index)
+        alternative = gzip.compress(serialized, compresslevel=1, mtime=0)
+        portable_index = index.replace(embedded, b64encode(alternative))
+        self.assertNotEqual(portable_index, index)
+        self.assertEqual(library_files(data, existing_index=portable_index)["index.html"], portable_index)
+        for payload in (b"bad base64!", b64encode(alternative[:-1]), b64encode(alternative + b"trailing"),
+                        b64encode(gzip.compress(b"{}", mtime=0))):
+            with self.subTest(payload=payload[:25]), self.assertRaisesRegex(ValueError, "Published library differs"):
+                library_files(data, existing_index=index.replace(embedded, payload))
+        with self.assertRaisesRegex(ValueError, "Published library differs"):
+            library_files(data, existing_index=index + b"<!-- Extra markup -->")
 
     def test_repeated_generation_is_deterministic_and_keeps_relative_links(self):
         data = make_library([self.report], self.config)

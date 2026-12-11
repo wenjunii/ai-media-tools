@@ -518,7 +518,9 @@ the web UI labels it accordingly instead of claiming expanded research was done.
 The library deduplicates tools by ID while keeping every published profile and
 screened discovery. A completed guide remains available when a later edition
 mentions the tool briefly. Pending profiles stay clearly labeled. New creative
-fields are retained. There is no fixed library size limit; results load in batches.
+fields are retained and results load in batches. The browser page embeds
+compressed data for offline search. The complete `public/library.json` download
+also supplies the PC demo.
 See [library and Pages instructions](docs/LIBRARY.md).
 
 Refresh the derived library from the finished public reports without collecting,
@@ -557,7 +559,7 @@ running, open the URL instead of starting another server. A fresh clone needs
 | `reports/YYYY-MM-DD/manifest.json` | immutable artifact hashes |
 | `public/reports/YYYY-MM-DD/` | published finished editions and recipient-free hashes |
 | `public/README.md` | browsable daily report list on GitHub |
-| `public/index.html` | public searchable library, with corrected report links |
+| `public/index.html` | public searchable library with embedded gzip data |
 | `public/library.json` | compact cumulative tool data with every published review |
 | `public/assets/` | dependency-free library styles and browser search |
 | `site/index.html` | filterable local library and report archive |

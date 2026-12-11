@@ -199,10 +199,12 @@ after applying; see the [review batch format](QUALITY_POLICY.md#applying-reviewe
 Daily `build` prepares a local preview from sealed editions. Daily `export-report`
 updates the cumulative public and local library after adding the finished edition.
 A fresh checkout retains older public tools even when its private catalog is empty.
-The library uses relative URLs and compact embedded data, so it works at a GitHub Pages
-project path and from local files. The embedded data retains every field and dated
-review. The complete `library.json` download uses compact JSON with the same
-schema and dated reviews, so readers such as the PC demo can load it as before.
+The library uses relative URLs and an embedded gzip copy of the complete JSON.
+Browsers with the Compression Streams API can search from local files or GitHub
+Pages. Browsers without that API load `library.json` over HTTP using Pages or the
+local preview. Daily report links are available when search cannot load. The
+complete `library.json` download retains every field and dated review for the PC
+demo and other readers.
 Browsing without text does not build a full-text index. Text search indexes only
 tools eligible for the selected filters and reuses each index within the tab.
 Only the current result set is cached: saving, comparing and pagination can reuse
@@ -214,8 +216,9 @@ analytics tracker, external font service or JavaScript build dependency.
 The editable UI source is `media_scout/ui/`; cumulative data logic is in
 `media_scout/library.py`. After changes, regenerate the derived library, run
 Python tests and `node --test tests/library.test.cjs`, then verify the archive.
-The public verifier recomputes all derived files and rejects stale data or missing
-assets before publication.
+The public verifier checks the exact decoded JSON, page template and derived
+assets against the finished editions. This allows equivalent gzip output across
+platforms. The publication checkpoint verifies the deployed page by exact bytes.
 
 ## GitHub Pages deployment
 

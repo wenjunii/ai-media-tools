@@ -1,5 +1,5 @@
 /* Search is entirely local. Profile text is rendered as text, never executed. */
-(function () {
+(async function () {
   "use strict";
   function fold(value) {
     return String(value).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -373,18 +373,42 @@
       c.model_candidates.toLocaleString("en-US") + " model leads. " + gaps + " source gaps; " +
       c.truncated_github_queries + " bounded repository queries. Candidates require review.";
   }
+  async function readLibraryData(node) {
+    if (node.type === "application/json") return JSON.parse(node.textContent);
+    if (typeof DecompressionStream === "function") {
+      const compressed = atob(node.textContent);
+      const bytes = new Uint8Array(compressed.length);
+      for (let i = 0; i < compressed.length; i += 1) bytes[i] = compressed.charCodeAt(i);
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      return new Response(stream).json();
+    }
+    const response = await fetch("library.json");
+    if (!response.ok) throw new Error("Library download failed");
+    return response.json();
+  }
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {matches: matches, searchText: searchText, primaryVersion: primaryVersion, sortTools: sortTools,
                       queryTerms: queryTerms, searchIndex: searchIndex, searchDetails: searchDetails,
                       librarySearch: librarySearch, deferredAction: deferredAction,
                       coverageText: coverageText, editionKey: editionKey, savedIds: savedIds, setWebLink: setWebLink,
                       qualityOf: qualityOf, qualityText: qualityText,
-                      reviewDay: reviewDay, weeklyCoverage: weeklyCoverage,
+                      reviewDay: reviewDay, weeklyCoverage: weeklyCoverage, readLibraryData: readLibraryData,
                       comparisonSelection: comparisonSelection, comparisonRows: comparisonRows,
                       shortlistJSON: shortlistJSON, importShortlist: importShortlist, researchNotes: researchNotes};
   }
   if (typeof document === "undefined") return;
-  const data = JSON.parse(document.getElementById("library-data").textContent);
+  const $ = function (id) { return document.getElementById(id); };
+  const dataNode = $("library-data");
+  $("result-count").textContent = "Loading the tool library…";
+  let data;
+  try {
+    data = await readLibraryData(dataNode);
+  } catch (error) {
+    $("result-count").textContent = "The library could not load. Reload the page or open a daily report below.";
+    return;
+  }
+  dataNode.remove();
+  $("report-fallback")?.setAttribute("hidden", "");
   const byId = new Map(data.tools.map(function (tool) { return [tool.id, tool]; }));
   const names = new Map(data.categories.map(function (field) { return [field.id, field.name]; }));
   const search = librarySearch(data.tools, names);
@@ -396,7 +420,6 @@
   const controls = {q: "search", field: "field-filter", platform: "platform-filter", license: "license-filter",
                     review: "review-filter", quality: "quality-filter", evidence: "evidence-filter", weekly: "weekly-filter",
                     edition: "edition-filter", sort: "sort"};
-  const $ = function (id) { return document.getElementById(id); };
   const savedKey = "ai-media-scout.saved.v1";
   let saved = new Set(), storageAvailable = true;
   try { saved = new Set(savedIds(localStorage.getItem(savedKey), data.tools)); }

@@ -1,9 +1,19 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const {gzipSync} = require("node:zlib");
 const {matches, searchText, primaryVersion, sortTools, coverageText, savedIds,
        comparisonSelection, comparisonRows, shortlistJSON, importShortlist,
        researchNotes, queryTerms, searchIndex, searchDetails, librarySearch, deferredAction,
-       reviewDay, weeklyCoverage, setWebLink} = require("../media_scout/ui/library.js");
+       reviewDay, weeklyCoverage, setWebLink, readLibraryData} = require("../media_scout/ui/library.js");
+
+test("browser decodes compressed and earlier plain library pages losslessly", async () => {
+  const data = {tools: [{name: "Café 中文 🎨 </script>", versions: [{date: "2026-12-11"}]}]};
+  const text = JSON.stringify(data);
+  const compressed = gzipSync(text).toString("base64");
+  assert.deepEqual(await readLibraryData({type: "application/octet-stream", textContent: compressed}), data);
+  assert.deepEqual(await readLibraryData({type: "application/json", textContent: text}), data);
+  await assert.rejects(readLibraryData({type: "application/octet-stream", textContent: "invalid!"}));
+});
 const tool = {
   id: "github:example/paint", name: "Café Paint", categories: ["images", "video"],
   platform_mentions: ["Linux", "Browser"], review: "profile", profile_date: "2026-10-02", first_seen: "2026-10-01",
