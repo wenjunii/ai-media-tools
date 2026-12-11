@@ -3,6 +3,7 @@ import copy
 import json
 import shutil
 from datetime import datetime, timezone
+from pathlib import Path
 from .common import ROOT, LOCAL, checked_run_path, read_json, sha256, stamp, write_json
 from .storyboard import load_storyboard
 from .inputs import input_relative, provenance_hashes, source_relative, validate_size
@@ -35,11 +36,7 @@ def reusable_inference(run):
     return manifest
 
 
-def prepare_revision(source, storyboard=None):
-    """Copy verified inputs/evidence to a distinct run; old drafts stay untouched."""
-    source = checked_run_path(source)
-    original = reusable_inference(source)
-    story = load_storyboard(storyboard or source / 'storyboard.json')
+def _revision_setup(source, original):
     inference_evidence = source / ('evidence/inference' if original.get('reused_inference') else 'evidence')
     inference_setup = inference_evidence / 'setup.json'
     current_setup = LOCAL / 'setup.json'
@@ -49,6 +46,33 @@ def prepare_revision(source, storyboard=None):
         read_json(inference_setup)  # The original inference receipt still belongs with the source evidence.
     receipt_bytes = render_setup.read_bytes()
     receipt = json.loads(receipt_bytes.decode('utf-8-sig'))
+    origin = 'local setup' if render_setup == current_setup else 'source run'
+    return inference_evidence, receipt_bytes, receipt, origin
+
+
+def inspect_revision(source, storyboard=None):
+    """Check the files and local dependencies a revision will use."""
+    from .preflight import production_checks, report
+
+    source = checked_run_path(source)
+    original = reusable_inference(source)
+    story_path = Path(storyboard).resolve() if storyboard else source / 'storyboard.json'
+    story = load_storyboard(story_path)
+    _, _, receipt, origin = _revision_setup(source, original)
+    result = report(production_checks(story, receipt))
+    result.update(source_run=str(source), inference_origin_run=original.get('inference_origin_run', source.name),
+                  storyboard=str(story_path), render_setup_origin=origin,
+                  not_tested=['Speech synthesis, spoken timing and listening quality',
+                              'Media-tool execution, video verification and creator approval'])
+    return result
+
+
+def prepare_revision(source, storyboard=None):
+    """Copy verified inputs/evidence to a distinct run; old drafts stay untouched."""
+    source = checked_run_path(source)
+    original = reusable_inference(source)
+    story = load_storyboard(storyboard or source / 'storyboard.json')
+    inference_evidence, receipt_bytes, receipt, setup_origin = _revision_setup(source, original)
     run = LOCAL / 'runs' / datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ-realesrgan-revision')
     run.mkdir(parents=True, exist_ok=False)
     for name in ('inputs', 'outputs', 'logs', 'audio', 'qa', 'evidence'):
@@ -59,7 +83,7 @@ def prepare_revision(source, storyboard=None):
     manifest.update(created_utc=stamp(), status='running', operation='revision', reused_inference=True,
                     parent_run=source.name, inference_origin_run=original.get('inference_origin_run', source.name),
                     inherited_failures=original.get('inherited_failures', []) + original.get('failures', []),
-                    render_setup_origin='local setup' if render_setup == current_setup else 'source run',
+                    render_setup_origin=setup_origin,
                     failures=[], social_publishing_enabled=False, schedule_enabled=False)
     write_json(run / 'manifest.json', manifest)
     from .pipeline import record_failure, snapshot_source

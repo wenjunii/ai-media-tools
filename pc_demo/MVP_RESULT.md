@@ -391,3 +391,21 @@ This command creates a revision from the original saved run with the current set
 ```powershell
 .\pc_demo\demo.ps1 revise -RunDirectory .\pc_demo\.local\runs\20261023T113137136490Z-realesrgan
 ```
+
+## Check revision readiness (2026-12-11)
+
+The Windows launcher passed `revise -Check` on the latest verified draft and on
+`20261023T113137136490Z-realesrgan`, the older assembly failure with saved
+inference. The older run selected the current media-tool setup.
+
+The November GPU failure returned Python exit code 2 because it had no successful
+inference record. A temporary storyboard edit also returned code 2 and named the
+oversized caption in scene 1. The run directories, latest pointer and checked
+source files matched their pre-test state. The check results are recorded in
+`.local/dec11-revision-check/launcher-smoke.json`.
+
+Check the saved October assembly run with this command.
+
+```powershell
+.\pc_demo\demo.ps1 revise -Check -RunDirectory .\pc_demo\.local\runs\20261023T113137136490Z-realesrgan
+```

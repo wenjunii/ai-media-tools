@@ -56,6 +56,8 @@ status. A local Git commit does not use GitHub. Preserve protected CI when synci
   input/output hashes, preserve the parent and original execution evidence, and
   create a new run. Save the revision's render setup receipt separately from the
   original inference setup. Never carry a previous video's manual review to a revision.
+  Keep `revise -Check` read-only and use the revision's receipt selection and
+  render dependency checks.
   Keep earlier verification attempts when rechecking; a failed recheck must not
   leave an older pass active. Validate storyboards before narration/rendering.
 - Package only drafts with a current automated pass. Export only the MP4 and

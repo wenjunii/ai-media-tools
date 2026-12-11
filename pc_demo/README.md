@@ -241,15 +241,25 @@ The source run stays intact. A failed video assembly is also reusable if its
 inference completed successfully. There is no app/model download or inference
 during revision.
 
+Use `revise -Check` to check saved inference, storyboard layout, and render
+dependencies before creating a draft. It defaults to the latest completed draft
+and accepts the same `-RunDirectory` and `-Storyboard` as `revise`. Its JSON
+report identifies the source run, render setup and any blocked render checks.
+Invalid saved evidence or storyboard files return an error before the render
+checks. A blocked check returns Python exit code 2. Speech timing and video
+verification run during revision, and the launcher saves its usual command logs.
+
 ```powershell
-# Rebuild the latest completed draft using its saved storyboard:
+# Check the latest completed draft, then rebuild it using its saved storyboard.
+.\pc_demo\demo.ps1 revise -Check
 .\pc_demo\demo.ps1 revise
 
 # Create a fresh editable copy of that storyboard:
 $latest = (Get-Content .\pc_demo\.local\latest-run.json -Raw | ConvertFrom-Json).run
 $edit = Join-Path '.\pc_demo\.local' ('storyboard-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.local.json')
 Copy-Item -LiteralPath (Join-Path $latest 'storyboard.json') -Destination $edit
-# Edit the JSON title, scene titles, captions and narration, then:
+# Edit the JSON title, scene titles, captions and narration, then check the edit.
+.\pc_demo\demo.ps1 revise -Check -Storyboard $edit
 .\pc_demo\demo.ps1 revise -Storyboard $edit
 
 # To recover an older failed assembly, pass its directory from history:

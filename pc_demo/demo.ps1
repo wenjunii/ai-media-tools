@@ -16,9 +16,11 @@ $projectRoot = Split-Path -Parent $PSScriptRoot
 $localRoot = Join-Path $PSScriptRoot '.local'
 $logsRoot = Join-Path $localRoot 'launcher-logs'
 New-Item -ItemType Directory -Force -Path $logsRoot | Out-Null
-$pythonCommand = if ($Action -in @('run','revise','verify') -or
-    ($Action -eq 'preflight' -and (Test-Path -LiteralPath (Join-Path $localRoot 'venv\Scripts\python.exe')))) {
-    Join-Path $localRoot 'venv\Scripts\python.exe'
+$readinessCheck = $Action -eq 'preflight' -or ($Action -eq 'revise' -and $Check)
+$needsProductionPython = $Action -in @('run','verify') -or ($Action -eq 'revise' -and -not $Check)
+$runtimePython = Join-Path $localRoot 'venv\Scripts\python.exe'
+$pythonCommand = if ($needsProductionPython -or ($readinessCheck -and (Test-Path -LiteralPath $runtimePython))) {
+    $runtimePython
 } else { (Get-Command python.exe -ErrorAction Stop).Source }
 if (-not (Test-Path -LiteralPath $pythonCommand)) { throw 'Run setup first.' }
 $processArgs = @('-u', '-m', 'pc_demo', $Action)
@@ -50,7 +52,7 @@ if ($PSBoundParameters.ContainsKey('PackageDirectory')) {
 if ($Storyboard) {
     if ($Action -notin @('run','revise','preflight')) { throw '-Storyboard is only valid with run, revise or preflight.' }
     if ($Storyboard.Contains('"')) { throw 'Invalid storyboard path.' }
-    $resolvedStory = if ($Action -eq 'preflight') { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Storyboard) } else { (Resolve-Path -LiteralPath $Storyboard -ErrorAction Stop).Path }
+    $resolvedStory = if ($readinessCheck) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Storyboard) } else { (Resolve-Path -LiteralPath $Storyboard -ErrorAction Stop).Path }
     $processArgs += @('--storyboard', ('"' + $resolvedStory + '"'))
 }
 if ($Action -eq 'review' -and -not $ReviewFile) { throw 'review requires -ReviewFile with the downloaded review.json.' }
@@ -61,7 +63,7 @@ if ($ReviewFile) {
     $processArgs += @('--review-file', ('"' + $resolvedReview + '"'))
 }
 if ($Check) {
-    if ($Action -ne 'review') { throw '-Check is only valid with review.' }
+    if ($Action -notin @('review','revise')) { throw '-Check is only valid with review or revise.' }
     $processArgs += '--check'
 }
 if ($Action -eq 'history') {
