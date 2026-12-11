@@ -51,6 +51,9 @@ archive and browser checks on both the PR and main, followed by Pages deployment
 source changes still run the full Python and Windows suites.
 Pages upload and deployment share an artifact name unique to the workflow run
 and attempt, so deployment retries cannot select an earlier attempt's artifact.
+When GitHub's commit-filtered lookup cannot find the push, sync checks up to 50
+recent runs of the configured CI workflow for the exact commit, branch, and
+`push` event. The selected run and its Pages job must both succeed.
 After successful deployment, `record-sync` verifies the SHA-256 hashes of the
 live library, browser assets and edition files before recording the checkpoint.
 Email preparation checks that proof against the current GitHub commit and CI
@@ -516,7 +519,9 @@ the web UI labels it accordingly instead of claiming expanded research was done.
 The library deduplicates tools by ID while keeping every published profile and
 screened discovery. A completed guide remains available when a later edition
 mentions the tool briefly. Pending profiles stay clearly labeled. New creative
-fields are retained. There is no fixed library size limit; results load in batches.
+fields are retained and results load in batches. The browser page embeds
+compressed data for offline search. The complete `public/library.json` download
+also supplies the PC demo.
 See [library and Pages instructions](docs/LIBRARY.md).
 
 Refresh the derived library from the finished public reports without collecting,
@@ -555,7 +560,7 @@ running, open the URL instead of starting another server. A fresh clone needs
 | `reports/YYYY-MM-DD/manifest.json` | immutable artifact hashes |
 | `public/reports/YYYY-MM-DD/` | published finished editions and recipient-free hashes |
 | `public/README.md` | browsable daily report list on GitHub |
-| `public/index.html` | public searchable library, with corrected report links |
+| `public/index.html` | public searchable library with embedded gzip data |
 | `public/library.json` | compact cumulative tool data with every published review |
 | `public/assets/` | dependency-free library styles and browser search |
 | `site/index.html` | filterable local library and report archive |
@@ -607,8 +612,10 @@ Plan validation and resume checks cover malformed input, missing plan files,
 changed daily plans, archived-default consistency, and preservation of observations
 and catalogs when a resume is rejected.
 Publication checks cover report byte integrity, private-data screening, actual
-Git commit agreement, current main CI, stale checkpoints, and blocking email
-before reservation when publication is incomplete.
+Git commit agreement, delayed CI indexing, current main CI, stale checkpoints,
+and blocking email before reservation when publication is incomplete.
+The `sk-` credential check looks for the start of a token so ordinary source
+links with names such as `multi-task` can be exported with their sealed bytes.
 The public archive check validates each edition's files, hashes, dates, counts,
 publication metadata, report list, and library links. It also reconstructs the
 cumulative library and checks its complete data, HTML and browser assets.

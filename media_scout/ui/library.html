@@ -6,7 +6,7 @@
   <meta name="description" content="A searchable library of open-source AI tools for artists, designers and digital media creators. Practical guides, requirements, licenses and daily review history.">
   <title>AI Media Scout — The creative tool library</title>
   <link rel="stylesheet" href="assets/library.css">
-  <script src="assets/library.js" defer></script>
+  <script src="assets/library.js?v=2" defer></script>
 </head>
 <body data-report-prefix="{{REPORT_PREFIX}}">
   <a class="skip-link" href="#library">Skip to the library</a>
@@ -86,7 +86,7 @@
       <p class="reports-intro">Return to a day's discoveries, creative uses and coverage. Reports preserve the information reviewed on that date.</p>
       <div id="edition-list" class="edition-grid"></div>
     </section>
-    <noscript><section><h2>Read the daily reports</h2><p>Enable JavaScript for full-text library search, filters and tool profiles.</p>{{REPORT_LINKS}}</section></noscript>
+    <details id="report-fallback"><summary>Read the daily reports</summary>{{REPORT_LINKS}}</details>
     <footer class="site-footer"><div class="brand footer-brand"><span class="brand-mark" aria-hidden="true">✳</span>AI Media Scout</div><p>Primary documentation reviewed. Hands-on testing is disclosed in each profile.<br>Code, model weights and hosted services can have different terms.</p><a href="https://github.com/wenjunii/ai-media-tools">A public, MIT-licensed project ↗</a></footer>
   </main>
   <dialog id="profile-dialog" aria-labelledby="profile-title">
@@ -121,6 +121,6 @@
     <div class="comparison-intro"><h2 id="comparison-title">Compare your tools</h2><p>Requirements and terms reflect each dated review. Pending profiles show the information that still needs research.</p><p id="comparison-scroll-hint" class="comparison-scroll-hint" hidden>Scroll sideways to see each tool.</p><div class="profile-links"><button id="copy-comparison" class="profile-button">Copy comparison link</button><span id="comparison-share-status" class="share-status" role="status"></span></div></div>
     <div id="comparison-content" class="comparison-scroll" tabindex="0" role="region" aria-label="Tool comparison table"></div>
   </dialog>
-  <script id="library-data" type="application/json">{{LIBRARY_JSON}}</script>
+  <script id="library-data" type="application/octet-stream">{{LIBRARY_DATA}}</script>
 </body>
 </html>

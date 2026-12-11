@@ -75,6 +75,27 @@ class PublicationExportTests(unittest.TestCase):
         self.assertNotIn(token, str(raised.exception))
         self.assertFalse((self.root / "public").exists())
 
+    def test_token_like_fragment_inside_a_repository_slug_can_export(self):
+        url = "https://github.com/example/multi-task-defocus-deblurring-dual-pixel"
+        self.fixture.editorial["summary"] = f"Read the source at {url}."
+        write_json(self.fixture.editorial_path, self.fixture.editorial)
+        self.fixture.build()
+
+        publication.export_report(self.day, self.root)
+
+        sealed = self.root / "reports" / self.day / "report.md"
+        exported = self.root / "public/reports" / self.day / "report.md"
+        self.assertIn(url, sealed.read_text())
+        self.assertEqual(sealed.read_bytes(), exported.read_bytes())
+
+    def test_key_at_a_token_boundary_still_blocks_public_content(self):
+        token = "sk-" + "a" * 24
+        for content in (f"Bearer {token}", f"https://example.com/?key={token}", f"key_{token}"):
+            with self.subTest(prefix=content.split(token)[0]):
+                with self.assertRaisesRegex(ValueError, "credential") as raised:
+                    publication._check_public_content(content.encode(), self.root, self.fixture.config)
+                self.assertNotIn(token, str(raised.exception))
+
     def test_symlinked_export_directory_is_rejected(self):
         self.fixture.build()
         target = self.root / "unrelated"
@@ -216,21 +237,37 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.ci_status, self.ci_conclusion = "completed", "success"
         self.pages_conclusion = "success"
         self.include_older_success = False
+        self.commit_index_delayed = False
+        self.push_visible = True
         actual_run = publication._run
 
         def local_git_and_ci(args, root):
             if args[:4] == ["git", "remote", "get-url", "origin"]:
                 return self.remote_url.encode()
             if args[:3] == ["gh", "run", "list"]:
+                if "--commit" in args and self.commit_index_delayed:
+                    return b"[]"
                 head = self.git("rev-parse", "HEAD").decode().strip()
-                result = [{"headSha": head, "databaseId": 10, "status": self.ci_status,
-                           "conclusion": self.ci_conclusion, "url": "https://github.com/example/scout/actions/runs/10"}]
+                push = {"headSha": head, "headBranch": "main", "event": "push",
+                        "databaseId": 10, "number": 10, "status": self.ci_status,
+                        "conclusion": self.ci_conclusion, "url": "https://github.com/example/scout/actions/runs/10"}
+                result = [push] if self.push_visible else []
                 if self.include_older_success:
-                    old = dict(result[0], databaseId=9, status="completed", conclusion="success")
-                    result.append(old)
+                    old = dict(push, databaseId=9, number=9, status="completed", conclusion="success")
+                    result.insert(0, old)
+                if "--commit" not in args:
+                    self.assertTrue(self.commit_index_delayed)
+                    result[:0] = [
+                        dict(push, databaseId=14, number=14, headSha="0" * 40),
+                        dict(push, databaseId=13, number=13, headBranch="other"),
+                        dict(push, databaseId=12, number=12, event="pull_request"),
+                        dict(push, databaseId=11, number=11, event="workflow_dispatch"),
+                    ]
                 return json.dumps(result).encode()
             if args[:3] == ["gh", "run", "view"]:
+                self.assertEqual(args[3], "10")
                 return json.dumps({"headSha": self.git("rev-parse", "HEAD").decode().strip(),
+                    "headBranch": "main", "event": "push", "databaseId": 10,
                     "status": self.ci_status, "conclusion": self.ci_conclusion,
                     "jobs": [{"name": "deploy-pages", "status": "completed",
                               "conclusion": self.pages_conclusion}]}).encode()
@@ -288,12 +325,32 @@ class PublicationCheckpointTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Reconcile"):
             delivery.prepare(self.day, self.root)
 
+    def test_delayed_commit_index_uses_the_exact_recent_push_run(self):
+        self.commit_index_delayed = True
+        receipt = publication.record_sync(self.day, self.root)
+        self.assertEqual(receipt["ci_run_id"], 10)
+        self.assertTrue(receipt["pages_verified_at"])
+        self.assertEqual(publication.verify_sync(self.day, self.root), receipt)
+        self.commit_index_delayed = False
+        self.assertEqual(publication.verify_sync(self.day, self.root), receipt)
+
+    def test_recent_runs_without_the_exact_push_cannot_authorize_a_checkpoint(self):
+        self.commit_index_delayed = True
+        self.push_visible = False
+        with self.assertRaisesRegex(RuntimeError, "no visible CI push run"):
+            publication.record_sync(self.day, self.root)
+        self.assertFalse((self.root / "state/publications" / (self.day + ".json")).exists())
+        self.pages_requests.assert_not_called()
+        self.assert_unreserved()
+
     def test_failed_latest_ci_cannot_use_an_older_success(self):
         publication.record_sync(self.day, self.root)
         self.ci_conclusion, self.include_older_success = "failure", True
-        with self.assertRaisesRegex(RuntimeError, "CI"):
-            delivery.prepare(self.day, self.root)
-        self.assert_unreserved()
+        for delayed in (False, True):
+            self.commit_index_delayed = delayed
+            with self.subTest(commit_index_delayed=delayed), self.assertRaisesRegex(RuntimeError, "CI run 10"):
+                delivery.prepare(self.day, self.root)
+            self.assert_unreserved()
 
     def test_pending_ci_blocks_a_sync_checkpoint(self):
         self.ci_status, self.ci_conclusion = "in_progress", ""
@@ -395,6 +452,16 @@ class PublicationCheckpointTests(unittest.TestCase):
     def test_a_staged_private_settings_file_is_blocked_before_push(self):
         self.git("add", "-f", "config/scout.local.json")
         with self.assertRaisesRegex(ValueError, "Private operational"):
+            publication.audit_publication(self.root)
+
+    def test_staged_browser_page_must_match_the_verified_library(self):
+        index = self.root / "public/index.html"
+        original = index.read_bytes()
+        index.write_bytes(original + b"<!-- staged modification -->")
+        self.git("add", "public/index.html")
+        index.write_bytes(original)
+        self.assertEqual(publication.verify_public_archive(self.root)["status"], "passed")
+        with self.assertRaisesRegex(ValueError, "Stage the verified searchable index"):
             publication.audit_publication(self.root)
 
     def test_staging_a_resealed_old_edition_is_blocked_before_push(self):

@@ -6,6 +6,15 @@ Finished AI Media Scout editions, with full profiles and primary-source citation
 
 | Date | Full profiles | Additional discoveries | Editions |
 | --- | ---: | ---: | --- |
+| 2026-12-11 | 125 | 12 | [Markdown](reports/2026-12-11/report.md) · [HTML](reports/2026-12-11/report.html) · [JSON](reports/2026-12-11/report.json) |
+| 2026-12-10 | 140 | 28 | [Markdown](reports/2026-12-10/report.md) · [HTML](reports/2026-12-10/report.html) · [JSON](reports/2026-12-10/report.json) |
+| 2026-12-09 | 84 | 35 | [Markdown](reports/2026-12-09/report.md) · [HTML](reports/2026-12-09/report.html) · [JSON](reports/2026-12-09/report.json) |
+| 2026-12-08 | 134 | 19 | [Markdown](reports/2026-12-08/report.md) · [HTML](reports/2026-12-08/report.html) · [JSON](reports/2026-12-08/report.json) |
+| 2026-12-07 | 65 | 8 | [Markdown](reports/2026-12-07/report.md) · [HTML](reports/2026-12-07/report.html) · [JSON](reports/2026-12-07/report.json) |
+| 2026-12-06 | 73 | 10 | [Markdown](reports/2026-12-06/report.md) · [HTML](reports/2026-12-06/report.html) · [JSON](reports/2026-12-06/report.json) |
+| 2026-12-05 | 63 | 19 | [Markdown](reports/2026-12-05/report.md) · [HTML](reports/2026-12-05/report.html) · [JSON](reports/2026-12-05/report.json) |
+| 2026-12-04 | 105 | 5 | [Markdown](reports/2026-12-04/report.md) · [HTML](reports/2026-12-04/report.html) · [JSON](reports/2026-12-04/report.json) |
+| 2026-12-03 | 80 | 3 | [Markdown](reports/2026-12-03/report.md) · [HTML](reports/2026-12-03/report.html) · [JSON](reports/2026-12-03/report.json) |
 | 2026-12-02 | 89 | 36 | [Markdown](reports/2026-12-02/report.md) · [HTML](reports/2026-12-02/report.html) · [JSON](reports/2026-12-02/report.json) |
 | 2026-12-01 | 72 | 39 | [Markdown](reports/2026-12-01/report.md) · [HTML](reports/2026-12-01/report.html) · [JSON](reports/2026-12-01/report.json) |
 | 2026-11-30 | 66 | 32 | [Markdown](reports/2026-11-30/report.md) · [HTML](reports/2026-11-30/report.html) · [JSON](reports/2026-11-30/report.json) |

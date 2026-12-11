@@ -387,7 +387,8 @@ class WorkflowTests(unittest.TestCase):
         write_json(self.root / "research" / self.day / "discovery.json", self.discovery)
         write_json(self.editorial_path, self.editorial)
         self.build()
-        self.assertIn("Tactile AI media", (self.root / "site/index.html").read_text())
+        library = read_json(self.root / "site/library.json")
+        self.assertIn({"id": "haptics", "name": "Tactile AI media"}, library["categories"])
 
     def test_older_archive_rebuild_preserves_a_more_recent_pending_review(self):
         self.build()
