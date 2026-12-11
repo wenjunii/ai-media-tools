@@ -1,9 +1,13 @@
 """A portable, cumulative library derived from finished daily reports."""
 
+from base64 import b64decode, b64encode
+import gzip
 from html import escape
+from io import BytesIO
 import json
 from pathlib import Path
 import re
+import zlib
 
 from .report import LABELS, SECTIONS, safe_url
 from .storage import edition_key, edition_revision, read_json, report_date, sha256, write_text
@@ -142,11 +146,36 @@ def make_library(documents, config, quality_reviews=None, schedule_config=None):
             "editions": list(reversed(editions))}
 
 
-def library_files(data, report_prefix="reports/"):
-    """Return deterministic static files; relative URLs also work on project Pages."""
-    serialized = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    # Protect literal source text when embedding the same data in HTML.
-    embedded = serialized.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+def _library_index(template, serialized, existing_index):
+    before, after = template.encode("utf-8").split(b"{{LIBRARY_DATA}}", 1)
+    if existing_index is None:
+        compressed = BytesIO()
+        # Fix the gzip metadata even when Python uses a different platform zlib.
+        with gzip.GzipFile(filename="", fileobj=compressed, mode="wb", mtime=0, compresslevel=6) as stream:
+            stream.write(serialized)
+        return before + b64encode(compressed.getvalue()) + after
+
+    mismatch = "Published library differs from finished editions; run build-library"
+    if not existing_index.startswith(before) or not existing_index.endswith(after):
+        raise ValueError(mismatch)
+    encoded = existing_index[len(before):-len(after)]
+    try:
+        compressed = b64decode(encoded, validate=True)
+        if not compressed.startswith(b"\x1f\x8b\x08\x00") or b64encode(compressed) != encoded:
+            raise ValueError("Expected canonical base64 and gzip without optional headers")
+        # Compare the exact JSON even if the compressor emits a different stream.
+        decoder = zlib.decompressobj(wbits=31)
+        decoded = decoder.decompress(compressed, len(serialized) + 1)
+    except (ValueError, zlib.error) as error:
+        raise ValueError(mismatch) from error
+    if decoded != serialized or not decoder.eof or decoder.unused_data:
+        raise ValueError(mismatch)
+    return existing_index
+
+
+def library_files(data, report_prefix="reports/", *, existing_index=None):
+    """Derive the static files, validating a saved browser page when supplied."""
+    serialized = (json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
     fallback = "<ul>" + "".join(
         '<li><a href="' + e.get("report_path", report_prefix + e.get("report_directory", e["report_date"] + "/")) + 'report.html">' +
         escape(e["report_date"] + (f" · Update {e['revision'] - 1}" if e.get("revision", 1) > 1 else "")) +
@@ -154,9 +183,7 @@ def library_files(data, report_prefix="reports/"):
         for e in data["editions"]) + "</ul>"
     html = (UI / "library.html").read_text()
     html = html.replace("{{REPORT_PREFIX}}", report_prefix).replace("{{REPORT_LINKS}}", fallback)
-    # Insert source data last so template-like text in a review stays literal.
-    html = html.replace("{{LIBRARY_JSON}}", embedded)
-    output = {"index.html": html.encode("utf-8"), "library.json": (serialized + "\n").encode("utf-8"),
+    output = {"index.html": _library_index(html, serialized, existing_index), "library.json": serialized,
               ".nojekyll": b""}
     output.update({"assets/" + name: (UI / name).read_bytes() for name in ASSETS})
     return output

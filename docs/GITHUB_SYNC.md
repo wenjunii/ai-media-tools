@@ -61,6 +61,7 @@ platform jobs. Main still requires successful validation and Pages deployment.
 
    The audit checks the entire Git index for private operational paths, the local
    recipient/project path, known access-token patterns, and private-key material.
+   It requires the staged searchable page and JSON to match the verified library.
    It also verifies the public archive and rejects staged changes or removal of
    existing dated report exports, even when revised metadata matches their bytes.
    The library and report list can grow as new editions are added.

@@ -179,13 +179,19 @@ def _archive_readme(root):
     return _readme_for_editions(_public_editions(root))
 
 
-def _public_library_contents(root, config=None):
+def _public_library_contents(root, config=None, *, verify_index=False):
     from .quality import read_reviews
     editions = _public_editions(root)
     documents = [read_json(root / "public/reports" / day / "report.json") for day in editions]
     data = make_library(documents, config or load_config(root), read_reviews(root),
                         schedule_config=read_json(root / "config/scout.json"))
-    contents = {"public/" + name: value for name, value in library_files(data).items()}
+    index = None
+    if verify_index:
+        path = _safe_path(root, "public/index.html")
+        if not path.is_file():
+            raise ValueError("The public archive is missing its searchable index")
+        index = path.read_bytes()
+    contents = {"public/" + name: value for name, value in library_files(data, existing_index=index).items()}
     contents["public/README.md"] = _readme_for_editions(editions)
     return data, contents
 
@@ -238,7 +244,7 @@ def verify_public_archive(root=ROOT):
             match = re.fullmatch(r"reports/(\d{4}-\d{2}-\d{2}(?:/updates/r[0-9]+)?)/(report\.(?:html|md|json))", target)
             if not match or match[1] not in editions:
                 raise ValueError("The public searchable index links to an unpublished or invalid edition")
-    data, contents = _public_library_contents(root)
+    data, contents = _public_library_contents(root, verify_index=True)
     for name, expected in contents.items():
         path = _safe_path(root, name)
         if not path.is_file() or path.read_bytes() != expected:
@@ -279,6 +285,8 @@ def audit_publication(root=ROOT):
     root = Path(root).resolve()
     config = load_config(root)
     names = _run(["git", "ls-files", "-z"], root).decode().split("\0")
+    indexed = set(filter(None, names))
+    library_data = {"public/index.html", "public/library.json"}
     count = 0
     for name in filter(None, names):
         path = Path(name)
@@ -286,12 +294,16 @@ def audit_publication(root=ROOT):
                 or path.name.startswith(".env") or path.name.endswith(".local.json")
                 or path.name == "AGENTS.local.md"):
             raise ValueError("Private operational files are staged or tracked; publication is blocked")
-        _safe_path(root, name)
-        _check_public_content(_run(["git", "show", ":" + name], root), root, config)
+        working_path = _safe_path(root, name)
+        content = _run(["git", "show", ":" + name], root)
+        _check_public_content(content, root, config)
+        if name in library_data and (not working_path.is_file() or working_path.read_bytes() != content):
+            raise ValueError("Stage the verified searchable index and library JSON together")
         count += 1
+    if not library_data.issubset(indexed):
+        raise ValueError("Stage the verified searchable index and library JSON together")
     archive = verify_public_archive(root)
     prior = set(_run(["git", "ls-tree", "-r", "--name-only", "HEAD", "--", "public/reports"], root).decode().splitlines())
-    indexed = set(filter(None, names))
     for name in prior:
         if name not in indexed or _run(["git", "show", "HEAD:" + name], root) != _run(["git", "show", ":" + name], root):
             raise ValueError("Published editions are immutable; preserve existing files when syncing")
@@ -397,7 +409,7 @@ def _verified_remote(day, root, manifest, config, *, check_live_pages=False):
         raise ValueError("Local, tracking and GitHub commits do not match; email is blocked")
     audit_publication(root)
     contents = _finished_files(day, root, manifest)
-    _, library = _public_library_contents(root, config)
+    _, library = _public_library_contents(root, config, verify_index=True)
     contents.update(library)
     for key, metadata in _public_editions(root).items():
         if metadata.get("revision", 1) > 1:

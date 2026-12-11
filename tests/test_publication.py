@@ -454,6 +454,16 @@ class PublicationCheckpointTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Private operational"):
             publication.audit_publication(self.root)
 
+    def test_staged_browser_page_must_match_the_verified_library(self):
+        index = self.root / "public/index.html"
+        original = index.read_bytes()
+        index.write_bytes(original + b"<!-- staged modification -->")
+        self.git("add", "public/index.html")
+        index.write_bytes(original)
+        self.assertEqual(publication.verify_public_archive(self.root)["status"], "passed")
+        with self.assertRaisesRegex(ValueError, "Stage the verified searchable index"):
+            publication.audit_publication(self.root)
+
     def test_staging_a_resealed_old_edition_is_blocked_before_push(self):
         path = self.root / "public/reports" / self.day / "report.md"
         write_text(path, "Changed historical content")
