@@ -244,9 +244,10 @@ during revision.
 Use `revise -Check` to check saved inference, storyboard layout, and render
 dependencies before creating a draft. It defaults to the latest completed draft
 and accepts the same `-RunDirectory` and `-Storyboard` as `revise`. Its JSON
-report identifies the source run and render setup. A blocked check returns
-Python exit code 2. Speech timing and video verification run during revision,
-and the launcher saves its usual command logs.
+report identifies the source run, render setup and any blocked render checks.
+Invalid saved evidence or storyboard files return an error before the render
+checks. A blocked check returns Python exit code 2. Speech timing and video
+verification run during revision, and the launcher saves its usual command logs.
 
 ```powershell
 # Check the latest completed draft, then rebuild it using its saved storyboard.
