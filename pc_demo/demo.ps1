@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$true)][ValidateSet('setup','doctor','status','preflight','run','revise','history','verify','package','check-package','review','audit-git')][string]$Action,
+    [Parameter(Mandatory=$true)][ValidateSet('setup','doctor','status','preflight','run','preview','revise','history','verify','package','check-package','review','audit-git')][string]$Action,
     [string]$RunDirectory,
     [ValidateRange(-1,16)][int]$GpuId = -1,
     [string]$Storyboard,
@@ -9,7 +9,8 @@ param(
     [switch]$Check,
     [ValidateRange(1,10000)][int]$Limit = 20,
     [switch]$Json,
-    [string]$PackageDirectory
+    [string]$PackageDirectory,
+    [string]$PreviewDirectory
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -17,7 +18,7 @@ $localRoot = Join-Path $PSScriptRoot '.local'
 $logsRoot = Join-Path $localRoot 'launcher-logs'
 New-Item -ItemType Directory -Force -Path $logsRoot | Out-Null
 $readinessCheck = $Action -eq 'preflight' -or ($Action -eq 'revise' -and $Check)
-$needsProductionPython = $Action -in @('run','verify') -or ($Action -eq 'revise' -and -not $Check)
+$needsProductionPython = $Action -in @('run','verify','preview') -or ($Action -eq 'revise' -and -not $Check)
 $runtimePython = Join-Path $localRoot 'venv\Scripts\python.exe'
 $pythonCommand = if ($needsProductionPython -or ($readinessCheck -and (Test-Path -LiteralPath $runtimePython))) {
     $runtimePython
@@ -37,7 +38,16 @@ if ($LibraryFile) {
     $resolvedLibrary = if ($Action -eq 'preflight') { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($LibraryFile) } else { (Resolve-Path -LiteralPath $LibraryFile -ErrorAction Stop).Path }
     $processArgs += @('--library-file', ('"' + $resolvedLibrary + '"'))
 }
-if ($RunDirectory -and $Action -notin @('verify','revise','package','review')) { throw '-RunDirectory is only valid with verify, revise, package or review.' }
+if ($PSBoundParameters.ContainsKey('PreviewDirectory')) {
+    if ($Action -ne 'revise') { throw '-PreviewDirectory is only valid with revise.' }
+    if ($PSBoundParameters.ContainsKey('RunDirectory') -or $PSBoundParameters.ContainsKey('Storyboard')) {
+        throw 'The preview selects the source run and storyboard. Omit -RunDirectory and -Storyboard.'
+    }
+    if ([string]::IsNullOrWhiteSpace($PreviewDirectory) -or $PreviewDirectory.Contains('"')) { throw 'Invalid preview directory path.' }
+    $resolvedPreview = (Resolve-Path -LiteralPath $PreviewDirectory -ErrorAction Stop).ProviderPath
+    $processArgs += @('--preview-directory', ('"' + ($resolvedPreview -replace '(\\+)$', '$1$1') + '"'))
+}
+if ($RunDirectory -and $Action -notin @('verify','preview','revise','package','review')) { throw '-RunDirectory is only valid with verify, preview, revise, package or review.' }
 if ($RunDirectory) {
     if ($RunDirectory.Contains('"')) { throw 'Invalid path.' }
     $resolvedRun = (Resolve-Path -LiteralPath $RunDirectory -ErrorAction Stop).Path.TrimEnd('\')
@@ -50,7 +60,7 @@ if ($PSBoundParameters.ContainsKey('PackageDirectory')) {
     $processArgs += @('--package-directory', ('"' + ($resolvedPackage -replace '(\\+)$', '$1$1') + '"'))
 }
 if ($Storyboard) {
-    if ($Action -notin @('run','revise','preflight')) { throw '-Storyboard is only valid with run, revise or preflight.' }
+    if ($Action -notin @('run','preview','revise','preflight')) { throw '-Storyboard is only valid with run, preview, revise or preflight.' }
     if ($Storyboard.Contains('"')) { throw 'Invalid storyboard path.' }
     $resolvedStory = if ($readinessCheck) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Storyboard) } else { (Resolve-Path -LiteralPath $Storyboard -ErrorAction Stop).Path }
     $processArgs += @('--storyboard', ('"' + $resolvedStory + '"'))

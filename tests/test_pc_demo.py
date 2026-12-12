@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import wave
 from unittest.mock import patch
 from pc_demo.audit import validate_index_entry
 from pc_demo.common import download, execute, read_json, resolve_run, select_profile, sha256, write_json
@@ -16,6 +17,7 @@ from pc_demo.status import VERIFIED_ARTIFACTS, draft_status, local_status, revie
 from pc_demo.inputs import input_relative, source_relative, validate_size
 from pc_demo.storyboard import validate_storyboard
 from pc_demo.revisions import inspect_revision, prepare_revision, revise_demo
+from pc_demo.preview import preview_revision
 from pc_demo.history import local_history, format_history
 from pc_demo.verify import verify_run
 
@@ -229,7 +231,7 @@ class RevisionTests(unittest.TestCase):
         write_json(self.source / 'manifest.json', self.manifest)
         write_json(self.source / 'qa/manual-review.json', {'visual_review': 'old review'})
         write_json(self.local / 'latest-run.json', {'run': str(self.source)})
-        for target in ('pc_demo.common.LOCAL', 'pc_demo.revisions.LOCAL',
+        for target in ('pc_demo.common.LOCAL', 'pc_demo.revisions.LOCAL', 'pc_demo.preview.LOCAL',
                        'pc_demo.pipeline.LOCAL', 'pc_demo.history.LOCAL'):
             patcher = patch(target, self.local)
             patcher.start()
@@ -321,6 +323,189 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual((run / 'evidence/inference/setup.json').read_bytes(), archived_bytes)
         self.assertEqual(original_setup.read_bytes(), archived_bytes)
         self.assertEqual(read_json(run / 'manifest.json')['render_setup_origin'], 'local setup')
+
+    def fixture_preview(self, seconds):
+        """Use real timing checks with synthetic WAVs and no external processes."""
+        write_json(self.local / 'setup.json', {'hardware': {'media_tools': {'ffmpeg': {'path': 'current.exe'}}}})
+
+        def execute(args, directory, label):
+            audio = directory.parent / 'audio'
+            if label == 'narration':
+                write_json(audio / 'voice.json', {'voice': 'Fixture voice'})
+                for index, duration in enumerate(seconds):
+                    with wave.open(str(audio / f'voice-{index:02d}.wav'), 'wb') as clip:
+                        clip.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+                        clip.writeframes(b'\0\0' * round(duration * 8000))
+            else:
+                self.assertEqual(label, 'audio-master')
+                self.assertEqual(args[0], 'current.exe')
+                with wave.open(str(args[-1]), 'wb') as master:
+                    master.setparams((2, 2, 48000, 0, 'NONE', 'not compressed'))
+                    master.writeframes(b'\0' * (4 * 48000 * 45))
+
+        for mock in (patch('pc_demo.preflight.production_checks', return_value=[{'passed': True}]),
+                     patch('pc_demo.narration.shutil.which', return_value='powershell.exe'),
+                     patch('pc_demo.narration.execute', side_effect=execute),
+                     patch('pc_demo.pipeline.execute', side_effect=AssertionError('No inference')),
+                     patch('urllib.request.urlopen', side_effect=AssertionError('No network'))):
+            mock.start()
+            self.addCleanup(mock.stop)
+
+    def test_preview_uses_edited_story_and_preserves_source_pointers_and_prior_previews(self):
+        from pc_demo.__main__ import main
+
+        self.fixture_preview([7.15] * 6)
+        edit = self.local / 'local edit.json'
+        self.story['title'] = 'Illustration </script><script>untrusted()</script> __PREVIEW_PLAYER__'
+        self.story['segments'][1]['narration'] = 'Edited narration & <literal> text.'
+        write_json(edit, self.story)
+        write_json(self.local / 'latest-package.json', {'directory': 'existing'})
+        before = {p: p.read_bytes() for p in self.local.rglob('*') if p.is_file()}
+        with patch('pc_demo.preview._preview_frames') as compose, patch.object(
+                sys, 'argv', ['pc_demo', 'preview', '--storyboard', str(edit)]), patch(
+                'sys.stdout', new_callable=io.StringIO) as output:
+            main()
+            result = json.loads(output.getvalue())
+            self.assertEqual(compose.call_args.args[0].story, self.story)
+            other = preview_revision(self.source)
+
+        self.assertNotEqual(result['preview_page'], other['preview_page'])
+        self.assertEqual(result['status'], 'ready')
+        self.assertEqual(result['source_run'], str(self.source.resolve()))
+        self.assertEqual(result['output_sha256'], self.manifest['output_sha256'])
+        self.assertEqual(read_json(result['storyboard']), self.story)
+        self.assertEqual(result['storyboard_sha256'], sha256(result['storyboard']))
+        page = pathlib.Path(result['preview_page'])
+        self.assertEqual(read_json(page.parent / 'preview.json'), result)
+        self.assertTrue((page.parent / 'audio/narration.wav').is_file())
+        self.assertTrue(all(t['fits'] for t in result['timings']))
+        html = page.read_text(encoding='utf-8')
+        self.assertNotIn('<script>untrusted()', html)
+        player = pathlib.Path(__file__).resolve().parents[1] / 'pc_demo/preview-player.js'
+        self.assertEqual(html.count(player.read_text(encoding='utf-8')), 1)
+        self.assertIn('initializePreview(document);', html)
+        data = json.loads(html.split('type="application/json">')[1].split('</script>')[0])
+        self.assertEqual(data['title'], self.story['title'])
+        self.assertEqual(data['timings'][0]['speech_label'], '7.15')
+        self.assertEqual(data['scenes'][1]['narration'], self.story['segments'][1]['narration'])
+        self.assertEqual({p: p.read_bytes() for p in self.local.rglob('*')
+                          if p.is_file() and self.local / 'previews' not in p.parents}, before)
+        self.assertFalse(list((self.local / 'previews').rglob('*.mp4')))
+
+    def test_preview_reports_all_timing_blockers_and_keeps_raw_audio_without_master(self):
+        from pc_demo.__main__ import main
+
+        self.fixture_preview([8, 5, 5, 5, 7.151, 5])
+        with patch('pc_demo.preview._preview_frames'), patch.object(
+                sys, 'argv', ['pc_demo', 'preview', '--run', str(self.source)]), patch(
+                'sys.stdout', new_callable=io.StringIO) as output, patch(
+                'sys.stderr', new_callable=io.StringIO) as errors, self.assertRaises(SystemExit) as error:
+            main()
+        self.assertEqual(error.exception.code, 2)
+        result = json.loads(output.getvalue())
+        self.assertEqual(result['status'], 'timing_blocked')
+        self.assertEqual([t['index'] for t in result['timings'] if not t['fits']], [0, 4])
+        self.assertRegex(errors.getvalue(), r'scene 1 .*scene 5 .* >7\.15s')
+        self.assertIn(result['preview_page'], errors.getvalue())
+        page = pathlib.Path(result['preview_page'])
+        self.assertTrue(page.is_file())
+        self.assertEqual(len(list((page.parent / 'audio').glob('voice-*.wav'))), 6)
+        self.assertFalse((page.parent / 'audio/narration.wav').exists())
+        self.assertFalse((page.parent / 'failure.json').exists())
+        with self.assertRaisesRegex(ValueError, 'ready preview'):
+            prepare_revision(None, preview_directory=page.parent)
+        self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
+
+    def test_revision_from_preview_uses_saved_edit_even_when_latest_changes(self):
+        from pc_demo.__main__ import main
+
+        self.fixture_preview([5] * 6)
+        edited = self.local / 'new storyboard.json'
+        self.story['segments'][1]['title'] = ['The saved edit']
+        write_json(edited, self.story)
+        with patch('pc_demo.preview._preview_frames'):
+            result = preview_revision(self.source, edited)
+        folder = pathlib.Path(result['preview_page']).parent
+        edited.unlink()
+        write_json(self.local / 'latest-run.json', {'run': 'newer unavailable run'})
+        args = ['pc_demo', 'revise', '--preview-directory', str(folder)]
+        before = {p: p.read_bytes() for p in self.local.rglob('*') if p.is_file()}
+        with patch.object(sys, 'argv', [*args, '--check']), patch('sys.stdout', new_callable=io.StringIO) as output:
+            main()
+        check = json.loads(output.getvalue())
+        self.assertTrue(check['passed'])
+        self.assertEqual(check['preview_directory'], str(folder.resolve()))
+        self.assertEqual(check['source_run'], str(self.source.resolve()))
+        self.assertEqual(before, {p: p.read_bytes() for p in self.local.rglob('*') if p.is_file()})
+        with patch.object(sys, 'argv', args), patch('sys.stdout', new_callable=io.StringIO), patch(
+                'pc_demo.pipeline.finish_draft') as finish:
+            main()
+        run, manifest, _ = finish.call_args.args
+        self.assertEqual(manifest['preview_id'], folder.name)
+        self.assertEqual(manifest['parent_run'], self.source.name)
+        self.assertEqual(read_json(run / 'storyboard.json'), self.story)
+        _, next_manifest, _ = prepare_revision(run)
+        self.assertNotIn('preview_id', next_manifest)
+
+    def test_revision_from_preview_rejects_drift_and_conflicting_inputs_before_creating_runs(self):
+        self.fixture_preview([5] * 6)
+        with patch('pc_demo.preview._preview_frames'):
+            result = preview_revision(self.source)
+        folder = pathlib.Path(result['preview_page']).parent
+        for source, story in ((self.source, None), (None, folder / 'storyboard.json')):
+            with self.assertRaisesRegex(ValueError, 'already selects'):
+                prepare_revision(source, story, preview_directory=folder)
+        with self.assertRaisesRegex(ValueError, 'saved preview directory'):
+            inspect_revision(None, preview_directory=self.source)
+        for changes, message in [({'source_run': None}, 'valid local source'),
+                                 ({'timings': []}, 'passing timings'),
+                                 ({'input_sha256': 'a' * 64}, 'differs from this preview'),
+                                 ({'output_sha256': 'b' * 64}, 'differs from this preview'),
+                                 ({'inference_origin_run': 'wrong'}, 'differs from this preview')]:
+            write_json(folder / 'preview.json', {**result, **changes})
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, message):
+                prepare_revision(None, preview_directory=folder)
+        write_json(folder / 'preview.json', result)
+        write_json(folder / 'storyboard.json', {**self.story, 'title': 'Edited after preview'})
+        for operation in (inspect_revision, prepare_revision):
+            with self.assertRaisesRegex(ValueError, 'Storyboard changed after preview'):
+                operation(None, preview_directory=folder)
+        self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
+
+    def test_preview_rejects_dependency_or_inference_failure_before_writing(self):
+        failed = {'name': 'ffmpeg', 'passed': False, 'error': 'missing', 'fix': 'restore it'}
+        with patch('pc_demo.preflight.production_checks', return_value=[failed]):
+            with self.assertRaisesRegex(ValueError, 'ffmpeg'):
+                preview_revision(self.source)
+        (self.source / 'outputs/actual-output.png').write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'Source integrity failure'):
+            preview_revision(self.source)
+        self.assertFalse((self.local / 'previews').exists())
+
+    def test_preview_preserves_unexpected_synthesis_failure_without_a_ready_page(self):
+        self.fixture_preview([5] * 6)
+        with patch('pc_demo.preview._preview_frames'), patch('pc_demo.preview.prepare_narration',
+                side_effect=RuntimeError('voice unavailable')), self.assertRaisesRegex(RuntimeError, 'voice unavailable'):
+            preview_revision(self.source)
+        directory, = (self.local / 'previews').iterdir()
+        self.assertIn('voice unavailable', read_json(directory / 'failure.json')['error'])
+        self.assertFalse((directory / 'preview.html').exists())
+        self.assertFalse((directory / 'preview.json').exists())
+        self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
+
+    def test_preview_detects_a_source_change_during_composition_before_speech(self):
+        self.fixture_preview([5] * 6)
+
+        def change_output(edit, directory):
+            (edit.source / 'outputs/actual-output.png').write_bytes(b'changed')
+
+        with patch('pc_demo.preview._preview_frames', side_effect=change_output), patch(
+                'pc_demo.preview.prepare_narration') as narration, self.assertRaisesRegex(RuntimeError, 'integrity failure'):
+            preview_revision(self.source)
+        narration.assert_not_called()
+        directory, = (self.local / 'previews').iterdir()
+        self.assertTrue((directory / 'failure.json').is_file())
+        self.assertFalse((directory / 'preview.html').exists())
 
     def test_custom_artwork_revision_preserves_original_and_normalized_input(self):
         (self.source / 'inputs/input.png').write_bytes(b'normalized artwork')

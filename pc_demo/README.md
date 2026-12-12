@@ -81,7 +81,7 @@ library result identifies the saved profile edition without claiming freshness.
 
 ## Routine use without GitHub requests
 
-After setup, `preflight`, `run`, `revise`, `verify`, `package`, `check-package`,
+After setup, `preflight`, `run`, `preview`, `revise`, `verify`, `package`, `check-package`,
 `review`, `status` and `history` use local files and do not fetch GitHub data.
 `run` reads this checkout's
 `public/library.json` by default, preserving its exact bytes, selected complete
@@ -227,6 +227,57 @@ it; keep your edited claims accurate for the selected input. The same `revise`
 command works with these runs and preserves both source and normalized input.
 Verification checks that the normalized pixels really come from the archived
 original, in addition to input/output/video hashes.
+
+## Preview a storyboard before rendering a revision
+
+Use `preview` to see the artwork and captions and hear the Windows narration
+before rendering a revision. It defaults to the latest completed draft and
+its saved storyboard. Add `-RunDirectory` for an older run with successful
+inference or `-Storyboard` for an edited script. You can also supply both.
+
+```powershell
+.\pc_demo\demo.ps1 preview
+# To try an edit, point to your own local storyboard.
+.\pc_demo\demo.ps1 preview -Storyboard ".\pc_demo\.local\storyboard.local.json"
+```
+
+Open the printed `preview_page` path in your browser. Play the 45-second
+narration or select a scene to jump to it. Each still shows the frame three
+seconds into the scene. Click a frame to inspect it at
+1080 × 1920. The contact sheet and storyboard are also linked. The preview
+uses the revision process card, which identifies the reused Real-ESRGAN output.
+
+Each preview saves its own folder under `.local/previews/` with the storyboard,
+frames, voice clips, measurements, logs and `preview.json`. Keep the folder
+together. The page needs its local images and audio.
+
+An empty clip or a line over 7.15 seconds returns Python exit code 2 and
+`timing_blocked`. The page flags every affected scene and lets you play the
+individual uncut clips. There is no combined track until all six fit. Shorten
+long lines or check the voice for empty clips, then preview again.
+
+To render a ready preview, pass the folder containing `preview.html`. Replace
+the example timestamp with your own. The first command checks the edit. The
+second creates a new MP4 in a separate run.
+
+```powershell
+$folder = ".\pc_demo\.local\previews\<timestamp>"
+.\pc_demo\demo.ps1 revise -PreviewDirectory $folder -Check
+.\pc_demo\demo.ps1 revise -PreviewDirectory $folder
+```
+
+`-PreviewDirectory` selects the original saved run even if a newer draft exists.
+It checks the preview's saved storyboard, inference origin, input and output
+hashes, and six passing speech measurements before creating a run. Use it on
+its own without `-RunDirectory` or `-Storyboard`. If you change the script,
+preview it again. The revision records `preview_id` in its manifest and reruns
+speech synthesis, timing and video verification with the current setup.
+
+`revise -Check` stays read-only. `preview` runs the same source and render
+checks and then uses Windows speech and FFmpeg locally.
+It skips inference and video encoding,
+leaves the latest draft and package unchanged, and records no creator approval.
+Check motion, playback and the final audio on the rendered MP4.
 
 ## Revise a video without repeating inference
 
@@ -473,7 +524,7 @@ Run the PC checks from the repo root on Windows:
 ```powershell
 .\pc_demo\.local\venv\Scripts\python.exe -m unittest discover -s tests -p "test_pc_demo*.py" -v
 python -m compileall -q -x '(^|[\\/])\.local([\\/]|$)' media_scout pc_demo tests
-node --test tests/library.test.cjs
+node --test tests/library.test.cjs tests/pc_demo_preview.test.cjs
 # Stage reviewed source/docs explicitly, then:
 python -m pc_demo audit-git
 git diff --cached --check

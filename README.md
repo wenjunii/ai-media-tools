@@ -5,7 +5,7 @@ For the Windows PC's separate local demo-production project, see
 [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md). The Mac retains research, scheduling,
 library/report publication and email ownership. The tested PC adapter uses
 Real-ESRGAN to create a 45-second vertical draft from actual image upscaling.
-Check this PC with `./pc_demo/demo.ps1 status`; see the PC guide for setup on a
+Check this PC with `./pc_demo/demo.ps1 status`. See the PC guide for setup on a
 new machine. Use `preflight` to check local inputs, dependencies and caption fit
 before GPU work. It reports blockers without downloading or running the app.
 `run` measures the spoken narration before inference and names any lines that
@@ -13,6 +13,10 @@ need shortening.
 Use `history` to inspect past runs and `revise` to edit narration
 and captions using preserved app output and the current media-tool setup.
 Use `revise -Check` to check a saved run and storyboard before rendering.
+Run `./pc_demo/demo.ps1 preview` to see six stills and hear the narration
+without repeating inference or encoding a video. Use
+[`revise -PreviewDirectory`](pc_demo/README.md#preview-a-storyboard-before-rendering-a-revision)
+to render that saved edit after checking its timing and source hashes.
 Add `-InputImage "path\to\artwork.png"`
 to `run` to use your own PNG/JPEG illustration, with the original preserved.
 Use `package` to create an offline review folder with the video, subtitles and
@@ -21,9 +25,9 @@ its saved hashes. `review -ReviewFile` finds the draft named in your feedback,
 even after a newer run. Add `-Check` to preview the match before saving.
 Installed PC demos use the local `public/library.json` snapshot and make no
 automatic library download. Use `-LibraryFile` with `run` for a supplied local
-snapshot. PC development and checks stay local; batch source sync when requested.
-PC demo media and runtimes stay local;
-social publishing and daily demo scheduling are disabled. Explicitly requested PC source-code sync follows
+snapshot. PC development and checks stay local. Batch source sync when requested.
+PC demo media and runtimes stay local. Social publishing and daily demo
+scheduling are disabled. Explicitly requested PC source-code sync follows
 the [protected GitHub workflow](docs/GITHUB_SYNC.md#pc-source-and-documentation-sync).
 
 A daily field guide to open-source AI tools for artists, designers,

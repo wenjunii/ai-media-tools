@@ -19,10 +19,14 @@ def main():
             command.add_argument('--gpu-id', type=int, default=-1, help='-1 lets the official app select a Vulkan GPU')
         else:
             command.add_argument('--json', action='store_true')
-    revise = sub.add_parser('revise', help='Make a new draft from preserved app output without inference or downloads')
-    revise.add_argument('--run', help='Source run; defaults to the latest completed draft')
-    revise.add_argument('--storyboard', help='Edited storyboard JSON; defaults to the source run storyboard')
-    revise.add_argument('--check', action='store_true', help='Check saved evidence and render dependencies without creating a revision')
+    for action in ('revise', 'preview'):
+        command = sub.add_parser(action, help=('Make a new draft from preserved app output without inference or downloads'
+                                               if action == 'revise' else 'Preview revision stills and speech without encoding video'))
+        command.add_argument('--run', help='Source run; defaults to the latest completed draft')
+        command.add_argument('--storyboard', help='Edited storyboard JSON; defaults to the source run storyboard')
+        if action == 'revise':
+            command.add_argument('--preview-directory', help='Use a ready local preview instead of --run and --storyboard')
+            command.add_argument('--check', action='store_true', help='Check saved evidence and render dependencies without creating a revision')
     history = sub.add_parser('history', help='List local completed and failed runs')
     history.add_argument('--limit', type=int, default=20)
     history.add_argument('--json', action='store_true')
@@ -82,19 +86,31 @@ def main():
     elif args.action == 'run':
         from .pipeline import run_demo
         print(run_demo(args.gpu_id, args.storyboard, args.input_image, args.library_file))
-    elif args.action == 'revise':
+    elif args.action == 'preview':
         from .common import resolve_run
+        from .preview import preview_revision
+        try:
+            result = preview_revision(resolve_run(args.run), args.storyboard)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+            parser.exit(2, f'Preview blocked. {error}\n')
+        print(json.dumps(result, indent=2))
+        if result['status'] == 'timing_blocked':
+            parser.exit(2, f'{result["timing_error"]}\nListen to the clips in {result["preview_page"]}\n')
+    elif args.action == 'revise':
         from .revisions import inspect_revision, revise_demo
         if args.check:
             try:
-                result = inspect_revision(resolve_run(args.run), args.storyboard)
+                result = inspect_revision(args.run, args.storyboard, preview_directory=args.preview_directory)
             except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
                 parser.exit(2, f'Revision check blocked. {error}\n')
             print(json.dumps(result, indent=2))
             if not result['passed']:
                 raise SystemExit(2)
         else:
-            print(revise_demo(resolve_run(args.run), args.storyboard))
+            try:
+                print(revise_demo(args.run, args.storyboard, preview_directory=args.preview_directory))
+            except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+                parser.exit(2, f'Revision failed. {error}\n')
     elif args.action == 'verify':
         from .verify import verify_run
         from .common import resolve_run

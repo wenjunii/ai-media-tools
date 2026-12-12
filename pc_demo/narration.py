@@ -9,6 +9,18 @@ SAMPLE_RATE = 48000
 SPEECH_MARGIN = 0.35
 
 
+class NarrationTimingError(ValueError):
+    """All raw clips and measurements are saved, but a master cannot be made."""
+
+
+def speech_label(scene):
+    """Distinguish a narrow overrun from an exact fit when rounding seconds."""
+    seconds, limit = scene['speech_seconds'], scene['max_speech_seconds']
+    if seconds > limit and f'{seconds:.2f}' == f'{limit:.2f}':
+        return f'>{limit:.2f}'
+    return f'{seconds:.2f}'
+
+
 def make_audio(run, ffmpeg):
     story = load_storyboard(run / 'storyboard.json')
     audio = run / 'audio'
@@ -32,12 +44,12 @@ def make_audio(run, ffmpeg):
     if failed:
         details = ', '.join(
             f'scene {scene["index"] + 1} ({scene["kind"]}): '
-            f'{scene["speech_seconds"]:.2f}s (limit {scene["max_speech_seconds"]:.2f}s)'
+            f'{speech_label(scene)}s (limit {scene["max_speech_seconds"]:.2f}s)'
             for scene in failed
         )
         if any(scene['speech_seconds'] == 0 for scene in failed):
-            raise ValueError(f'Narration includes empty audio. Check the voice and these scenes: {details}')
-        raise ValueError(f'Shorten narration in {details}')
+            raise NarrationTimingError(f'Narration includes empty audio. Check the voice and these scenes: {details}')
+        raise NarrationTimingError(f'Shorten narration in {details}')
 
     # Pad each clip to its scene boundary, then normalize the whole timeline.
     # Doing this in one process also avoids intermediate padded WAVs on disk.
