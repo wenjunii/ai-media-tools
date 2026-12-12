@@ -2,6 +2,7 @@
 import hashlib
 import copy
 import io
+import json
 import pathlib
 import subprocess
 import sys
@@ -14,7 +15,7 @@ from pc_demo.setup_runtime import verified_runtime
 from pc_demo.status import VERIFIED_ARTIFACTS, draft_status, local_status, review_state, verified_artifacts
 from pc_demo.inputs import input_relative, source_relative, validate_size
 from pc_demo.storyboard import validate_storyboard
-from pc_demo.revisions import prepare_revision, revise_demo
+from pc_demo.revisions import inspect_revision, prepare_revision, revise_demo
 from pc_demo.history import local_history, format_history
 from pc_demo.verify import verify_run
 
@@ -262,6 +263,47 @@ class RevisionTests(unittest.TestCase):
         (self.source / 'outputs/actual-output.png').write_bytes(b'substitute')
         with self.assertRaisesRegex(ValueError, 'Source integrity failure'):
             prepare_revision(self.source)
+        with self.assertRaisesRegex(ValueError, 'Source integrity failure'):
+            inspect_revision(self.source)
+        self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
+
+    def test_revision_check_uses_the_selected_storyboard_and_current_setup_without_writes(self):
+        edit = self.local / 'new captions.json'
+        self.story['segments'][0]['caption'] = ['Edited caption']
+        write_json(edit, self.story)
+        receipt = {'hardware': {'media_tools': {'ffmpeg': {'path': 'current-ffmpeg.exe'}}}}
+        write_json(self.local / 'setup.json', receipt)
+        before = {path.relative_to(self.local): path.read_bytes() for path in self.local.rglob('*') if path.is_file()}
+
+        with patch('pc_demo.preflight.production_checks', return_value=[{'name': 'ffmpeg', 'passed': True}]) as checks, patch(
+                'pc_demo.revisions.prepare_revision', side_effect=AssertionError('Readiness must not create a revision')):
+            result = inspect_revision(self.source, edit)
+
+        checks.assert_called_once_with(self.story, receipt)
+        self.assertTrue(result['passed'])
+        self.assertEqual(result['source_run'], str(self.source.resolve()))
+        self.assertEqual(result['inference_origin_run'], self.source.name)
+        self.assertEqual(result['storyboard'], str(edit.resolve()))
+        self.assertEqual(result['render_setup_origin'], 'local setup')
+        self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
+        self.assertEqual({path.relative_to(self.local): path.read_bytes()
+                          for path in self.local.rglob('*') if path.is_file()}, before)
+
+    def test_revision_check_exit_code_reports_blocked_dependencies_for_the_latest_run(self):
+        from pc_demo.__main__ import main
+
+        blocker = {'name': 'ffprobe', 'passed': False, 'error': 'FFprobe is missing'}
+        with patch.object(sys, 'argv', ['pc_demo', 'revise', '--check']), patch(
+                'pc_demo.preflight.production_checks', return_value=[blocker]), patch(
+                'sys.stdout', new_callable=io.StringIO) as output, self.assertRaises(SystemExit) as error:
+            main()
+
+        self.assertEqual(error.exception.code, 2)
+        result = json.loads(output.getvalue())
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['source_run'], str(self.source.resolve()))
+        self.assertEqual(result['render_setup_origin'], 'source run')
+        self.assertEqual(result['checks'], [blocker])
         self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
 
     def test_revision_uses_current_render_setup_and_preserves_original_receipt(self):

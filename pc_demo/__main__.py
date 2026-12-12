@@ -22,6 +22,7 @@ def main():
     revise = sub.add_parser('revise', help='Make a new draft from preserved app output without inference or downloads')
     revise.add_argument('--run', help='Source run; defaults to the latest completed draft')
     revise.add_argument('--storyboard', help='Edited storyboard JSON; defaults to the source run storyboard')
+    revise.add_argument('--check', action='store_true', help='Check saved evidence and render dependencies without creating a revision')
     history = sub.add_parser('history', help='List local completed and failed runs')
     history.add_argument('--limit', type=int, default=20)
     history.add_argument('--json', action='store_true')
@@ -83,8 +84,17 @@ def main():
         print(run_demo(args.gpu_id, args.storyboard, args.input_image, args.library_file))
     elif args.action == 'revise':
         from .common import resolve_run
-        from .revisions import revise_demo
-        print(revise_demo(resolve_run(args.run), args.storyboard))
+        from .revisions import inspect_revision, revise_demo
+        if args.check:
+            try:
+                result = inspect_revision(resolve_run(args.run), args.storyboard)
+            except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+                parser.exit(2, f'Revision check blocked. {error}\n')
+            print(json.dumps(result, indent=2))
+            if not result['passed']:
+                raise SystemExit(2)
+        else:
+            print(revise_demo(resolve_run(args.run), args.storyboard))
     elif args.action == 'verify':
         from .verify import verify_run
         from .common import resolve_run
