@@ -481,20 +481,21 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.git("add", "public/assets/library.js")
         script.write_bytes(original)
         self.assertEqual(publication.verify_public_archive(self.root)["status"], "passed")
-        with self.assertRaisesRegex(ValueError, "browser assets"):
+        with self.assertRaisesRegex(ValueError, "browser assets.*0 missing, 0 unexpected, 1 different"):
             publication.audit_publication(self.root)
 
     def test_missing_or_extra_staged_public_files_are_rejected(self):
         self.git("rm", "--cached", "public/.nojekyll")
-        with self.assertRaisesRegex(ValueError, "complete public archive"):
+        with self.assertRaisesRegex(ValueError, "1 missing, 0 unexpected, 0 different"):
             publication.audit_publication(self.root)
         self.git("add", "public/.nojekyll")
         extra = self.root / "public/draft.txt"
         write_text(extra, "Unpublished draft")
         self.git("add", "public/draft.txt")
         extra.unlink()
-        with self.assertRaisesRegex(ValueError, "complete public archive"):
+        with self.assertRaisesRegex(ValueError, "0 missing, 1 unexpected, 0 different") as raised:
             publication.audit_publication(self.root)
+        self.assertNotIn(extra.name, str(raised.exception))
 
     def test_intent_to_add_cannot_stand_in_for_the_empty_pages_marker(self):
         self.git("rm", "--cached", "public/.nojekyll")
@@ -506,7 +507,9 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.git("rm", "-r", "--cached", "public/reports")
         self.git("commit", "-m", "Start without dated reports")
         self.git("add", "public/reports")
-        self.assertEqual(publication.audit_publication(self.root)["public_editions_checked"], 1)
+        result = publication.audit_publication(self.root)
+        self.assertEqual(result["public_editions_checked"], 1)
+        self.assertEqual(result["public_files_checked"], len(self.git("ls-files", "-z", "public").split(b"\0")) - 1)
         for filename in ("report.md", "publication.json"):
             with self.subTest(filename=filename):
                 path = self.root / "public/reports" / self.day / filename

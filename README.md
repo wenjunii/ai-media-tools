@@ -437,9 +437,13 @@ python3 -m media_scout build --editorial research/YYYY-MM-DD/editorial.json
 python3 -m media_scout verify --date YYYY-MM-DD
 python3 -m media_scout export-report --date YYYY-MM-DD
 python3 -m media_scout verify-public-archive
-# Follow docs/GITHUB_SYNC.md: audit, commit, push, merge the PR, and wait for main CI.
+# Stage the reviewed public files and any approved source changes.
+python3 -m media_scout audit-publication
+git diff --cached --check
+# Follow docs/GITHUB_SYNC.md through protected merge, main CI and Pages deployment.
 python3 -m media_scout record-sync --date YYYY-MM-DD
 python3 -m media_scout verify-sync --date YYYY-MM-DD
+python3 -m media_scout verify --date YYYY-MM-DD
 python3 -m media_scout prepare-email --date YYYY-MM-DD
 # Send the returned outbox JSON once with the connected Gmail send_email tool.
 python3 -m media_scout record-delivery --date YYYY-MM-DD --message-id GMAIL_ID
@@ -622,6 +626,7 @@ cumulative library and checks its complete data, HTML and browser assets.
 CI runs this check alongside the regression suite on Python 3.10 and 3.13 and
 the browser search checks using the runner's Node.js. Node is only needed for
 those development tests; the library requires no backend or JavaScript build step.
+
 Before a commit, `audit-publication` scans the entire Git index in batches. It
 compares every staged file under `public/` with the verified archive. This catches
 an old browser script paired with a new page, missing files, and accidental
@@ -629,6 +634,9 @@ extras. It also blocks changes to previously committed editions, even if their
 metadata changes to match. Publish new findings in a new dated edition or an
 explicitly requested, separately sealed update.
 
+The audit reports `public_files_checked` separately from the total number of
+tracked files. If files are missing, unexpected or different, inspect
+`git diff --cached -- public/` and `git diff -- public/` before staging corrections.
 Check `large_files` in the audit output to see how much room each large file has
 left before it reaches [GitHub's file size limit](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github#file-size-limits).
 The audit warns above 50 MiB and blocks files over 100 MiB. The PC demo still

@@ -402,12 +402,16 @@ def _audit_publication(root, config):
         prefix = f"public/reports/{directory}/"
         expected.update({prefix + name: digest for name, digest in metadata["sha256"].items()})
         expected[prefix + "publication.json"] = metadata["manifest_sha256"]
-    if public_hashes != expected:
-        raise ValueError("Stage the verified searchable index, JSON, browser assets and complete public archive together")
     if _index_entries(root) != entries:
         raise ValueError("The Git index changed during the publication audit; run it again")
+    if public_hashes != expected:
+        missing = len(expected.keys() - public_hashes.keys())
+        extra = len(public_hashes.keys() - expected.keys())
+        changed = sum(public_hashes[name] != expected[name] for name in public_hashes.keys() & expected.keys())
+        raise ValueError("Stage the verified searchable index, JSON, browser assets and complete public archive "
+                         f"together ({missing} missing, {extra} unexpected, {changed} different)")
     result = {"status": "passed", "tracked_files_checked": len(entries), "public_editions_checked": len(editions),
-              "large_files": large_files}
+              "public_files_checked": len(public_hashes), "large_files": large_files}
     return result, editions, library
 
 

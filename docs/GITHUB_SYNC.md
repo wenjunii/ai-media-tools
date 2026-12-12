@@ -67,7 +67,11 @@ platform jobs. Main still requires successful validation and Pages deployment.
    JSON, browser scripts, styles, README, `.nojekyll`, every report and update,
    and each `publication.json`. Existing dated exports must keep their committed
    contents and file modes. If the index changes during the audit, review the
-   staged files and run the audit again.
+   staged files and run the audit again. On success, `public_files_checked`
+   counts the files headed to Pages, including every edition manifest. A mismatch
+   reports counts of missing, unexpected and different files without printing
+   the unexpected paths. Compare `git diff --cached -- public/` with
+   `git diff -- public/` and stage only the intended corrections.
 
    The `large_files` list shows `path`, `size_bytes` and `bytes_until_limit` for
    staged files over 50 MiB. These warnings allow publication. Files over
