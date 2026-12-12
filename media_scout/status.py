@@ -3,7 +3,7 @@
 from pathlib import Path
 import re
 
-from .publication import REPORT_FILES, _public_editions, verify_public_archive
+from .publication import REPORT_FILES, _verified_archive
 from .report import verify_report
 from .storage import ROOT, edition_key, edition_revision, read_json, report_date
 from .updates import revision_number, update_workspace
@@ -66,13 +66,11 @@ def report_status(day, root=ROOT, revision=None):
     root, day = Path(root).resolve(), report_date(day)
     if revision is not None:
         revision = revision_number(revision)
-    public_editions = _public_editions(root)
+    public_editions = {}
     library = None
-    if (root / "public").exists():
-        verify_public_archive(root)
-        data = read_json(root / "public/library.json")
-        library = dict(data["counts"], latest_report_date=data["latest_edition"],
-                       source="public", verified=True)
+    if (root / "public").exists() or (root / "public").is_symlink():
+        public_editions, _, counts = _verified_archive(root)
+        library = dict(counts, source="public", verified=True)
     metadata = {value.get("revision", 1): value for value in public_editions.values()
                 if value["report_date"] == day}
     workspaces = _local_updates(day, root)
