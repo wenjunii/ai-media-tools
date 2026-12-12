@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyboard preview · AI Media Scout</title>
+<style>
+:root{color-scheme:dark;--paper:#f4eddc;--muted:#a3bbbd;--lime:#d6f780;--warn:#ffbb88;--line:#34464b;
+  font:16px/1.45 "Segoe UI",system-ui,sans-serif;background:#0b1417;color:var(--paper)}
+*{box-sizing:border-box}
+body{max-width:1060px;margin:auto;padding:0 32px 28px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--line);margin-bottom:28px}
+header strong{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.12em}
+header svg{color:var(--lime)}
+main{display:grid;grid-template-columns:minmax(250px,38%) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
+figure{margin:0;position:sticky;top:18px;align-self:start;text-align:center}
+figure a{display:block}
+#frame{display:block;width:100%;max-height:calc(100vh - 96px);object-fit:contain}
+figcaption{margin:12px 0}
+h1{font-size:clamp(28px,3.3vw,38px);line-height:1.1;letter-spacing:-.035em;margin:8px 0 16px;overflow-wrap:anywhere}
+h2{margin:0;font-size:19px}
+p{margin:0}
+.small,figcaption,footer{font-size:14px;color:var(--muted)}
+.label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.accent{color:var(--lime)}
+.warn{color:var(--warn)}
+.player{background:#18282e;border:1px solid var(--line);padding:16px 18px;border-radius:14px;margin:0 0 22px}
+#line{margin:8px 0 14px;min-height:2.9em;font-size:18px;overflow-wrap:anywhere}
+audio{display:block;width:100%;height:42px}
+#help{margin:4px 0 12px}
+#scenes{display:grid;gap:6px}
+button{display:grid;grid-template-columns:24px minmax(0,1fr) 104px;text-align:left;gap:12px;align-items:center;
+  padding:10px 14px;background:#111c20;color:inherit;border:1px solid transparent;border-radius:9px;cursor:pointer;font:inherit}
+button:hover{background:#1c3036}
+button[aria-current=true]{border-color:var(--lime);background:#1b3030}
+button[aria-current=true] .number{color:var(--lime)}
+button strong{font-weight:600;overflow-wrap:anywhere}
+.number,#position,.timing{font-variant-numeric:tabular-nums}
+.number{color:var(--muted);font-weight:600}
+.timing{font-size:14px;text-align:right}
+.bar{display:block;margin-top:5px;background:#35494e;height:4px;border-radius:4px}
+.bar i{display:block;height:100%;border-radius:inherit;background:currentColor}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+footer nav{display:flex;gap:18px}
+a{color:var(--lime);text-underline-offset:3px}
+:focus-visible{outline:3px solid #ffbb88;outline-offset:3px}
+@media(max-width:760px){
+  body{padding:0 16px 24px}header{margin-bottom:14px;padding:16px 0}main{grid-template-columns:1fr;gap:8px}
+  figure{position:static}#frame{max-height:50vh}.player{padding:12px}
+  #line{font-size:16px}button{grid-template-columns:20px minmax(0,1fr) 88px;gap:8px;padding:10px}
+}
+</style>
+<header>
+  <strong><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M2 9V3h6m8 0h6v6M2 15v6h6m8 0h6v-6"/><path d="m10 8 6 4-6 4Z" fill="currentColor"/></svg>AI MEDIA SCOUT</strong>
+  <span class="small">Local preview · Publishing off</span>
+</header>
+<main>
+  <figure>
+    <a id="full" href="frames/scene-01.png" target="_blank" rel="noopener"><img id="frame" src="frames/scene-01.png" alt="Open scene 1 at full size"></a>
+    <figcaption>One still per scene · Select the frame for full size</figcaption>
+  </figure>
+  <section aria-label="Storyboard and narration">
+    <div class="label accent">Revision preview</div>
+    <h1 id="title"></h1>
+    <div class="player">
+      <div class="row"><span id="position" class="label accent"></span><span class="small" id="voice"></span></div>
+      <p id="line"></p>
+      <audio id="audio" controls preload="metadata" aria-label="Synthetic narration"></audio>
+      <p class="warn" role="alert" id="error"></p>
+    </div>
+    <div class="row"><h2>Scene timing</h2><strong id="summary"></strong></div>
+    <p id="help" class="small"></p>
+    <nav id="scenes" aria-label="Select a scene"></nav>
+  </section>
+</main>
+<footer>
+  <span id="source"></span>
+  <nav><a href="frames/contact-sheet.jpg">Contact sheet</a><a href="storyboard.json" download>Storyboard JSON</a></nav>
+</footer>
+<script id="preview-data" type="application/json">__PREVIEW_DATA__</script>
+<script>
+'use strict';
+const find = id => document.getElementById(id);
+const {title, source, voice, scenes, timings} = JSON.parse(find('preview-data').textContent);
+const blocked = timings.filter(item => !item.fits).length;
+const audio = find('audio');
+const two = value => String(value).padStart(2, '0');
+find('title').textContent = title;
+find('source').textContent = 'Saved output · ' + source;
+find('voice').textContent = voice;
+find('summary').className = blocked ? 'warn' : 'accent';
+find('summary').textContent = blocked ? (blocked === 1 ? '1 line needs editing' : blocked + ' lines need editing') : 'All ' + scenes.length + ' lines fit';
+find('help').textContent = timings[0].max_speech_seconds.toFixed(2) + ' s per line. ' + (blocked
+  ? 'Select a scene to hear its raw clip. Fix the flagged lines before rendering.'
+  : 'Play the narration or select a scene to jump to its start.');
+let current = -1;
+const buttons = scenes.map((scene, index) => {
+  const timing = timings[index];
+  const button = document.createElement('button');
+  const number = document.createElement('span');
+  number.className = 'number';
+  number.textContent = two(index + 1);
+  const name = document.createElement('strong');
+  name.textContent = scene.title.join(' ');
+  const duration = document.createElement('span');
+  duration.className = 'timing ' + (timing.fits ? 'accent' : 'warn');
+  duration.textContent = (timing.fits ? '' : 'Fix · ') + timing.speech_label + ' s';
+  const bar = document.createElement('span');
+  bar.className = 'bar';
+  const fill = document.createElement('i');
+  fill.style.width = Math.min(100, timing.speech_seconds / timing.max_speech_seconds * 100) + '%';
+  bar.append(fill);
+  duration.append(bar);
+  button.append(number, name, duration);
+  button.addEventListener('click', () => {
+    show(index);
+    audio.currentTime = blocked ? 0 : scene.start;
+  });
+  find('scenes').append(button);
+  return button;
+});
+function show(index) {
+  if (current === index) return;
+  current = index;
+  const scene = scenes[index];
+  buttons.forEach((button, i) => button.setAttribute('aria-current', String(index === i)));
+  find('frame').src = find('full').href = 'frames/scene-' + two(index + 1) + '.png';
+  find('frame').alt = 'Open scene ' + (index + 1) + ' at full size. ' + scene.title.join(' ');
+  find('position').textContent = 'Scene ' + two(index + 1) + ' / ' + scene.kind;
+  find('line').textContent = scene.narration;
+  if (blocked) {
+    find('error').textContent = '';
+    audio.src = 'audio/voice-' + two(index) + '.wav';
+  }
+}
+audio.addEventListener('error', () => { find('error').textContent = 'Audio unavailable. Check the WAV files in this preview.'; });
+if (!blocked) {
+  audio.src = 'audio/narration.wav';
+  audio.addEventListener('timeupdate', () => {
+    const index = scenes.findIndex(scene => audio.currentTime < scene.end);
+    show(index < 0 ? scenes.length - 1 : index);
+  });
+}
+show(0);
+</script>
+</html>

@@ -2,6 +2,7 @@
 import copy
 import json
 import shutil
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from .common import ROOT, LOCAL, checked_run_path, read_json, sha256, stamp, write_json
@@ -50,8 +51,17 @@ def _revision_setup(source, original):
     return inference_evidence, receipt_bytes, receipt, origin
 
 
-def inspect_revision(source, storyboard=None):
-    """Check the files and local dependencies a revision will use."""
+@dataclass(frozen=True)
+class RevisionInputs:
+    source: Path
+    manifest: dict
+    story: dict
+    receipt: dict
+    check: dict
+
+
+def checked_revision_inputs(source, storyboard=None):
+    """Bind the check and preview to the same source, edit and media receipt."""
     from .preflight import production_checks, report
 
     source = checked_run_path(source)
@@ -64,7 +74,12 @@ def inspect_revision(source, storyboard=None):
                   storyboard=str(story_path), render_setup_origin=origin,
                   not_tested=['Speech synthesis, spoken timing and listening quality',
                               'Media-tool execution, video verification and creator approval'])
-    return result
+    return RevisionInputs(source, original, story, receipt, result)
+
+
+def inspect_revision(source, storyboard=None):
+    """Check the files and local dependencies a revision will use."""
+    return checked_revision_inputs(source, storyboard).check
 
 
 def prepare_revision(source, storyboard=None):

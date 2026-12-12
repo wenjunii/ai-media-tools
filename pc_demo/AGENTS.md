@@ -58,6 +58,9 @@ status. A local Git commit does not use GitHub. Preserve protected CI when synci
   original inference setup. Never carry a previous video's manual review to a revision.
   Keep `revise -Check` read-only and use the revision's receipt selection and
   render dependency checks.
+  Keep `preview` separate from saved runs and packages. Use the same verified
+  inference, revision frames and narration checks. Preserve uncut clips when
+  timing fails. A preview never selects a new draft or counts as creator review.
   Keep earlier verification attempts when rechecking; a failed recheck must not
   leave an older pass active. Validate storyboards before narration/rendering.
 - Package only drafts with a current automated pass. Export only the MP4 and

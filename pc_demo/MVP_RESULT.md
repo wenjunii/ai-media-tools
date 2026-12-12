@@ -409,3 +409,33 @@ Check the saved October assembly run with this command.
 ```powershell
 .\pc_demo\demo.ps1 revise -Check -RunDirectory .\pc_demo\.local\runs\20261023T113137136490Z-realesrgan
 ```
+
+## Narrated storyboard preview (2026-12-12)
+
+The Windows launcher previewed the November 27 draft from saved inference.
+All six 1080 × 1920 stills matched the revision compositor pixel for pixel.
+Five matched the original draft's QA frames byte for byte. The process frame
+now identifies the reused output. The contact sheet was inspected visually.
+The 45-second stereo master matched the verified source WAV byte for byte.
+All six lines fit. The preview's saved storyboard also passed `revise -Check`.
+
+The October 23 assembly failure supplied usable inference for a second check.
+With the November timing-test script, scene 1 measured 14.50 seconds against
+the 7.15-second limit. The command returned code 2, preserved all six uncut
+clips and skipped the master. The November GPU failure returned code 2 before
+creating a preview. All 1,821 saved run and package files, including both
+latest pointers, matched their original hashes. Check results are in
+`.local/dec12-storyboard-preview/`.
+
+The browser tool blocked local file access and the local preview server was
+blocked by policy. Node tests exercised scene selection, seeking, replay and
+raw clip selection with simulated media events. Live browser playback and
+subjective listening remain unverified. No MP4 or creator review was produced.
+
+Replay the passing case with the first command. The second intentionally
+exercises the timing failure.
+
+```powershell
+.\pc_demo\demo.ps1 preview -RunDirectory .\pc_demo\.local\runs\20261127T185727097231Z-realesrgan
+.\pc_demo\demo.ps1 preview -RunDirectory .\pc_demo\.local\runs\20261023T113137136490Z-realesrgan -Storyboard .\pc_demo\.local\runs\20261127T185526051873Z-realesrgan\storyboard.json
+```

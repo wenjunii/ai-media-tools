@@ -86,11 +86,11 @@ def validate_layout(story):
 
 
 class Composer:
-    def __init__(self, run):
+    def __init__(self, run, *, story=None, manifest=None):
         self.run=run
-        self.story=load_storyboard(run/'storyboard.json')
+        self.story=load_storyboard(run/'storyboard.json') if story is None else story
         validate_layout(self.story)
-        self.manifest=read_json(run/'manifest.json')
+        self.manifest=read_json(run/'manifest.json') if manifest is None else manifest
         self.custom=bool(self.manifest.get('source_asset'))
         self.input_file=input_relative(self.manifest)
         self.input_size=validate_size(self.manifest['settings']['input_size'])
@@ -198,16 +198,21 @@ class Composer:
         return im
 
 
+def save_scene_frames(composer, directory):
+    """Use the same representative frames for revision previews and render QA."""
+    directory.mkdir(exist_ok=True)
+    sheet = Image.new('RGB', (1080, 1280), INK)
+    for index, segment in enumerate(composer.story['segments']):
+        frame = composer.frame(segment['start'] + 3)
+        frame.save(directory / f'scene-{index+1:02d}.png')
+        panel = frame.resize((360, 640), Image.Resampling.LANCZOS)
+        sheet.paste(panel, ((index % 3) * 360, (index // 3) * 640))
+    sheet.save(directory / 'contact-sheet.jpg', quality=95)
+
+
 def render_video(run,ffmpeg):
     composer=Composer(run)
-    (run/'qa').mkdir(exist_ok=True)
-    for index in range(6):
-        composer.frame(index*7.5+3).save(run/f'qa/scene-{index+1:02d}.png')
-    sheet=Image.new('RGB',(1080,1280),INK)
-    for index in range(6):
-        panel=composer.frame(index*7.5+3).resize((360,640),Image.Resampling.LANCZOS)
-        sheet.paste(panel,((index%3)*360,(index//3)*640))
-    sheet.save(run/'qa/contact-sheet.jpg',quality=95)
+    save_scene_frames(composer, run/'qa')
     fps=composer.story['fps']
     args=[ffmpeg,'-y','-f','rawvideo','-vcodec','rawvideo','-pix_fmt','rgb24','-s','1080x1920',
           '-r',str(fps),'-i','pipe:0','-i',str(run/'audio/narration.wav'),'-map','0:v:0','-map','1:a:0',
