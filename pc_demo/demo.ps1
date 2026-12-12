@@ -9,7 +9,8 @@ param(
     [switch]$Check,
     [ValidateRange(1,10000)][int]$Limit = 20,
     [switch]$Json,
-    [string]$PackageDirectory
+    [string]$PackageDirectory,
+    [string]$PreviewDirectory
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -36,6 +37,15 @@ if ($LibraryFile) {
     if ($LibraryFile.Contains('"')) { throw 'Invalid library path.' }
     $resolvedLibrary = if ($Action -eq 'preflight') { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($LibraryFile) } else { (Resolve-Path -LiteralPath $LibraryFile -ErrorAction Stop).Path }
     $processArgs += @('--library-file', ('"' + $resolvedLibrary + '"'))
+}
+if ($PSBoundParameters.ContainsKey('PreviewDirectory')) {
+    if ($Action -ne 'revise') { throw '-PreviewDirectory is only valid with revise.' }
+    if ($PSBoundParameters.ContainsKey('RunDirectory') -or $PSBoundParameters.ContainsKey('Storyboard')) {
+        throw 'The preview selects the source run and storyboard. Omit -RunDirectory and -Storyboard.'
+    }
+    if ([string]::IsNullOrWhiteSpace($PreviewDirectory) -or $PreviewDirectory.Contains('"')) { throw 'Invalid preview directory path.' }
+    $resolvedPreview = (Resolve-Path -LiteralPath $PreviewDirectory -ErrorAction Stop).ProviderPath
+    $processArgs += @('--preview-directory', ('"' + ($resolvedPreview -replace '(\\+)$', '$1$1') + '"'))
 }
 if ($RunDirectory -and $Action -notin @('verify','preview','revise','package','review')) { throw '-RunDirectory is only valid with verify, preview, revise, package or review.' }
 if ($RunDirectory) {

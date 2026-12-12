@@ -409,6 +409,65 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(len(list((page.parent / 'audio').glob('voice-*.wav'))), 6)
         self.assertFalse((page.parent / 'audio/narration.wav').exists())
         self.assertFalse((page.parent / 'failure.json').exists())
+        with self.assertRaisesRegex(ValueError, 'ready preview'):
+            prepare_revision(None, preview_directory=page.parent)
+        self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
+
+    def test_revision_from_preview_uses_saved_edit_even_when_latest_changes(self):
+        from pc_demo.__main__ import main
+
+        self.fixture_preview([5] * 6)
+        edited = self.local / 'new storyboard.json'
+        self.story['segments'][1]['title'] = ['The saved edit']
+        write_json(edited, self.story)
+        with patch('pc_demo.preview._preview_frames'):
+            result = preview_revision(self.source, edited)
+        folder = pathlib.Path(result['preview_page']).parent
+        edited.unlink()
+        write_json(self.local / 'latest-run.json', {'run': 'newer unavailable run'})
+        args = ['pc_demo', 'revise', '--preview-directory', str(folder)]
+        before = {p: p.read_bytes() for p in self.local.rglob('*') if p.is_file()}
+        with patch.object(sys, 'argv', [*args, '--check']), patch('sys.stdout', new_callable=io.StringIO) as output:
+            main()
+        check = json.loads(output.getvalue())
+        self.assertTrue(check['passed'])
+        self.assertEqual(check['preview_directory'], str(folder.resolve()))
+        self.assertEqual(check['source_run'], str(self.source.resolve()))
+        self.assertEqual(before, {p: p.read_bytes() for p in self.local.rglob('*') if p.is_file()})
+        with patch.object(sys, 'argv', args), patch('sys.stdout', new_callable=io.StringIO), patch(
+                'pc_demo.pipeline.finish_draft') as finish:
+            main()
+        run, manifest, _ = finish.call_args.args
+        self.assertEqual(manifest['preview_id'], folder.name)
+        self.assertEqual(manifest['parent_run'], self.source.name)
+        self.assertEqual(read_json(run / 'storyboard.json'), self.story)
+        _, next_manifest, _ = prepare_revision(run)
+        self.assertNotIn('preview_id', next_manifest)
+
+    def test_revision_from_preview_rejects_drift_and_conflicting_inputs_before_creating_runs(self):
+        self.fixture_preview([5] * 6)
+        with patch('pc_demo.preview._preview_frames'):
+            result = preview_revision(self.source)
+        folder = pathlib.Path(result['preview_page']).parent
+        for source, story in ((self.source, None), (None, folder / 'storyboard.json')):
+            with self.assertRaisesRegex(ValueError, 'already selects'):
+                prepare_revision(source, story, preview_directory=folder)
+        with self.assertRaisesRegex(ValueError, 'saved preview directory'):
+            inspect_revision(None, preview_directory=self.source)
+        for changes, message in [({'source_run': None}, 'valid local source'),
+                                 ({'timings': []}, 'passing timings'),
+                                 ({'input_sha256': 'a' * 64}, 'differs from this preview'),
+                                 ({'output_sha256': 'b' * 64}, 'differs from this preview'),
+                                 ({'inference_origin_run': 'wrong'}, 'differs from this preview')]:
+            write_json(folder / 'preview.json', {**result, **changes})
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, message):
+                prepare_revision(None, preview_directory=folder)
+        write_json(folder / 'preview.json', result)
+        write_json(folder / 'storyboard.json', {**self.story, 'title': 'Edited after preview'})
+        for operation in (inspect_revision, prepare_revision):
+            with self.assertRaisesRegex(ValueError, 'Storyboard changed after preview'):
+                operation(None, preview_directory=folder)
+        self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
 
     def test_preview_rejects_dependency_or_inference_failure_before_writing(self):
         failed = {'name': 'ffmpeg', 'passed': False, 'error': 'missing', 'fix': 'restore it'}

@@ -439,3 +439,28 @@ exercises the timing failure.
 .\pc_demo\demo.ps1 preview -RunDirectory .\pc_demo\.local\runs\20261127T185727097231Z-realesrgan
 .\pc_demo\demo.ps1 preview -RunDirectory .\pc_demo\.local\runs\20261023T113137136490Z-realesrgan -Storyboard .\pc_demo\.local\runs\20261127T185526051873Z-realesrgan\storyboard.json
 ```
+
+## Revise from a saved preview (2026-12-12)
+
+The Windows launcher checked the saved preview from a different working
+directory and rejected conflicting inputs and a run folder supplied as a
+preview. The check left 30 inspected files and the 19 run directories unchanged.
+
+An isolated copy of the saved preview and November 27 inference then exercised
+`revise --preview-directory` with an unavailable latest-run pointer. The new
+45.022-second 1080 × 1920 H.264/AAC draft passed full decode, six visual
+comparisons and audio checks. Its six stills and narration master matched the
+preview byte for byte. The app output and original inference logs also matched.
+The production run, preview and both latest pointers retained their hashes.
+Creator listening and approval remain pending. The launcher and render results
+are saved under `.local/dec12-preview-sync/`.
+
+To reproduce on this PC, check the saved edit with the first command after the
+folder assignment. The final command creates a real revision and selects it as
+the latest draft on success.
+
+```powershell
+$folder = ".\pc_demo\.local\previews\20261212T062652085302Z"
+.\pc_demo\demo.ps1 revise -PreviewDirectory $folder -Check
+.\pc_demo\demo.ps1 revise -PreviewDirectory $folder
+```

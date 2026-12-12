@@ -242,8 +242,8 @@ inference or `-Storyboard` for an edited script. You can also supply both.
 ```
 
 Open the printed `preview_page` path in your browser. Play the 45-second
-narration or select a scene to jump to it. The page shows
-one frame from three seconds into each scene. Click a frame to inspect it at
+narration or select a scene to jump to it. Each still shows the frame three
+seconds into the scene. Click a frame to inspect it at
 1080 × 1920. The contact sheet and storyboard are also linked. The preview
 uses the revision process card, which identifies the reused Real-ESRGAN output.
 
@@ -256,17 +256,26 @@ An empty clip or a line over 7.15 seconds returns Python exit code 2 and
 individual uncut clips. There is no combined track until all six fit. Shorten
 long lines or check the voice for empty clips, then preview again.
 
-To render the same edit after a successful preview, load the `preview.json`
-beside the page. This selects the saved source and storyboard even if another
-draft has since become the latest. Replace the example path with your own.
+To render a ready preview, pass the folder containing `preview.html`. Replace
+the example timestamp with your own. The first command checks the edit. The
+second creates a new MP4 in a separate run.
 
 ```powershell
-$preview = Get-Content -Raw ".\pc_demo\.local\previews\<timestamp>\preview.json" | ConvertFrom-Json
-.\pc_demo\demo.ps1 revise -RunDirectory $preview.source_run -Storyboard $preview.storyboard
+$folder = ".\pc_demo\.local\previews\<timestamp>"
+.\pc_demo\demo.ps1 revise -PreviewDirectory $folder -Check
+.\pc_demo\demo.ps1 revise -PreviewDirectory $folder
 ```
 
-`revise -Check` stays read-only. `preview` runs the same checks and then uses
-Windows speech and FFmpeg locally. It skips inference and video encoding,
+`-PreviewDirectory` selects the original saved run even if a newer draft exists.
+It checks the preview's saved storyboard, inference origin, input and output
+hashes, and six passing speech measurements before creating a run. Use it on
+its own without `-RunDirectory` or `-Storyboard`. If you change the script,
+preview it again. The revision records `preview_id` in its manifest and reruns
+speech synthesis, timing and video verification with the current setup.
+
+`revise -Check` stays read-only. `preview` runs the same source and render
+checks and then uses Windows speech and FFmpeg locally.
+It skips inference and video encoding,
 leaves the latest draft and package unchanged, and records no creator approval.
 Check motion, playback and the final audio on the rendered MP4.
 
