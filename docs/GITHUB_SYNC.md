@@ -25,7 +25,8 @@ files, hashes, dates, profile/lead counts, and publication metadata, then checks
 the report list and the public library's report links. It is read-only and needs
 no private evidence or GitHub access. CI runs it for every PR and main push.
 It also checks that the full cumulative library data, HTML, and browser assets
-match all finished public editions and the current UI source.
+match all finished public editions and the current UI source. Unexpected files
+in the public directory or its assets folder block verification.
 
 The [usage policy](GITHUB_USAGE.md) keeps archive and browser validation on every
 PR/main commit while running the full Python matrix and Windows suite for source
@@ -61,10 +62,18 @@ platform jobs. Main still requires successful validation and Pages deployment.
 
    The audit checks the entire Git index for private operational paths, the local
    recipient/project path, known access-token patterns, and private-key material.
-   It requires the staged searchable page and JSON to match the verified library.
-   It also verifies the public archive and rejects staged changes or removal of
-   existing dated report exports, even when revised metadata matches their bytes.
-   The library and report list can grow as new editions are added.
+   It reads staged files in batches and checks the complete set of paths and
+   bytes under `public/` against the verified archive. This includes the page,
+   JSON, browser scripts, styles, README, `.nojekyll`, every report and update,
+   and each `publication.json`. Existing dated exports must keep their committed
+   contents and file modes. If the index changes during the audit, review the
+   staged files and run the audit again.
+
+   The `large_files` list shows `path`, `size_bytes` and `bytes_until_limit` for
+   staged files over 50 MiB. These warnings allow publication. Files over
+   [GitHub's 100 MiB limit](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github#file-size-limits)
+   block the audit before push. Preserve sealed reports when addressing a warning.
+
    Review the staged diff as well. Use the checkout's GitHub noreply commit email.
    Dated Markdown exports retain their sealed bytes, including historical or
    Markdown-significant trailing spaces. Their Git attributes exempt only

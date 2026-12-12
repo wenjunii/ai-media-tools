@@ -621,10 +621,17 @@ cumulative library and checks its complete data, HTML and browser assets.
 CI runs this check alongside the regression suite on Python 3.10 and 3.13 and
 the browser search checks using the runner's Node.js. Node is only needed for
 those development tests; the library requires no backend or JavaScript build step.
-The publication audit also rejects
-changes or removal of previously committed editions, even if their metadata is
-changed to match. Publish new findings in a new dated edition or an explicitly
-requested, separately sealed update.
+Before a commit, `audit-publication` scans the entire Git index in batches. It
+compares every staged file under `public/` with the verified archive. This catches
+an old browser script paired with a new page, missing files, and accidental
+extras. It also blocks changes to previously committed editions, even if their
+metadata changes to match. Publish new findings in a new dated edition or an
+explicitly requested, separately sealed update.
+
+Check `large_files` in the audit output to see how much room each large file has
+left before it reaches [GitHub's file size limit](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github#file-size-limits).
+The audit warns above 50 MiB and blocks files over 100 MiB. The PC demo still
+reads the complete `public/library.json` directly.
 
 For code or documentation maintenance, run these checks, stage the reviewed
 changes explicitly, and run `python3 -m media_scout audit-publication`. Follow the

@@ -203,6 +203,16 @@ class PublicArchiveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Published library differs"):
             publication.verify_public_archive(self.root)
 
+    def test_unexpected_pages_files_block_archive_verification_without_git(self):
+        write_text(self.root / "public/.DS_Store", "Finder metadata")
+        self.assertEqual(publication.verify_public_archive(self.root)["status"], "passed")
+        for name in ("public/draft.txt", "public/assets/library.js.bak"):
+            with self.subTest(name=name):
+                write_text(self.root / name, "Draft")
+                with self.assertRaisesRegex(ValueError, "Unexpected file"):
+                    publication.verify_public_archive(self.root)
+                (self.root / name).unlink()
+
     def test_library_can_be_rebuilt_in_a_clone_without_private_research(self):
         before = {name: sha256(self.folder / name) for name in publication.REPORT_FILES}
         for name in ("reports", "research", "state", "site"):
@@ -241,7 +251,7 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.push_visible = True
         actual_run = publication._run
 
-        def local_git_and_ci(args, root):
+        def local_git_and_ci(args, root, **kwargs):
             if args[:4] == ["git", "remote", "get-url", "origin"]:
                 return self.remote_url.encode()
             if args[:3] == ["gh", "run", "list"]:
@@ -271,7 +281,7 @@ class PublicationCheckpointTests(unittest.TestCase):
                     "status": self.ci_status, "conclusion": self.ci_conclusion,
                     "jobs": [{"name": "deploy-pages", "status": "completed",
                               "conclusion": self.pages_conclusion}]}).encode()
-            return actual_run(args, root)
+            return actual_run(args, root, **kwargs)
 
         runner_patch = patch("media_scout.publication._run", side_effect=local_git_and_ci)
         self.addCleanup(runner_patch.stop)
@@ -464,6 +474,111 @@ class PublicationCheckpointTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Stage the verified searchable index"):
             publication.audit_publication(self.root)
 
+    def test_staged_old_browser_script_cannot_ship_with_a_new_page(self):
+        script = self.root / "public/assets/library.js"
+        original = script.read_bytes()
+        write_text(script, "const data = JSON.parse(document.getElementById('library-data').textContent);")
+        self.git("add", "public/assets/library.js")
+        script.write_bytes(original)
+        self.assertEqual(publication.verify_public_archive(self.root)["status"], "passed")
+        with self.assertRaisesRegex(ValueError, "browser assets"):
+            publication.audit_publication(self.root)
+
+    def test_missing_or_extra_staged_public_files_are_rejected(self):
+        self.git("rm", "--cached", "public/.nojekyll")
+        with self.assertRaisesRegex(ValueError, "complete public archive"):
+            publication.audit_publication(self.root)
+        self.git("add", "public/.nojekyll")
+        extra = self.root / "public/draft.txt"
+        write_text(extra, "Unpublished draft")
+        self.git("add", "public/draft.txt")
+        extra.unlink()
+        with self.assertRaisesRegex(ValueError, "complete public archive"):
+            publication.audit_publication(self.root)
+
+    def test_intent_to_add_cannot_stand_in_for_the_empty_pages_marker(self):
+        self.git("rm", "--cached", "public/.nojekyll")
+        self.git("add", "--intent-to-add", "public/.nojekyll")
+        with self.assertRaisesRegex(ValueError, "intent-to-add"):
+            publication.audit_publication(self.root)
+
+    def test_new_edition_must_include_the_verified_report_and_manifest(self):
+        self.git("rm", "-r", "--cached", "public/reports")
+        self.git("commit", "-m", "Start without dated reports")
+        self.git("add", "public/reports")
+        self.assertEqual(publication.audit_publication(self.root)["public_editions_checked"], 1)
+        for filename in ("report.md", "publication.json"):
+            with self.subTest(filename=filename):
+                path = self.root / "public/reports" / self.day / filename
+                original = path.read_bytes()
+                path.write_bytes(original + b" ")
+                self.git("add", str(path))
+                path.write_bytes(original)
+                with self.assertRaisesRegex(ValueError, "complete public archive"):
+                    publication.audit_publication(self.root)
+                self.git("add", str(path))
+
+    def test_size_warnings_and_limit_use_the_index_with_inclusive_boundaries(self):
+        path = self.root / "guide.md"
+        with patch.object(publication, "GITHUB_WARNING_BYTES", 100_000), \
+                patch.object(publication, "GITHUB_LIMIT_BYTES", 200_000):
+            for size in (100_000, 100_001, 200_000):
+                with self.subTest(size=size):
+                    path.write_bytes(b"x" * size)
+                    self.git("add", "guide.md")
+                    write_text(path, "small working copy")
+                    result = publication.audit_publication(self.root)
+                    expected = [] if size == 100_000 else [
+                        {"path": "guide.md", "size_bytes": size, "bytes_until_limit": 200_000 - size}]
+                    self.assertEqual(result["large_files"], expected)
+            path.write_bytes(b"x" * 200_001)
+            self.git("add", "guide.md")
+            write_text(path, "small working copy")
+            with self.assertRaisesRegex(ValueError, "GitHub's 100 MiB file limit"):
+                publication.audit_publication(self.root)
+
+    def test_batch_reads_handle_unusual_names_and_preserve_exact_file_boundaries(self):
+        names = ["notes\tpart\n2.txt", "空 白.txt", "empty.txt"]
+        values = [b"line one\nline two", "music 🎵\n".encode(), b""]
+        for name, value in zip(names, values):
+            (self.root / name).write_bytes(value)
+        self.git("add", "--", *names)
+        root = self.root.resolve()
+        entries = publication._index_entries(root)
+        with patch.object(publication, "GIT_BATCH_BYTES", 12):
+            blobs = dict(publication._staged_blobs(root, {name: entries[name] for name in names}))
+        self.assertEqual({name: blobs[name] for name in names}, dict(zip(names, values)))
+
+    def test_incomplete_git_batch_fails_closed(self):
+        run = publication._run
+
+        def truncate(args, root, **kwargs):
+            result = run(args, root, **kwargs)
+            return result[:-1] if args[-1] == "--batch" else result
+
+        with patch.object(publication, "_run", side_effect=truncate):
+            with self.assertRaisesRegex(ValueError, "incomplete staged blob"):
+                publication.audit_publication(self.root)
+
+    def test_changed_index_during_audit_requires_a_fresh_scan(self):
+        original = publication._verified_archive
+
+        def change_index(root):
+            result = original(root)
+            write_text(self.root / "README.md", "Added during verification")
+            self.git("add", "README.md")
+            return result
+
+        with patch.object(publication, "_verified_archive", side_effect=change_index):
+            with self.assertRaisesRegex(ValueError, "index changed"):
+                publication.audit_publication(self.root)
+
+    def test_staged_link_is_rejected_even_when_the_checkout_has_a_regular_file(self):
+        oid = self.git("rev-parse", "HEAD:public/assets/library.js").decode().strip()
+        self.git("update-index", "--cacheinfo", "120000", oid, "public/assets/library.js")
+        with self.assertRaisesRegex(ValueError, "regular files"):
+            publication.audit_publication(self.root)
+
     def test_staging_a_resealed_old_edition_is_blocked_before_push(self):
         path = self.root / "public/reports" / self.day / "report.md"
         write_text(path, "Changed historical content")
@@ -482,6 +597,24 @@ class PublicationCheckpointTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "credential") as raised:
             publication.audit_publication(self.root)
         self.assertNotIn(secret, str(raised.exception))
+
+    def test_size_diagnostics_never_echo_a_private_filename(self):
+        name = "recipient@example.com.txt"
+        write_text(self.root / name, "Example")
+        self.git("add", name)
+        with patch.object(publication, "GITHUB_LIMIT_BYTES", 1):
+            with self.assertRaisesRegex(ValueError, "private") as raised:
+                publication.audit_publication(self.root)
+        self.assertNotIn(name, str(raised.exception))
+
+    def test_local_git_replacements_cannot_hide_staged_content(self):
+        write_text(self.root / "README.md", "recipient@example.com")
+        self.git("add", "README.md")
+        private = self.git("rev-parse", ":README.md").decode().strip()
+        clean = self.git("rev-parse", "HEAD:public/README.md").decode().strip()
+        self.git("replace", private, clean)
+        with self.assertRaisesRegex(ValueError, "private"):
+            publication.audit_publication(self.root)
 
     def test_already_sent_receipt_survives_new_sync_requirements(self):
         original = {"status": "sent", "message_id": "existing-message"}

@@ -12,6 +12,7 @@ import subprocess
 from datetime import datetime
 from html.parser import HTMLParser
 from http.client import HTTPException
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
@@ -22,6 +23,9 @@ from .report import verify_report
 from .storage import ROOT, edition_revision, locked, now, read_json, report_date, write_json, write_text
 
 REPORT_FILES = ("report.html", "report.md", "report.json")
+GITHUB_WARNING_BYTES = 50 * 1024 * 1024
+GITHUB_LIMIT_BYTES = 100 * 1024 * 1024
+GIT_BATCH_BYTES = 16 * 1024 * 1024
 SECRET_PATTERNS = (
     r"(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})",
     # A key prefix starts a token. Public slugs can contain words like multi-task.
@@ -30,9 +34,9 @@ SECRET_PATTERNS = (
 )
 
 
-def _run(args, root):
+def _run(args, root, *, input_data=None):
     try:
-        result = subprocess.run(args, cwd=root, capture_output=True, timeout=30)
+        result = subprocess.run(args, cwd=root, input=input_data, capture_output=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise RuntimeError(f"{args[0]} is unavailable or timed out; GitHub sync is unverified") from error
     if result.returncode:
@@ -83,12 +87,16 @@ def _finished_files(day, root, manifest):
 
 
 def _public_editions(root):
+    return {key: metadata for key, metadata, _ in _verified_editions(root)}
+
+
+def _verified_editions(root):
+    """Yield each directory, its metadata and the report parsed from the hashed bytes."""
     directory = _safe_path(root, "public/reports")
     if not directory.exists():
-        return {}
+        return
     if not directory.is_dir():
         raise ValueError("The public report archive must be a directory")
-    editions = {}
     for folder in sorted(directory.iterdir(), reverse=True):
         if folder.name == ".DS_Store":
             continue
@@ -101,7 +109,7 @@ def _public_editions(root):
         actual_names = {p.name for p in folder.iterdir() if p.name != ".DS_Store"} if folder.is_dir() else set()
         if not folder.is_dir() or actual_names - {"updates"} != expected_names:
             raise ValueError("Public edition is missing required files or contains extra material")
-        editions[day] = _verify_public_folder(root, folder, day)
+        yield (day, *_verify_public_folder(root, folder, day))
         if "updates" in actual_names:
             updates = _safe_path(root, str((folder / "updates").relative_to(root)))
             if not updates.is_dir():
@@ -113,8 +121,7 @@ def _public_editions(root):
                 if not match or int(match[1]) < 2 or update.name != f"r{int(match[1])}":
                     raise ValueError("Public update directories must use revisions r2 and above")
                 key = f"{day}/updates/{update.name}"
-                editions[key] = _verify_public_folder(root, update, day, int(match[1]))
-    return editions
+                yield (key, *_verify_public_folder(root, update, day, int(match[1])))
 
 
 def _verify_public_folder(root, folder, day, revision=1):
@@ -126,7 +133,8 @@ def _verify_public_folder(root, folder, day, revision=1):
     for name in expected_names:
         if not _safe_path(root, str((folder / name).relative_to(root))).is_file():
             raise ValueError("Public edition files must be regular files")
-    metadata = read_json(folder / "publication.json")
+    manifest = (folder / "publication.json").read_bytes()
+    metadata = json.loads(manifest.decode("utf-8"))
     fields = {"report_date", "sealed_at", "profile_count", "lead_count", "sha256"}
     if revision > 1:
         fields.add("revision")
@@ -146,19 +154,23 @@ def _verify_public_folder(root, folder, day, revision=1):
     hashes = metadata["sha256"]
     if not isinstance(hashes, dict) or set(hashes) != set(REPORT_FILES):
         raise ValueError("Public publication hashes must cover exactly the finished report files")
+    report = None
     for name, expected in hashes.items():
         if not isinstance(expected, str) or not re.fullmatch(r"[a-f0-9]{64}", expected):
             raise ValueError("Public publication hashes must be SHA-256 digests")
-        if _digest((folder / name).read_bytes()) != expected:
+        content = (folder / name).read_bytes()
+        if _digest(content) != expected:
             raise ValueError("Public report content does not match its publication hash")
-    report = read_json(folder / "report.json")
+        if name == "report.json":
+            report = json.loads(content.decode("utf-8"))
     if (not isinstance(report, dict) or report.get("report_date") != day
             or edition_revision(report.get("revision", 1)) != revision
             or not isinstance(report.get("tools"), list) or not isinstance(report.get("leads", []), list)
             or len(report["tools"]) != metadata["profile_count"]
             or len(report.get("leads", [])) != metadata["lead_count"]):
         raise ValueError("Public report date or profile counts disagree with publication metadata")
-    return metadata
+    # Keep the digest of the exact manifest we parsed, including its formatting.
+    return dict(metadata, manifest_sha256=_digest(manifest)), report
 
 
 def _readme_for_editions(editions):
@@ -179,18 +191,23 @@ def _archive_readme(root):
     return _readme_for_editions(_public_editions(root))
 
 
-def _public_library_contents(root, config=None, *, verify_index=False):
+def _public_library_contents(root, config=None):
+    editions, documents = _archive_inputs(root)
+    return _derive_library(root, editions, documents, config)
+
+
+def _archive_inputs(root):
+    editions, documents = {}, []
+    for key, metadata, report in _verified_editions(root):
+        editions[key] = metadata
+        documents.append(report)
+    return editions, documents
+
+
+def _derive_library(root, editions, documents, config=None, *, index=None):
     from .quality import read_reviews
-    editions = _public_editions(root)
-    documents = [read_json(root / "public/reports" / day / "report.json") for day in editions]
     data = make_library(documents, config or load_config(root), read_reviews(root),
                         schedule_config=read_json(root / "config/scout.json"))
-    index = None
-    if verify_index:
-        path = _safe_path(root, "public/index.html")
-        if not path.is_file():
-            raise ValueError("The public archive is missing its searchable index")
-        index = path.read_bytes()
     contents = {"public/" + name: value for name, value in library_files(data, existing_index=index).items()}
     contents["public/README.md"] = _readme_for_editions(editions)
     return data, contents
@@ -224,33 +241,45 @@ class _ReportLinks(HTMLParser):
                 self.targets.append(value)
 
 
-def verify_public_archive(root=ROOT):
-    """Validate every public edition without local research, GitHub access or writes."""
-    root = Path(root).resolve()
-    editions = _public_editions(root)
+def _verified_archive(root):
+    """Read one verified set of editions, derived files and library counts."""
+    editions, documents = _archive_inputs(root)
     readme = _safe_path(root, "public/README.md")
     index = _safe_path(root, "public/index.html")
     if editions or readme.exists():
         if not readme.is_file() or readme.read_bytes() != _readme_for_editions(editions):
             raise ValueError("Public archive README does not match the verified editions")
-    if editions and not index.is_file():
+    if not index.is_file():
         raise ValueError("The public archive is missing its searchable index")
-    if index.exists():
-        if not index.is_file():
-            raise ValueError("The public searchable index must be a regular file")
-        parser = _ReportLinks()
-        parser.feed(index.read_text())
-        for target in parser.targets:
-            match = re.fullmatch(r"reports/(\d{4}-\d{2}-\d{2}(?:/updates/r[0-9]+)?)/(report\.(?:html|md|json))", target)
-            if not match or match[1] not in editions:
-                raise ValueError("The public searchable index links to an unpublished or invalid edition")
-    data, contents = _public_library_contents(root, verify_index=True)
+    page = index.read_bytes()
+    parser = _ReportLinks()
+    parser.feed(page.decode("utf-8"))
+    for target in parser.targets:
+        match = re.fullmatch(r"reports/(\d{4}-\d{2}-\d{2}(?:/updates/r[0-9]+)?)/(report\.(?:html|md|json))", target)
+        if not match or match[1] not in editions:
+            raise ValueError("The public searchable index links to an unpublished or invalid edition")
+    data, contents = _derive_library(root, editions, documents, index=page)
     for name, expected in contents.items():
         path = _safe_path(root, name)
         if not path.is_file() or path.read_bytes() != expected:
             raise ValueError("Published library differs from finished editions; run build-library")
+    # Report folders are checked in _verified_editions. Check the rest of the
+    # Pages upload in CI too, even in a checkout without a Git index.
+    for folder in (root / "public", root / "public/assets"):
+        for path in folder.iterdir():
+            name = path.relative_to(root).as_posix()
+            if name not in contents and name not in {"public/reports", "public/assets"}:
+                if path.name != ".DS_Store" or path.is_symlink() or not path.is_file():
+                    raise ValueError("Unexpected file in the public library")
+    counts = dict(data["counts"], latest_report_date=data["latest_edition"])
+    return editions, contents, counts
+
+
+def verify_public_archive(root=ROOT):
+    """Validate every public edition without local research, GitHub access or writes."""
+    editions, _, counts = _verified_archive(Path(root).resolve())
     return {"status": "passed", "editions": len(editions), "report_files_checked": len(editions) * len(REPORT_FILES),
-            "library_tools": data["counts"]["tools"]}
+            "library_tools": counts["tools"]}
 
 
 def export_report(day, root=ROOT):
@@ -280,34 +309,113 @@ def export_report(day, root=ROOT):
                 "note": "Commit and merge these exports through a pull request, then record-sync before email"}
 
 
-def audit_publication(root=ROOT):
-    """Check the complete Git index before a public commit or push."""
-    root = Path(root).resolve()
-    config = load_config(root)
-    names = _run(["git", "ls-files", "-z"], root).decode().split("\0")
-    indexed = set(filter(None, names))
-    library_data = {"public/index.html", "public/library.json"}
-    count = 0
-    for name in filter(None, names):
+def _index_entries(root):
+    """Pin each staged path to its mode and blob, including unusual filenames."""
+    # ls-files shows intent-to-add placeholders as empty blobs. They would
+    # otherwise look like a fully staged .nojekyll but be absent at commit.
+    if _run(["git", "diff-files", "--name-only", "-z", "--no-renames", "--diff-filter=A",
+             "--ita-invisible-in-index", "--"], root):
+        raise ValueError("Finish staging intent-to-add files before the publication audit")
+    entries = {}
+    raw = _run(["git", "ls-files", "--stage", "-z"], root)
+    for record in filter(None, raw.split(b"\0")):
+        fields, filename = record.split(b"\t", 1)
+        mode, oid, stage = fields.split()
+        if stage != b"0" or mode not in (b"100644", b"100755"):
+            raise ValueError("Publication requires resolved regular files in the Git index")
+        name = filename.decode("utf-8")
         path = Path(name)
         if (path.parts[0] in {"state", "research", "reports", "site", ".venv"}
                 or path.name.startswith(".env") or path.name.endswith(".local.json")
                 or path.name == "AGENTS.local.md"):
             raise ValueError("Private operational files are staged or tracked; publication is blocked")
-        working_path = _safe_path(root, name)
-        content = _run(["git", "show", ":" + name], root)
-        _check_public_content(content, root, config)
-        if name in library_data and (not working_path.is_file() or working_path.read_bytes() != content):
-            raise ValueError("Stage the verified searchable index and library JSON together")
-        count += 1
-    if not library_data.issubset(indexed):
-        raise ValueError("Stage the verified searchable index and library JSON together")
-    archive = verify_public_archive(root)
-    prior = set(_run(["git", "ls-tree", "-r", "--name-only", "HEAD", "--", "public/reports"], root).decode().splitlines())
-    for name in prior:
-        if name not in indexed or _run(["git", "show", "HEAD:" + name], root) != _run(["git", "show", ":" + name], root):
+        _safe_path(root, name)
+        entries[name] = (mode, oid)
+    return entries
+
+
+def _check_prior_editions(root, entries):
+    # Compare Git identities directly, without rereading each historical report twice.
+    prior = _run(["git", "--no-replace-objects", "ls-tree", "-r", "-z", "HEAD", "--", "public/reports"], root)
+    for record in filter(None, prior.split(b"\0")):
+        fields, filename = record.split(b"\t", 1)
+        mode, _, oid = fields.split()
+        if entries.get(filename.decode("utf-8")) != (mode, oid):
             raise ValueError("Published editions are immutable; preserve existing files when syncing")
-    return {"status": "passed", "tracked_files_checked": count, "public_editions_checked": archive["editions"]}
+
+
+def _blob_batches(root, entries):
+    """Use staged sizes to bound memory and read large individual blobs alone."""
+    request = b"".join(oid + b"\n" for _, oid in entries.values())
+    headers = _run(["git", "--no-replace-objects", "cat-file", "--batch-check"], root,
+                   input_data=request).splitlines()
+    batch, total = [], 0
+    for (name, (_, oid)), header in zip(entries.items(), headers, strict=True):
+        fields = header.split()
+        if len(fields) != 3 or fields[:2] != [oid, b"blob"] or not fields[2].isdigit():
+            raise ValueError("Git could not verify a staged blob")
+        size = int(fields[2])
+        if size > GITHUB_LIMIT_BYTES:
+            raise ValueError(f"Staged file {name} exceeds GitHub's 100 MiB file limit")
+        if batch and total + size > GIT_BATCH_BYTES:
+            yield batch
+            batch, total = [], 0
+        batch.append((name, oid, size))
+        total += size
+    if batch:
+        yield batch
+
+
+def _staged_blobs(root, entries):
+    for batch in _blob_batches(root, entries):
+        request = b"".join(oid + b"\n" for _, oid, _ in batch)
+        stream = BytesIO(_run(["git", "--no-replace-objects", "cat-file", "--batch"], root, input_data=request))
+        for name, oid, size in batch:
+            if stream.readline() != oid + b" blob " + str(size).encode() + b"\n":
+                raise ValueError("Git returned an unexpected staged blob")
+            content = stream.read(size)
+            if len(content) != size or stream.read(1) != b"\n":
+                raise ValueError("Git returned an incomplete staged blob")
+            yield name, content
+        if stream.read(1):
+            raise ValueError("Git returned unexpected data after the staged blobs")
+
+
+def _audit_publication(root, config):
+    entries = _index_entries(root)
+    for name in entries:
+        # Size diagnostics can include filenames. Screen them before reporting.
+        _check_public_content(name.encode("utf-8"), root, config)
+    _check_prior_editions(root, entries)
+    public_hashes, large_files = {}, []
+    for name, content in _staged_blobs(root, entries):
+        _check_public_content(content, root, config)
+        if name.startswith("public/"):
+            public_hashes[name] = _digest(content)
+        if len(content) > GITHUB_WARNING_BYTES:
+            large_files.append({"path": name, "size_bytes": len(content),
+                                "bytes_until_limit": GITHUB_LIMIT_BYTES - len(content)})
+
+    editions, library, _ = _verified_archive(root)
+    expected = {name: _digest(value) for name, value in library.items()}
+    for directory, metadata in editions.items():
+        prefix = f"public/reports/{directory}/"
+        expected.update({prefix + name: digest for name, digest in metadata["sha256"].items()})
+        expected[prefix + "publication.json"] = metadata["manifest_sha256"]
+    if public_hashes != expected:
+        raise ValueError("Stage the verified searchable index, JSON, browser assets and complete public archive together")
+    if _index_entries(root) != entries:
+        raise ValueError("The Git index changed during the publication audit; run it again")
+    result = {"status": "passed", "tracked_files_checked": len(entries), "public_editions_checked": len(editions),
+              "large_files": large_files}
+    return result, editions, library
+
+
+def audit_publication(root=ROOT):
+    """Check the complete Git index before a public commit or push."""
+    root = Path(root).resolve()
+    result, _, _ = _audit_publication(root, load_config(root))
+    return result
 
 
 def _github_settings(config):
@@ -407,17 +515,16 @@ def _verified_remote(day, root, manifest, config, *, check_live_pages=False):
     remote_lines = _run(["git", "ls-remote", "origin", f"refs/heads/{branch}"], root).decode().split()
     if not remote_lines or head != tracking or head != remote_lines[0]:
         raise ValueError("Local, tracking and GitHub commits do not match; email is blocked")
-    audit_publication(root)
+    _, editions, library = _audit_publication(root, config)
     contents = _finished_files(day, root, manifest)
-    _, library = _public_library_contents(root, config, verify_index=True)
     contents.update(library)
-    for key, metadata in _public_editions(root).items():
+    for key, metadata in editions.items():
         if metadata.get("revision", 1) > 1:
             contents.update({f"public/reports/{key}/{name}": (root / "public/reports" / key / name).read_bytes()
                              for name in REPORT_FILES + ("publication.json",)})
     for name, expected in contents.items():
         _check_public_content(expected, root, config)
-        actual = _run(["git", "show", head + ":" + name], root)
+        actual = _run(["git", "--no-replace-objects", "show", head + ":" + name], root)
         if actual != expected:
             raise ValueError("The GitHub commit does not contain the complete current report and archive")
     push_run = _verified_push_run(repository, branch, workflow, head, root)
