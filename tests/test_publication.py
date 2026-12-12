@@ -1,8 +1,9 @@
 """Publication integrity and GitHub-before-email checks using real local Git."""
 
-import json
 import copy
-from io import BytesIO
+from contextlib import redirect_stderr, redirect_stdout
+from io import BytesIO, StringIO
+import json
 from pathlib import Path
 import subprocess
 import shutil
@@ -11,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 import test_workflow
-from media_scout import delivery, publication
+from media_scout import cli, delivery, publication
 from media_scout.storage import read_json, sha256, write_json, write_text
 
 
@@ -245,6 +246,7 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.git("push", "-u", "origin", "main")
         self.remote_url = "https://github.com/example/scout.git"
         self.ci_status, self.ci_conclusion = "completed", "success"
+        self.list_attempt = self.view_attempt = 1
         self.pages_conclusion = "success"
         self.include_older_success = False
         self.commit_index_delayed = False
@@ -255,11 +257,12 @@ class PublicationCheckpointTests(unittest.TestCase):
             if args[:4] == ["git", "remote", "get-url", "origin"]:
                 return self.remote_url.encode()
             if args[:3] == ["gh", "run", "list"]:
+                self.assertIn("attempt", args[args.index("--json") + 1].split(","))
                 if "--commit" in args and self.commit_index_delayed:
                     return b"[]"
                 head = self.git("rev-parse", "HEAD").decode().strip()
                 push = {"headSha": head, "headBranch": "main", "event": "push",
-                        "databaseId": 10, "number": 10, "status": self.ci_status,
+                        "databaseId": 10, "number": 10, "attempt": self.list_attempt, "status": self.ci_status,
                         "conclusion": self.ci_conclusion, "url": "https://github.com/example/scout/actions/runs/10"}
                 result = [push] if self.push_visible else []
                 if self.include_older_success:
@@ -276,8 +279,9 @@ class PublicationCheckpointTests(unittest.TestCase):
                 return json.dumps(result).encode()
             if args[:3] == ["gh", "run", "view"]:
                 self.assertEqual(args[3], "10")
+                self.assertIn("attempt", args[args.index("--json") + 1].split(","))
                 return json.dumps({"headSha": self.git("rev-parse", "HEAD").decode().strip(),
-                    "headBranch": "main", "event": "push", "databaseId": 10,
+                    "headBranch": "main", "event": "push", "databaseId": 10, "attempt": self.view_attempt,
                     "status": self.ci_status, "conclusion": self.ci_conclusion,
                     "jobs": [{"name": "deploy-pages", "status": "completed",
                               "conclusion": self.pages_conclusion}]}).encode()
@@ -343,6 +347,98 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.assertEqual(publication.verify_sync(self.day, self.root), receipt)
         self.commit_index_delayed = False
         self.assertEqual(publication.verify_sync(self.day, self.root), receipt)
+
+    def test_new_attempt_needs_fresh_live_proof_and_preserves_previous_receipt(self):
+        receipt = publication.record_sync(self.day, self.root)
+        self.assertEqual(receipt["ci_run_attempt"], 1)
+        path = self.root / "state/publications" / (self.day + ".json")
+        original = path.read_bytes()
+        self.list_attempt = self.view_attempt = 2
+        self.pages_requests.reset_mock()
+        with self.assertRaisesRegex(ValueError, "record-sync"):
+            delivery.prepare(self.day, self.root)
+        self.assert_unreserved()
+        self.pages_requests.assert_not_called()
+        self.assertEqual(path.read_bytes(), original)
+        refreshed = publication.record_sync(self.day, self.root)
+        self.assertEqual(refreshed["ci_run_id"], receipt["ci_run_id"])
+        self.assertEqual(refreshed["ci_run_attempt"], 2)
+        self.assertTrue(self.pages_requests.called)
+        history = list((self.root / "state/publication_history" / self.day).glob("*.json"))
+        self.assertEqual([p.read_bytes() for p in history], [original])
+        self.assertEqual(publication.verify_sync(self.day, self.root), refreshed)
+
+    def test_rerun_during_live_checks_cannot_replace_a_checkpoint(self):
+        publication.record_sync(self.day, self.root)
+        path = self.root / "state/publications" / (self.day + ".json")
+        original = path.read_bytes()
+
+        def rerun(phase, completed, total):
+            if phase == "Live Pages files" and completed == total:
+                self.list_attempt = self.view_attempt = 2
+
+        with self.assertRaisesRegex(RuntimeError, "deployment changed"):
+            publication.record_sync(self.day, self.root, on_progress=rerun)
+        self.assertEqual(path.read_bytes(), original)
+        self.assert_unreserved()
+
+    def test_invalid_attempt_or_conflicting_actions_views_block_sync(self):
+        head = self.git("rev-parse", "HEAD").decode().strip()
+        for listed, viewed in [(1, 2), (None, None), (0, 0), (True, 1), (1, True), ("1", "1")]:
+            self.list_attempt, self.view_attempt = listed, viewed
+            with self.subTest(listed=listed, viewed=viewed), self.assertRaisesRegex(RuntimeError, "attempt"):
+                publication._verified_push_run("example/scout", "main", "ci.yml", head, self.root)
+        self.pages_requests.assert_not_called()
+
+    def test_legacy_or_invalid_saved_attempt_cannot_authorize_delivery(self):
+        path = self.root / "state/publications" / (self.day + ".json")
+        receipt = publication.record_sync(self.day, self.root)
+        del receipt["ci_run_attempt"]
+        for fields in ({}, {"ci_run_attempt": True}):
+            write_json(path, dict(receipt, **fields))
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, "record-sync"):
+                delivery.prepare(self.day, self.root)
+            self.assert_unreserved()
+
+    def test_changed_seal_during_verification_blocks_checkpoint(self):
+        path = self.root / "reports" / self.day / "manifest.json"
+
+        def change_seal(phase, completed, total):
+            if phase == "Live Pages files" and completed == total:
+                write_json(path, dict(read_json(path), profile_count=99))
+
+        with self.assertRaisesRegex(ValueError, "seal changed"):
+            publication.record_sync(self.day, self.root, on_progress=change_seal)
+        self.assertFalse((self.root / "state/publications" / (self.day + ".json")).exists())
+
+    def test_cli_progress_is_optional_count_only_and_preserves_json(self):
+        def invoke(*args):
+            output, errors = StringIO(), StringIO()
+            with patch.object(cli, "ROOT", self.root), patch("sys.argv", ["media-scout", *args]), \
+                    redirect_stdout(output), redirect_stderr(errors):
+                self.assertEqual(cli.main(), 0, errors.getvalue())
+            for line in errors.getvalue().splitlines():
+                self.assertRegex(line, r"^[A-Za-z ]+ [0-9]+/[0-9]+$")
+            return json.loads(output.getvalue()), errors.getvalue()
+
+        quiet, stderr = invoke("verify", "--date", self.day)
+        self.assertEqual(stderr, "")
+        verified, progress = invoke("verify", "--date", self.day, "--progress")
+        self.assertEqual(verified, quiet)
+        total = len(verified["sha256"])
+        self.assertIn(f"Sealed files {total}/{total}", progress)
+        audit, progress = invoke("audit-publication", "--progress")
+        self.assertIn(f"Tracked files 0/{audit['tracked_files_checked']}", progress)
+        receipt, progress = invoke("record-sync", "--date", self.day, "--progress")
+        self.assertIn("Public archive 1/1", progress)
+        self.assertIn("Live Pages files 8/8", progress)
+        self.assertEqual(progress.count(f"Sealed files {total}/{total}"), 2)
+        self.pages_requests.reset_mock()
+        checked, progress = invoke("verify-sync", "--date", self.day, "--progress")
+        self.assertEqual(checked, receipt)
+        self.assertNotIn("Live Pages files", progress)
+        self.pages_requests.assert_not_called()
+        self.assert_unreserved()
 
     def test_recent_runs_without_the_exact_push_cannot_authorize_a_checkpoint(self):
         self.commit_index_delayed = True

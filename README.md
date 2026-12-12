@@ -371,6 +371,10 @@ computer must be awake and the desktop app running; network and Gmail access mus
 be available. The 8:00 AM schedule is the research start time, so email follows
 when research and validation finish. [Official scheduled-task documentation](https://learn.chatgpt.com/docs/automations?surface=app).
 
+Choose the research model and reasoning effort in the existing Codex chat.
+The Python commands cover collection and verification. They do not choose a
+chat model or establish which model ran a particular edition.
+
 ## Run and inspect
 
 Python **3.10+** is sufficient on macOS/Linux. The project has no third-party
@@ -442,12 +446,12 @@ python3 -m media_scout verify --date YYYY-MM-DD
 python3 -m media_scout export-report --date YYYY-MM-DD
 python3 -m media_scout verify-public-archive
 # Stage the reviewed public files and any approved source changes.
-python3 -m media_scout audit-publication
+python3 -m media_scout audit-publication --progress
 git diff --cached --check
 # Follow docs/GITHUB_SYNC.md through protected merge, main CI and Pages deployment.
-python3 -m media_scout record-sync --date YYYY-MM-DD
-python3 -m media_scout verify-sync --date YYYY-MM-DD
-python3 -m media_scout verify --date YYYY-MM-DD
+python3 -m media_scout record-sync --date YYYY-MM-DD --progress
+python3 -m media_scout verify-sync --date YYYY-MM-DD --progress
+python3 -m media_scout verify --date YYYY-MM-DD --progress
 python3 -m media_scout prepare-email --date YYYY-MM-DD
 # Send the returned outbox JSON once with the connected Gmail send_email tool.
 python3 -m media_scout record-delivery --date YYYY-MM-DD --message-id GMAIL_ID
@@ -459,10 +463,19 @@ silently refreshes a completed report. `prepare-email` only creates a send
 reservation and MIME payload; it does not send mail. Never call it as a casual
 preview. It blocks before reservation when GitHub sync, CI or the live Pages
 proof is missing, failed or stale. `status`, `verify`, `verify-public-archive`, and
-`verify-sync` are read-only checks. `verify-sync` checks the actual commit, CI and
-the checkpoint's recorded Pages proof.
+`verify-sync` are read-only checks. `verify-sync` checks the actual commit, CI
+run ID and attempt number against the saved Pages proof. After a successful
+deployment rerun, use `record-sync` to verify the live files again and refresh
+the existing edition's checkpoint. The same applies to a checkpoint missing
+`ci_run_attempt`. Preserve the sealed report and any existing delivery receipt.
 `verify-public-archive` checks the published files without private research,
 delivery settings, or GitHub access, so it also works in a fresh clone.
+
+The optional `--progress` flag on `verify`, `audit-publication`, `record-sync`
+and `verify-sync` prints phase counts to stderr, leaving stdout available for
+the final JSON. Both sync commands check the sealed files twice to catch
+changes during verification. Only `record-sync` downloads live Pages files.
+Wait for the command to exit successfully before using its result.
 
 `status` now shows every original and updated edition for the requested date,
 including prepared, built and exported state, full-guide counts, screened-lead
@@ -577,7 +590,7 @@ running, open the URL instead of starting another server. A fresh clone needs
 | `state/review_queue.json` | screened discoveries awaiting complete profiles |
 | `state/deliveries/YYYY-MM-DD.json` | Gmail message ID and delivery state |
 | `state/publications/YYYY-MM-DD.json` | ignored verified GitHub sync checkpoint |
-| `state/publication_history/YYYY-MM-DD/` | ignored copies of prior sync checkpoints when main changes |
+| `state/publication_history/YYYY-MM-DD/` | ignored copies of prior checkpoints when the commit, workflow run or attempt changes |
 
 Private settings, raw research, original reports, and operational state are ignored by Git. Keep or
 back up these folders to retain history and delivery safeguards. Changing a
