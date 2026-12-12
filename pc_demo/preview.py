@@ -16,7 +16,10 @@ def write_preview_page(directory, story, timings, voice, source_id):
     # Keep storyboard text inside the JSON element, even for literal </script>.
     encoded = json.dumps(data, ensure_ascii=True).replace('<', '\\u003c')
     template = (ROOT / 'preview-template.html').read_text(encoding='utf-8')
-    (directory / 'preview.html').write_text(template.replace('__PREVIEW_DATA__', encoded), encoding='utf-8')
+    # Embed the local player first so user text is never treated as a template.
+    player = (ROOT / 'preview-player.js').read_text(encoding='utf-8')
+    page = template.replace('__PREVIEW_PLAYER__', player).replace('__PREVIEW_DATA__', encoded)
+    (directory / 'preview.html').write_text(page, encoding='utf-8')
 
 
 def _preview_frames(edit, directory):

@@ -356,7 +356,7 @@ class RevisionTests(unittest.TestCase):
 
         self.fixture_preview([7.15] * 6)
         edit = self.local / 'local edit.json'
-        self.story['title'] = 'Illustration </script><script>untrusted()</script>'
+        self.story['title'] = 'Illustration </script><script>untrusted()</script> __PREVIEW_PLAYER__'
         self.story['segments'][1]['narration'] = 'Edited narration & <literal> text.'
         write_json(edit, self.story)
         write_json(self.local / 'latest-package.json', {'directory': 'existing'})
@@ -381,6 +381,9 @@ class RevisionTests(unittest.TestCase):
         self.assertTrue(all(t['fits'] for t in result['timings']))
         html = page.read_text(encoding='utf-8')
         self.assertNotIn('<script>untrusted()', html)
+        player = pathlib.Path(__file__).resolve().parents[1] / 'pc_demo/preview-player.js'
+        self.assertEqual(html.count(player.read_text(encoding='utf-8')), 1)
+        self.assertIn('initializePreview(document);', html)
         data = json.loads(html.split('type="application/json">')[1].split('</script>')[0])
         self.assertEqual(data['title'], self.story['title'])
         self.assertEqual(data['timings'][0]['speech_label'], '7.15')

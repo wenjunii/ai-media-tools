@@ -3,12 +3,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
+const {initializePreview} = require('../pc_demo/preview-player.js');
 
 const root = path.join(__dirname, '..', 'pc_demo');
 const template = fs.readFileSync(path.join(root, 'preview-template.html'), 'utf8');
 const story = JSON.parse(fs.readFileSync(path.join(root, 'storyboard.json'), 'utf8'));
-const script = new vm.Script(template.match(/<script>([\s\S]+?)<\/script>/)[1]);
 
 function player(blocked = false) {
   const element = () => ({
@@ -25,7 +24,7 @@ function player(blocked = false) {
   page['preview-data'].textContent = JSON.stringify({
     title: story.title, source: 'saved run', voice: 'Fixture voice', scenes: story.segments, timings
   });
-  script.runInNewContext({document: {getElementById: id => page[id], createElement: element}});
+  initializePreview({getElementById: id => page[id], createElement: element});
   return page;
 }
 
