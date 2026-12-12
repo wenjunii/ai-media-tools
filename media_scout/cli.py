@@ -23,7 +23,7 @@ from .weekly import weekly_quality
 from .cleanup import cleanup
 
 
-def _discover_progress(phase, completed, total):
+def _print_progress(phase, completed, total):
     print(f"{phase} {completed}/{total}", file=sys.stderr, flush=True)
 
 
@@ -36,8 +36,8 @@ def main():
         command.add_argument("--date")
         if name in {"plan", "discover"}:
             command.add_argument("--plan", type=Path, help="Additional daily fields and queries")
-        if name in {"discover", "retry-search"}:
-            command.add_argument("--progress", action="store_true", help="Print collection phase counts to stderr")
+        if name in {"discover", "retry-search", "verify", "record-sync", "verify-sync"}:
+            command.add_argument("--progress", action="store_true", help="Print phase counts to stderr")
         if name == "plan":
             command.add_argument("--full", action="store_true")
         if name in {"plan", "discover", "verify-search", "status", "verify"}:
@@ -74,7 +74,8 @@ def main():
     command.add_argument("--message-id", required=True)
     command.add_argument("--reconciled", action="store_true")
     sub.add_parser("doctor")
-    sub.add_parser("audit-publication")
+    command = sub.add_parser("audit-publication")
+    command.add_argument("--progress", action="store_true", help="Print phase counts to stderr")
     sub.add_parser("verify-public-archive")
     sub.add_parser("build-library")
     command = sub.add_parser("cleanup", help="Preview disposable local files; preserve sealed research and receipts")
@@ -97,6 +98,7 @@ def main():
     command.add_argument("--date")
     command.add_argument("--revision", type=int)
     args = parser.parse_args()
+    progress = _print_progress if getattr(args, "progress", False) else None
     try:
         config = load_config(ROOT)
         requested_day = getattr(args, "date", None)
@@ -118,7 +120,7 @@ def main():
         elif args.command == "verify-search":
             output = verify_search(day, root)
         elif args.command == "retry-search":
-            output = retry_search(day, root, on_progress=_discover_progress if args.progress else None)
+            output = retry_search(day, root, on_progress=progress)
         elif args.command == "audit-existing-quality":
             output = audit_existing(root, day)
         elif args.command == "quality-backlog":
@@ -133,7 +135,7 @@ def main():
             output = record_quality_reviews(root, args.file, apply=args.apply)
         elif args.command == "discover":
             result = collect(day, root=root, plan_path=args.plan,
-                             on_progress=_discover_progress if args.progress else None)
+                             on_progress=progress)
             output = {"report_date": day, "repositories": len(result["candidates"]),
                       "model_candidates": len(result["model_watchlist"]), "warnings": result["warnings"],
                       "discovery_file": str(root / "research" / day / "discovery.json")}
@@ -143,7 +145,7 @@ def main():
         elif args.command == "build":
             output = build(args.editorial, root)
         elif args.command == "verify":
-            output = verify_report(day, root)
+            output = verify_report(day, root, on_progress=progress)
         elif args.command == "prepare-update":
             output = {"report_date": day, "revision": args.revision,
                       "workspace": str(prepare_update(day, args.revision))}
@@ -152,7 +154,7 @@ def main():
         elif args.command == "export-report":
             output = export_report(day)
         elif args.command == "audit-publication":
-            output = audit_publication()
+            output = audit_publication(root, on_progress=progress)
         elif args.command == "verify-public-archive":
             output = verify_public_archive()
         elif args.command == "build-library":
@@ -163,9 +165,9 @@ def main():
                 output.pop("candidates")
                 output.pop("proofs")
         elif args.command == "record-sync":
-            output = record_sync(day)
+            output = record_sync(day, root, on_progress=progress)
         elif args.command == "verify-sync":
-            output = verify_sync(day)
+            output = verify_sync(day, root, on_progress=progress)
         elif args.command == "prepare-email":
             output = delivery.prepare(day)
         elif args.command == "record-delivery":

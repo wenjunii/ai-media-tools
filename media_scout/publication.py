@@ -381,21 +381,27 @@ def _staged_blobs(root, entries):
             raise ValueError("Git returned unexpected data after the staged blobs")
 
 
-def _audit_publication(root, config):
+def _audit_publication(root, config, *, on_progress=None):
     entries = _index_entries(root)
     for name in entries:
         # Size diagnostics can include filenames. Screen them before reporting.
         _check_public_content(name.encode("utf-8"), root, config)
     _check_prior_editions(root, entries)
     public_hashes, large_files = {}, []
-    for name, content in _staged_blobs(root, entries):
+    if on_progress:
+        on_progress("Tracked files", 0, len(entries))
+    for count, (name, content) in enumerate(_staged_blobs(root, entries), 1):
         _check_public_content(content, root, config)
         if name.startswith("public/"):
             public_hashes[name] = _digest(content)
         if len(content) > GITHUB_WARNING_BYTES:
             large_files.append({"path": name, "size_bytes": len(content),
                                 "bytes_until_limit": GITHUB_LIMIT_BYTES - len(content)})
+        if on_progress and (count % 100 == 0 or count == len(entries)):
+            on_progress("Tracked files", count, len(entries))
 
+    if on_progress:
+        on_progress("Public archive", 0, 1)
     editions, library, _ = _verified_archive(root)
     expected = {name: _digest(value) for name, value in library.items()}
     for directory, metadata in editions.items():
@@ -412,13 +418,15 @@ def _audit_publication(root, config):
                          f"together ({missing} missing, {extra} unexpected, {changed} different)")
     result = {"status": "passed", "tracked_files_checked": len(entries), "public_editions_checked": len(editions),
               "public_files_checked": len(public_hashes), "large_files": large_files}
+    if on_progress:
+        on_progress("Public archive", 1, 1)
     return result, editions, library
 
 
-def audit_publication(root=ROOT):
+def audit_publication(root=ROOT, *, on_progress=None):
     """Check the complete Git index before a public commit or push."""
     root = Path(root).resolve()
-    result, _, _ = _audit_publication(root, load_config(root))
+    result, _, _ = _audit_publication(root, load_config(root), on_progress=on_progress)
     return result
 
 
@@ -443,12 +451,14 @@ def _pages_url(repository):
     return f"https://{hostname}/{suffix}"
 
 
-def _verify_live_pages(base_url, contents):
+def _verify_live_pages(base_url, contents, *, on_progress=None):
     """Compare the live site with the already verified commit, one file at a time."""
     # The archive README is for GitHub, and .nojekyll controls deployment.
-    for name, expected in contents.items():
-        if name in {"public/README.md", "public/.nojekyll"}:
-            continue
+    files = [name for name in contents if name not in {"public/README.md", "public/.nojekyll"}]
+    if on_progress:
+        on_progress("Live Pages files", 0, len(files))
+    for count, name in enumerate(files, 1):
+        expected = contents[name]
         url = base_url + quote(name.removeprefix("public/"))
         request = Request(url, headers={"Cache-Control": "no-cache", "Accept-Encoding": "identity"})
         received = 0
@@ -467,6 +477,8 @@ def _verify_live_pages(base_url, contents):
             raise RuntimeError(f"Could not verify live GitHub Pages for {name}; check the deployment") from error
         if received != len(expected) or digest.hexdigest() != _digest(expected):
             raise RuntimeError(f"Live GitHub Pages differs from the synchronized commit for {name}")
+        if on_progress:
+            on_progress("Live Pages files", count, len(files))
 
 
 def _verified_push_run(repository, branch, workflow, head, root):
@@ -474,7 +486,7 @@ def _verified_push_run(repository, branch, workflow, head, root):
         return run.get("headSha") == head and run.get("headBranch") == branch and run.get("event") == "push"
 
     listing = ["gh", "run", "list", "--repo", repository, "--workflow", workflow,
-               "--json", "databaseId,headSha,headBranch,event,number,status,conclusion,url"]
+               "--json", "databaseId,attempt,headSha,headBranch,event,number,status,conclusion,url"]
     # A new run can appear in its workflow's recent list before the commit filter finds it.
     lookups = (
         ["--branch", branch, "--commit", head, "--event", "push", "--limit", "20"],
@@ -493,7 +505,11 @@ def _verified_push_run(repository, branch, workflow, head, root):
         raise RuntimeError(f"GitHub CI run {run_id} must pass before email.")
 
     run = json.loads(_run(["gh", "run", "view", str(run_id), "--repo", repository,
-                          "--json", "databaseId,headSha,headBranch,event,status,conclusion,jobs"], root))
+                          "--json", "databaseId,attempt,headSha,headBranch,event,status,conclusion,jobs"], root))
+    attempt = selected.get("attempt")
+    if (type(attempt) is not int or attempt < 1 or type(run.get("attempt")) is not int
+            or run["attempt"] != attempt):
+        raise RuntimeError(f"GitHub CI run {run_id} has a missing or inconsistent attempt. Recheck Actions.")
     if (run.get("databaseId") != run_id or not is_expected_push(run)
             or run.get("status") != "completed" or run.get("conclusion") != "success"):
         raise RuntimeError(f"GitHub CI run {run_id} does not confirm a successful synchronized push. Email is blocked.")
@@ -503,7 +519,7 @@ def _verified_push_run(repository, branch, workflow, head, root):
     return selected
 
 
-def _verified_remote(day, root, manifest, config, *, check_live_pages=False):
+def _verified_remote(day, root, manifest, config, *, check_live_pages=False, on_progress=None):
     repository, branch, workflow = _github_settings(config)
     remote_url = _run(["git", "remote", "get-url", "origin"], root).decode().strip()
     allowed = {f"https://github.com/{repository}", f"https://github.com/{repository}.git",
@@ -519,48 +535,58 @@ def _verified_remote(day, root, manifest, config, *, check_live_pages=False):
     remote_lines = _run(["git", "ls-remote", "origin", f"refs/heads/{branch}"], root).decode().split()
     if not remote_lines or head != tracking or head != remote_lines[0]:
         raise ValueError("Local, tracking and GitHub commits do not match; email is blocked")
-    _, editions, library = _audit_publication(root, config)
+    _, editions, library = _audit_publication(root, config, on_progress=on_progress)
     contents = _finished_files(day, root, manifest)
     contents.update(library)
     for key, metadata in editions.items():
         if metadata.get("revision", 1) > 1:
             contents.update({f"public/reports/{key}/{name}": (root / "public/reports" / key / name).read_bytes()
                              for name in REPORT_FILES + ("publication.json",)})
-    for name, expected in contents.items():
+    if on_progress:
+        on_progress("Committed files", 0, len(contents))
+    for count, (name, expected) in enumerate(contents.items(), 1):
         _check_public_content(expected, root, config)
         actual = _run(["git", "--no-replace-objects", "show", head + ":" + name], root)
         if actual != expected:
             raise ValueError("The GitHub commit does not contain the complete current report and archive")
-    push_run = _verified_push_run(repository, branch, workflow, head, root)
+        if on_progress:
+            on_progress("Committed files", count, len(contents))
     pages_proof = {}
     if check_live_pages:
+        deployed = _verified_push_run(repository, branch, workflow, head, root)
         base_url = _pages_url(repository)
-        _verify_live_pages(base_url, contents)
+        _verify_live_pages(base_url, contents, on_progress=on_progress)
         pages_proof = {"pages_url": base_url, "pages_verified_at": now()}
+    # A rerun can replace a deployment while the live files or local seal are being checked.
+    if verify_report(day, root, on_progress=on_progress) != manifest:
+        raise ValueError("The report seal changed during sync verification")
+    push_run = _verified_push_run(repository, branch, workflow, head, root)
+    if check_live_pages and any(push_run[k] != deployed[k] for k in ("databaseId", "attempt")):
+        raise RuntimeError("The Pages deployment changed during verification. Recheck Actions before record-sync.")
     final_remote = _run(["git", "ls-remote", "origin", f"refs/heads/{branch}"], root).decode().split()
     if (not final_remote or final_remote[0] != head
             or _run(["git", "rev-parse", "HEAD"], root).decode().strip() != head
             or _run(["git", "status", "--porcelain"], root).strip()):
         raise ValueError("The project or GitHub changed during verification; email is blocked")
     return {"repository": repository, "branch": branch, "commit": head,
-            "ci_run_id": push_run["databaseId"], "ci_url": push_run["url"],
+            "ci_run_id": push_run["databaseId"], "ci_run_attempt": push_run["attempt"], "ci_url": push_run["url"],
             "public_files_sha256": {name: _digest(value) for name, value in contents.items()},
             **pages_proof}
 
 
-def record_sync(day, root=ROOT):
+def record_sync(day, root=ROOT, *, on_progress=None):
     root = Path(root).resolve()
     day = report_date(day)
     with locked(root):
-        manifest = verify_report(day, root)
-        verified = _verified_remote(day, root, manifest, load_config(root), check_live_pages=True)
-        verify_report(day, root)
+        manifest = verify_report(day, root, on_progress=on_progress)
+        verified = _verified_remote(day, root, manifest, load_config(root), check_live_pages=True,
+                                    on_progress=on_progress)
         receipt = dict(verified, report_date=day, status="synced", verified_at=now(),
             report_sha256=manifest["sha256"][f"reports/{day}/report.html"],
             report_url=f'https://github.com/{verified["repository"]}/blob/{verified["branch"]}/public/reports/{day}/report.md')
         path = root / "state/publications" / (day + ".json")
         prior = read_json(path)
-        if prior and prior.get("commit") != receipt["commit"]:
+        if prior and any(prior.get(k) != receipt[k] for k in ("commit", "ci_run_id", "ci_run_attempt")):
             previous = path.read_bytes()
             history = root / "state/publication_history" / day / (_digest(previous) + ".json")
             if history.exists() and history.read_bytes() != previous:
@@ -570,23 +596,24 @@ def record_sync(day, root=ROOT):
         return receipt
 
 
-def verify_sync(day, root=ROOT):
+def verify_sync(day, root=ROOT, *, on_progress=None):
     """Read-only verification; caller may hold the process lock before delivery."""
     root = Path(root).resolve()
     day = report_date(day)
-    manifest = verify_report(day, root)
+    manifest = verify_report(day, root, on_progress=on_progress)
     receipt = read_json(root / "state/publications" / (day + ".json"))
     if not receipt or receipt.get("status") != "synced":
         raise ValueError("No verified GitHub sync checkpoint for this report; run record-sync before email")
     if receipt.get("report_sha256") != manifest["sha256"][f"reports/{day}/report.html"]:
         raise ValueError("GitHub sync checkpoint belongs to a different report")
-    verified = _verified_remote(day, root, manifest, load_config(root))
+    verified = _verified_remote(day, root, manifest, load_config(root), on_progress=on_progress)
     for field in ("repository", "branch", "commit", "public_files_sha256"):
         if receipt.get(field) != verified[field]:
             raise ValueError("GitHub sync checkpoint is stale; verify and record the current publication")
     if (receipt.get("pages_url") != _pages_url(verified["repository"])
             or not receipt.get("pages_verified_at")
-            or receipt.get("ci_run_id") != verified["ci_run_id"]):
+            or receipt.get("ci_run_id") != verified["ci_run_id"]
+            or type(receipt.get("ci_run_attempt")) is not int
+            or receipt["ci_run_attempt"] != verified["ci_run_attempt"]):
         raise ValueError("GitHub sync checkpoint lacks current live Pages verification; run record-sync")
-    verify_report(day, root)
     return receipt

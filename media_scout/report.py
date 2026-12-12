@@ -409,17 +409,22 @@ def render_markdown(editorial, discovery, config):
     return '\n'.join(out)
 
 
-def verify_report(day, root=ROOT):
+def verify_report(day, root=ROOT, *, on_progress=None):
     root = Path(root).resolve()
     day = report_date(day)
     folder = root / "reports" / day
     manifest = read_json(folder / "manifest.json")
     if not manifest:
         raise ValueError("No sealed report for this date")
-    for filename, expected in manifest["sha256"].items():
+    total = len(manifest["sha256"])
+    if on_progress:
+        on_progress("Sealed files", 0, total)
+    for count, (filename, expected) in enumerate(manifest["sha256"].items(), 1):
         path = root / filename
         if not path.exists() or sha256(path) != expected:
             raise ValueError(f"Sealed evidence/artifact changed: {filename}")
+        if on_progress and (count % 1000 == 0 or count == total):
+            on_progress("Sealed files", count, total)
     return manifest
 
 
