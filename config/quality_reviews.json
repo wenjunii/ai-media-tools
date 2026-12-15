@@ -34506,76 +34506,92 @@
     "github:rioshiina47/comfy-webui": {
       "basis_edition": "2026-10-05",
       "record_sha256": "31bd2d79c9b34b4ca93ae97ababb084d5a01fa0a85e19a6f659392c0c0d13a24",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-15",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "The current project sources and support evidence were rechecked for the scoped workflow. Available source evidence and retrieval gaps are recorded in the six checks.",
-        "scope": "Configure a recipe around a ComfyUI workflow and let creators send scoped generation requests through a local browser interface.",
+        "checked_on": "2026-12-15",
+        "summary": "The reviewed license changes a liability term in the Apache text. Confirm the applicable software grant before reuse.",
+        "scope": "Use a ComfyUI recipe to expose a local image generation request.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample."
+          "Check model, custom node and backend rights separately. Preset availability is not a grant to use weights.",
+          "Source review only. No installation or hands-on testing."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/RioShiina47/comfy-webui/blob/main/LICENSE"
+            "title": "Project documentation",
+            "url": "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/README.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/RioShiina47/comfy-webui/blob/main/README.md"
+            "title": "Complete root software license",
+            "url": "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/LICENSE"
           },
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Source inventory",
+            "url": "https://github.com/RioShiina47/comfy-webui/tree/ae9b73b28090e777238acb04a7e6d681cfbe807a"
+          },
+          {
+            "title": "Current revision",
             "url": "https://github.com/RioShiina47/comfy-webui/commit/ae9b73b28090e777238acb04a7e6d681cfbe807a"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/RioShiina47/comfy-webui/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Source review of NOTICE",
+            "url": "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/NOTICE"
+          },
+          {
+            "title": "Project issue 1",
+            "url": "https://github.com/RioShiina47/comfy-webui/issues/1"
           }
         ],
         "checks": {
           "license": {
             "status": "unknown",
-            "note": "The 2026-12-14 read did not establish the full current grant for this workflow. Prior license screening remains dated.",
+            "note": "The full text replaces consequential with exemplary in the liability section. The standard Apache 2.0 grant could not be confirmed from this variant.",
             "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/blob/main/LICENSE"
+              "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/LICENSE"
             ]
           },
           "results": {
-            "status": "documented",
-            "note": "Current primary sources document a generated result or a scoped example. Reliability on new creative material remains unverified.",
+            "status": "unknown",
+            "note": "The preset library is described as testing material. No matched output test for the recipe was established.",
             "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/blob/main/README.md"
+              "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/README.md",
+              "https://github.com/RioShiina47/comfy-webui/tree/ae9b73b28090e777238acb04a7e6d681cfbe807a",
+              "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/NOTICE"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "Current project documentation describes an installation or first-use path. Reproduction and platform coverage remain unverified.",
+            "note": "Python 3.10 or later, a requirements file and configured ComfyUI backends are described. Interface changes can affect recipes.",
             "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current project material describes dependencies. Exact model, host, service and cost terms need review for the selected workflow.",
-            "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/blob/main/README.md"
+              "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/README.md",
+              "https://github.com/RioShiina47/comfy-webui/tree/ae9b73b28090e777238acb04a7e6d681cfbe807a",
+              "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/NOTICE"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current source revision 2026-12-10. Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "note": "Reviewed revision dated 2026-12-10. An issue asks about model directory patterns. Check preset paths against the installed backend.",
             "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/commit/ae9b73b28090e777238acb04a7e6d681cfbe807a"
+              "https://github.com/RioShiina47/comfy-webui/commit/ae9b73b28090e777238acb04a7e6d681cfbe807a",
+              "https://github.com/RioShiina47/comfy-webui/issues/1"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "The model directory question does not establish a successful recipe-to-output session.",
             "source_urls": [
-              "https://github.com/RioShiina47/comfy-webui/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/RioShiina47/comfy-webui/issues/1"
+            ]
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "Check model, custom node and backend rights separately. Preset availability is not a grant to use weights.",
+            "source_urls": [
+              "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/README.md",
+              "https://github.com/RioShiina47/comfy-webui/tree/ae9b73b28090e777238acb04a7e6d681cfbe807a",
+              "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/NOTICE",
+              "https://github.com/RioShiina47/comfy-webui/blob/ae9b73b28090e777238acb04a7e6d681cfbe807a/LICENSE"
             ]
           }
         }
@@ -44926,87 +44942,96 @@
     "github:hyyyyyyz/dramai": {
       "basis_edition": "2026-10-19",
       "record_sha256": "4cb948edd667f5ef094459444057e9b96c350cc3b74ca2577c5953dd77b00c16",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-15",
       "assessment": {
         "tier": "experimental",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "The publisher labels the current short-drama authoring release beta and distinguishes newer repository changes from the packaged version.",
-        "scope": "Review an AI-assisted short-drama storyboard and generate a small media sequence with a supported provider.",
+        "checked_on": "2026-12-15",
+        "summary": "The current software is a beta. Its license differs from the standard Apache text, including language on trademarks and additional liability.",
+        "scope": "Assess short-drama storyboard planning and media rendering.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample."
+          "Generation services have separate credentials, media handling and costs. Confirm the selected service before supplying a script.",
+          "Source review only. No installation or hands-on testing."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/hyyyyyyz/dramai/blob/main/LICENSE"
+            "title": "Project documentation",
+            "url": "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/README.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/hyyyyyyz/dramai/blob/main/README.md"
+            "title": "Complete root software license",
+            "url": "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/LICENSE"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/hyyyyyyz/dramai/releases/tag/v0.5.0-beta.1"
+            "title": "Source inventory",
+            "url": "https://github.com/hyyyyyyz/dramai/tree/37755e174d59142285f9cad7948752c928a20c0f"
           },
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Current revision",
             "url": "https://github.com/hyyyyyyz/dramai/commit/37755e174d59142285f9cad7948752c928a20c0f"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/hyyyyyyz/dramai/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Source review of NOTICE",
+            "url": "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/NOTICE"
+          },
+          {
+            "title": "Release information",
+            "url": "https://github.com/hyyyyyyz/dramai/releases/tag/v0.5.0-beta.1"
           }
         ],
         "experimental_reason": {
-          "text": "The publisher labels the current short-drama authoring release beta and distinguishes newer repository changes from the packaged version.",
+          "text": "The author labels version 0.5.0-beta.1 a beta release. Newer repository features are absent from the packaged installers.",
           "source_urls": [
-            "https://github.com/hyyyyyyz/dramai/blob/main/README.md"
+            "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/README.md"
           ]
         },
         "checks": {
           "license": {
             "status": "unknown",
-            "note": "The 2026-12-14 read did not establish the full current grant for this workflow. Prior license screening remains dated.",
+            "note": "Comparison of the complete grant found missing qualifying words in the trademark section and altered additional-liability wording. Standard Apache 2.0 status remains unconfirmed.",
             "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/blob/main/LICENSE"
+              "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/LICENSE"
             ]
           },
           "results": {
-            "status": "documented",
-            "note": "Current primary sources document a generated result or a scoped example. Reliability on new creative material remains unverified.",
+            "status": "unknown",
+            "note": "Demo mode can use placeholder videos. The finished quality of a provider-rendered sequence remains open.",
             "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/blob/main/README.md"
+              "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/README.md",
+              "https://github.com/hyyyyyyz/dramai/tree/37755e174d59142285f9cad7948752c928a20c0f",
+              "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/NOTICE"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "Current project documentation describes an installation or first-use path. Reproduction and platform coverage remain unverified.",
+            "note": "Source setup lists Node.js 22.22.2 or newer, pnpm 9 and an external FFmpeg for rendering. Check the selected revision.",
             "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current project material describes dependencies. Exact model, host, service and cost terms need review for the selected workflow.",
-            "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/blob/main/README.md"
+              "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/README.md",
+              "https://github.com/hyyyyyyz/dramai/tree/37755e174d59142285f9cad7948752c928a20c0f",
+              "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/NOTICE"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Published release 2026-11-12. Current source revision 2026-11-16. Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "note": "Reviewed revision dated 2026-11-16. The published beta and newer source tree have different feature sets.",
             "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/releases/tag/v0.5.0-beta.1",
-              "https://github.com/hyyyyyyz/dramai/commit/37755e174d59142285f9cad7948752c928a20c0f"
+              "https://github.com/hyyyyyyz/dramai/commit/37755e174d59142285f9cad7948752c928a20c0f",
+              "https://github.com/hyyyyyyz/dramai/releases/tag/v0.5.0-beta.1"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "No independent completed storyboard-to-render example was established in the reviewed material.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "Generation services have separate credentials, media handling and costs. Confirm the selected service before supplying a script.",
             "source_urls": [
-              "https://github.com/hyyyyyyz/dramai/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/README.md",
+              "https://github.com/hyyyyyyz/dramai/tree/37755e174d59142285f9cad7948752c928a20c0f",
+              "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/NOTICE",
+              "https://github.com/hyyyyyyz/dramai/blob/37755e174d59142285f9cad7948752c928a20c0f/LICENSE"
             ]
           }
         }
@@ -221189,82 +221214,147 @@
     "github:alinuo666/comfyui-banzhang-all": {
       "basis_edition": "2026-12-13",
       "record_sha256": "2164a83b8e47f625583ae933a00a0b844c68c0ed419518194fc5ae5c7df77ebb",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-15",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "Current complete documentation and software grant were compared to archived full sources. Recent release, code and support samples were reviewed with check-level limitations.",
-        "scope": "Extending an animated shot across a boundary while checking the last frame of the earlier section.",
+        "checked_on": "2026-12-15",
+        "summary": "The package notice explicitly marks several upstream code sources and grants as unconfirmed. Treat software reuse as unresolved. Separate model restrictions also apply.",
+        "scope": "Review the H3 node collection for extending a moving shot.",
         "caveats": [
-          "Source and documentation review. AI Media Scout did not execute the application.",
-          "One release, one commit and up to ten recently updated issue or PR entries were examined where returned."
+          "The separate MiniMax H3 community terms list the United States, United Kingdom, European Union and Republic of Korea as excluded territories. Review the applicable terms before considering any use. Some effects also depend on proprietary software.",
+          "Source review only. No installation or hands-on testing."
         ],
         "sources": [
           {
-            "title": "Complete current project software license",
-            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/main/LICENSE"
+            "title": "Project documentation",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/README.md"
           },
           {
-            "title": "Current complete project documentation",
-            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/main/README.md"
+            "title": "Complete root software license",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/LICENSE"
           },
           {
-            "title": "Current source history",
-            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/commit/fbf1012d322311fb241e527aaf38acc9032d3f69"
+            "title": "Source inventory",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/tree/453981dfaf87fc04a072f9e84bf68d51c524fbd0"
           },
           {
-            "title": "Current published release",
-            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/releases/tag/v2.2.1"
+            "title": "Current revision",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/commit/453981dfaf87fc04a072f9e84bf68d51c524fbd0"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Source review of NOTICE.md",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/NOTICE.md"
+          },
+          {
+            "title": "Source review of _flashvsr/LICENSE.txt",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_flashvsr/LICENSE.txt"
+          },
+          {
+            "title": "Source review of _flashvsr/models/sparse_sage/LICENSE.txt",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_flashvsr/models/sparse_sage/LICENSE.txt"
+          },
+          {
+            "title": "Source review of _h3mc/LICENSE",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_h3mc/LICENSE"
+          },
+          {
+            "title": "Source review of _mainodes_dials/LICENSE-GPL-3.0.txt",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_mainodes_dials/LICENSE-GPL-3.0.txt"
+          },
+          {
+            "title": "Source review of core/depth_pro2/depth_pro_2/LICENSE",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/core/depth_pro2/depth_pro_2/LICENSE"
+          },
+          {
+            "title": "Source review of dials/LICENSE-MiniMax-H3-Community.txt",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/dials/LICENSE-MiniMax-H3-Community.txt"
+          },
+          {
+            "title": "Source review of dials/NOTICE",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/dials/NOTICE"
+          },
+          {
+            "title": "Release information",
+            "url": "https://github.com/alinuo666/ComfyUI-Banzhang-All/releases/tag/v2.2.2"
           }
         ],
         "checks": {
           "license": {
-            "status": "verified",
-            "note": "The complete current software grant is byte-identical to the retained full-text review. Check the runtime, model and asset terms separately.",
+            "status": "unknown",
+            "note": "The full root GPL version 3 and component notices were reviewed. The project marks several merged components as pending license verification. Its bundled depth software has separate Apple terms and points to additional acknowledgements not found here. The complete grant for the combined package is unresolved.",
             "source_urls": [
-              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/main/LICENSE"
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/LICENSE",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/NOTICE.md",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_flashvsr/LICENSE.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_flashvsr/models/sparse_sage/LICENSE.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_h3mc/LICENSE",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_mainodes_dials/LICENSE-GPL-3.0.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/core/depth_pro2/depth_pro_2/LICENSE",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/dials/LICENSE-MiniMax-H3-Community.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/dials/NOTICE"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current workflow documentation matches the last reviewed complete source. It retains the same result evidence and limitations for the scoped workflow. Independent output reliability remains unverified.",
+            "note": "The release describes motion-adaptive caching and fallback. No matched temporal continuity comparison for a fast pan was established.",
             "source_urls": [
-              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/main/README.md"
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/README.md",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/tree/453981dfaf87fc04a072f9e84bf68d51c524fbd0",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/NOTICE.md",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_flashvsr/LICENSE.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_flashvsr/models/sparse_sage/LICENSE.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_h3mc/LICENSE",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_mainodes_dials/LICENSE-GPL-3.0.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/core/depth_pro2/depth_pro_2/LICENSE",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/dials/LICENSE-MiniMax-H3-Community.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/dials/NOTICE"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "Current installation and first-use documentation matches the prior complete guide. The documented route and its prerequisites remain unchanged. Independent reproduction remains unverified.",
+            "note": "The source describes a ComfyUI custom node workflow. The device cache and installed dependency versions can change the result.",
             "source_urls": [
-              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current documentation still declares the same model, runtime and service routes. Check terms and costs for the selected components. Complete scoped clearance remains unverified.",
-            "source_urls": [
-              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/main/README.md"
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/README.md",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/tree/453981dfaf87fc04a072f9e84bf68d51c524fbd0",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/NOTICE.md",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_flashvsr/LICENSE.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_flashvsr/models/sparse_sage/LICENSE.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_h3mc/LICENSE",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_mainodes_dials/LICENSE-GPL-3.0.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/core/depth_pro2/depth_pro_2/LICENSE",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/dials/LICENSE-MiniMax-H3-Community.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/dials/NOTICE"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current commit 2026-12-13 发布 2026-12-13 18:52. Sampled release v2.2.1. The source refresh establishes activity where listed. Reliability and continuing support for the scoped workflow remain unverified.",
+            "note": "Reviewed revision dated 2026-12-15. Release 2.2.2 adds cached diffusion steps and motion fallback. No direct support outcome was established for this configuration.",
             "source_urls": [
-              "https://github.com/alinuo666/ComfyUI-Banzhang-All/commit/fbf1012d322311fb241e527aaf38acc9032d3f69",
-              "https://github.com/alinuo666/ComfyUI-Banzhang-All/releases/tag/v2.2.1"
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/commit/453981dfaf87fc04a072f9e84bf68d51c524fbd0",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/releases/tag/v2.2.2"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "The current documentation and bounded updated support sample yielded no verified independent implementation or first-hand creative run for this scope.",
+            "note": "The reviewed project threads did not establish an independent run of the updated caching path.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "The separate MiniMax H3 community terms list the United States, United Kingdom, European Union and Republic of Korea as excluded territories. Review the applicable terms before considering any use. Some effects also depend on proprietary software.",
             "source_urls": [
-              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/main/README.md",
-              "https://github.com/alinuo666/ComfyUI-Banzhang-All/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/README.md",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/tree/453981dfaf87fc04a072f9e84bf68d51c524fbd0",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/NOTICE.md",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_flashvsr/LICENSE.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_flashvsr/models/sparse_sage/LICENSE.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_h3mc/LICENSE",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/_mainodes_dials/LICENSE-GPL-3.0.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/core/depth_pro2/depth_pro_2/LICENSE",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/dials/LICENSE-MiniMax-H3-Community.txt",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/dials/NOTICE",
+              "https://github.com/alinuo666/ComfyUI-Banzhang-All/blob/453981dfaf87fc04a072f9e84bf68d51c524fbd0/LICENSE"
             ]
           }
         }
@@ -305908,81 +305998,155 @@
     "github:shitful1919810/labelqt": {
       "basis_edition": "2026-11-27",
       "record_sha256": "4bd1bbbf6fb33d931a5cb96e57b07a237c72683b40906c975e290f47407b561c",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-15",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "Current full-text project and software-license evidence and dated repository support samples were rechecked.",
-        "scope": "Translate and proof a small group of comic pages with separable editable scripts and working images.",
+        "checked_on": "2026-12-15",
+        "summary": "The current scripting guide says the old OCR and AI translation scripts were removed. The annotation and review interface still exists. An equivalent current AI backend was not established.",
+        "scope": "Evaluate automatic lettering recognition and translation for comic pages in LabelQt.",
         "caveats": [
-          "Source review. No installation or creative-output testing by AI Media Scout.",
-          "Up to one release, one current mainline commit and ten support entries informed the status."
+          "An external recognition or translation extension, model access, data handling terms and applicable fees would need separate review.",
+          "Source review only. No installation or hands-on testing."
         ],
         "sources": [
           {
-            "title": "Current complete software grant or attempted license retrieval",
-            "url": "https://github.com/Shitful1919810/LabelQt/blob/main/LICENSE.txt"
+            "title": "Project documentation",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/README.md"
           },
           {
-            "title": "Current project documentation",
-            "url": "https://github.com/Shitful1919810/LabelQt/blob/main/README.md"
+            "title": "Source review of LICENSE.txt",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSE.txt"
           },
           {
-            "title": "Most recent API-visible published release",
-            "url": "https://github.com/Shitful1919810/LabelQt/releases/tag/v0.1.0"
+            "title": "Source inventory",
+            "url": "https://github.com/Shitful1919810/LabelQt/tree/5580b3866b8929438f0194e2b1b589ee40c22c8f"
           },
           {
-            "title": "Most recent default-branch source change",
-            "url": "https://github.com/Shitful1919810/LabelQt/commit/94c1f38759d753b5119596853c25e4e265ea4ef0"
+            "title": "Current revision",
+            "url": "https://github.com/Shitful1919810/LabelQt/commit/5580b3866b8929438f0194e2b1b589ee40c22c8f"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/Shitful1919810/LabelQt/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Source review of LICENSES/Qt/GPL-3.0-only.txt",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/GPL-3.0-only.txt"
+          },
+          {
+            "title": "Source review of LICENSES/Qt/LGPL-3.0-only.txt",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/LGPL-3.0-only.txt"
+          },
+          {
+            "title": "Source review of LICENSES/Qt/NOTICE.txt",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/NOTICE.txt"
+          },
+          {
+            "title": "Source review of THIRD_PARTY_NOTICES.md",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/THIRD_PARTY_NOTICES.md"
+          },
+          {
+            "title": "Source review of resources/lucide/LICENSE",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/resources/lucide/LICENSE"
+          },
+          {
+            "title": "Source review of sdk/LICENSE.txt",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/sdk/LICENSE.txt"
+          },
+          {
+            "title": "Source review of src/ui/widgets/LicenseDialog.h",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/src/ui/widgets/LicenseDialog.h"
+          },
+          {
+            "title": "Source review of docs/automation-scripting.md",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/docs/automation-scripting.md"
+          },
+          {
+            "title": "Source review of sdk/README.md",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/sdk/README.md"
+          },
+          {
+            "title": "Source review of docs/automation-foundation.md",
+            "url": "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/docs/automation-foundation.md"
+          },
+          {
+            "title": "Release information",
+            "url": "https://github.com/Shitful1919810/LabelQt/releases/tag/v1.0.0"
           }
         ],
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The full file matches the archived MIT reference. The grant applies to the code, with dependency terms checked separately.",
+            "note": "The complete project MIT software text includes retention of the copyright and permission notices plus the liability and warranty exclusions. Qt and independent automation extensions have their own terms.",
             "source_urls": [
-              "https://github.com/Shitful1919810/LabelQt/blob/main/LICENSE.txt"
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSE.txt"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current project material did not establish repeatable scoped creative results. Classify any demonstration in the sources as supporting context only.",
+            "note": "The examples demonstrate manual page review. No output from a current included automatic recognition and translation engine was established.",
             "source_urls": [
-              "https://github.com/Shitful1919810/LabelQt/blob/main/README.md"
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/README.md",
+              "https://github.com/Shitful1919810/LabelQt/tree/5580b3866b8929438f0194e2b1b589ee40c22c8f",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSE.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/GPL-3.0-only.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/LGPL-3.0-only.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/NOTICE.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/THIRD_PARTY_NOTICES.md",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/resources/lucide/LICENSE",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/sdk/LICENSE.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/src/ui/widgets/LicenseDialog.h",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/docs/automation-scripting.md",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/sdk/README.md",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/docs/automation-foundation.md"
             ]
           },
           "setup": {
-            "status": "documented",
-            "note": "The source review found a written setup or first-use route. Reproduction with the selected versions and platform remains unverified.",
-            "source_urls": [
-              "https://github.com/Shitful1919810/LabelQt/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
             "status": "unknown",
-            "note": "The selected models and runtime, their applicable terms and likely costs were not fully established by the current sources.",
+            "note": "The release offers desktop editing and an Android preview. The current automation framework does not document the prior ready-to-use OCR setup.",
             "source_urls": [
-              "https://github.com/Shitful1919810/LabelQt/blob/main/README.md"
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/README.md",
+              "https://github.com/Shitful1919810/LabelQt/tree/5580b3866b8929438f0194e2b1b589ee40c22c8f",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSE.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/GPL-3.0-only.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/LGPL-3.0-only.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/NOTICE.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/THIRD_PARTY_NOTICES.md",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/resources/lucide/LICENSE",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/sdk/LICENSE.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/src/ui/widgets/LicenseDialog.h",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/docs/automation-scripting.md",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/sdk/README.md",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/docs/automation-foundation.md"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Sampled release 2026-07-10. Sampled source change 2026-12-12. Support and unresolved blockers for the scoped workflow remain only partially established.",
+            "note": "Reviewed revision dated 2026-12-15. Version 1.0 adds annotation and proofing features. The scripting guide records the removal of the previous services.",
             "source_urls": [
-              "https://github.com/Shitful1919810/LabelQt/releases/tag/v0.1.0",
-              "https://github.com/Shitful1919810/LabelQt/commit/94c1f38759d753b5119596853c25e4e265ea4ef0"
+              "https://github.com/Shitful1919810/LabelQt/commit/5580b3866b8929438f0194e2b1b589ee40c22c8f",
+              "https://github.com/Shitful1919810/LabelQt/releases/tag/v1.0.0"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Reviewed 0 returned support entries. The current sample does not establish an independent first-hand creative result for this workflow.",
+            "note": "The current source review did not establish complete OCR and translation by an independent user of version 1.0.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "An external recognition or translation extension, model access, data handling terms and applicable fees would need separate review.",
             "source_urls": [
-              "https://github.com/Shitful1919810/LabelQt/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/README.md",
+              "https://github.com/Shitful1919810/LabelQt/tree/5580b3866b8929438f0194e2b1b589ee40c22c8f",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSE.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/GPL-3.0-only.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/LGPL-3.0-only.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/LICENSES/Qt/NOTICE.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/THIRD_PARTY_NOTICES.md",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/resources/lucide/LICENSE",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/sdk/LICENSE.txt",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/src/ui/widgets/LicenseDialog.h",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/docs/automation-scripting.md",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/sdk/README.md",
+              "https://github.com/Shitful1919810/LabelQt/blob/5580b3866b8929438f0194e2b1b589ee40c22c8f/docs/automation-foundation.md"
             ]
           }
         }
@@ -310338,77 +310502,98 @@
     "github:claralvez/see2sound_frontend": {
       "basis_edition": "2026-11-29",
       "record_sha256": "c7a530b890b43d914aadd687de6ed643f20457875343f196f49213e7ef8fd655",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-15",
       "assessment": {
-        "tier": "unverified",
+        "tier": "experimental",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "Current complete documentation and software grant were compared to archived full sources. Recent release, code and support samples were reviewed with check-level limitations.",
-        "scope": "Try the browser handoff from a test video to a contextual audio description.",
+        "checked_on": "2026-12-15",
+        "summary": "The reviewed site introduces the service and offers a download. A separate application and backend handle media.",
+        "scope": "Evaluate the web handoff for a video description project.",
         "caveats": [
-          "Source and documentation review. AI Media Scout did not execute the application.",
-          "One release, one commit and up to ten recently updated issue or PR entries were examined where returned."
+          "The separate media application, processing service, voice terms and prices require their own review.",
+          "Source review only. No installation or hands-on testing."
         ],
         "sources": [
           {
-            "title": "Complete current project software license",
-            "url": "https://github.com/ClarAlvez/See2Sound_Frontend/blob/main/LICENSE"
+            "title": "Project documentation",
+            "url": "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/README.md"
           },
           {
-            "title": "Current complete project documentation",
-            "url": "https://github.com/ClarAlvez/See2Sound_Frontend/blob/main/README.md"
+            "title": "Complete root software license",
+            "url": "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/LICENSE"
           },
           {
-            "title": "Current source history",
+            "title": "Source inventory",
+            "url": "https://github.com/ClarAlvez/See2Sound_Frontend/tree/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed"
+          },
+          {
+            "title": "Current revision",
             "url": "https://github.com/ClarAlvez/See2Sound_Frontend/commit/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/ClarAlvez/See2Sound_Frontend/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Source review of app/src/App.jsx",
+            "url": "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/app/src/App.jsx"
+          },
+          {
+            "title": "Source review of app/package.json",
+            "url": "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/app/package.json"
           }
         ],
+        "experimental_reason": {
+          "text": "The project identifies the current website as under development. Its interface hands users off to a separate application rather than completing the description workflow.",
+          "source_urls": [
+            "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/README.md"
+          ]
+        },
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The complete current software grant is byte-identical to the retained full-text review. Check the runtime, model and asset terms separately.",
+            "note": "The complete MIT grant includes permission to use and modify the site code, notice retention and the warranty and liability exclusions.",
             "source_urls": [
-              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/main/LICENSE"
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/LICENSE"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current workflow documentation matches the last reviewed complete source. It retains the same result evidence and limitations for the scoped workflow. Independent output reliability remains unverified.",
+            "note": "The current application routes cover presentation and downloads. No generated audio description was established from this site.",
             "source_urls": [
-              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/main/README.md"
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/README.md",
+              "https://github.com/ClarAlvez/See2Sound_Frontend/tree/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed",
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/app/src/App.jsx",
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/app/package.json"
             ]
           },
           "setup": {
             "status": "unknown",
-            "note": "Current installation and first-use documentation matches the prior complete guide. The documented route and its prerequisites remain unchanged. Independent reproduction remains unverified.",
+            "note": "The front end declares React and Vite. The complete accessible video processing chain is not established in the website repository.",
             "source_urls": [
-              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "unknown",
-            "note": "The current documentation still declares the same model, runtime and service routes. Check terms and costs for the selected components. Complete scoped clearance remains unverified.",
-            "source_urls": [
-              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/main/README.md"
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/README.md",
+              "https://github.com/ClarAlvez/See2Sound_Frontend/tree/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed",
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/app/src/App.jsx",
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/app/package.json"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current commit 2026-10-28 Remove 'Run and validate' section from README.md Removed the 'Run and validate' section from README.md, which included instruction. The source refresh establishes activity where listed. Reliability and continuing support for the scoped workflow remain unverified.",
+            "note": "Reviewed revision dated 2026-10-28. The project describes development in progress. No release for a working description engine was established here.",
             "source_urls": [
               "https://github.com/ClarAlvez/See2Sound_Frontend/commit/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "The current documentation and bounded updated support sample yielded no verified independent implementation or first-hand creative run for this scope.",
+            "note": "No first-hand report of this site producing an audio description was established.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "The separate media application, processing service, voice terms and prices require their own review.",
             "source_urls": [
-              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/main/README.md",
-              "https://github.com/ClarAlvez/See2Sound_Frontend/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/README.md",
+              "https://github.com/ClarAlvez/See2Sound_Frontend/tree/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed",
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/app/src/App.jsx",
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/app/package.json",
+              "https://github.com/ClarAlvez/See2Sound_Frontend/blob/28ec6658f04b8ca9d0eecbe548d17020eb17b4ed/LICENSE"
             ]
           }
         }
@@ -340209,77 +340394,99 @@
     "github:ankitasharma17077-creator/motioncanvas-ai": {
       "basis_edition": "2026-12-02",
       "record_sha256": "9ce525096bd25e13924e2dd27d7a60d7864a8632b32e6a3cf3a8e2ec0dab5116",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-15",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "Current complete documentation and software grant were compared to archived full sources. Recent release, code and support samples were reviewed with check-level limitations.",
-        "scope": "Map hand gestures into a browser-based particle scene for a participatory visual.",
+        "checked_on": "2026-12-15",
+        "summary": "The reviewed entry point loads an example animation. The current source tree did not substantiate the advertised hand-to-particle controls.",
+        "scope": "Check the proposed camera-driven hand gesture visual.",
         "caveats": [
-          "Source and documentation review. AI Media Scout did not execute the application.",
-          "One release, one commit and up to ten recently updated issue or PR entries were examined where returned."
+          "No reproducible hand model, camera inference runtime or service cost was established for this scene.",
+          "Source review only. No installation or hands-on testing."
         ],
         "sources": [
           {
-            "title": "Complete current project software license",
-            "url": "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/main/LICENSE"
+            "title": "Project documentation",
+            "url": "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/README.md"
           },
           {
-            "title": "Current complete project documentation",
-            "url": "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/main/README.md"
+            "title": "Complete root software license",
+            "url": "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/LICENSE"
           },
           {
-            "title": "Current source history",
+            "title": "Source inventory",
+            "url": "https://github.com/ankitasharma17077-creator/motioncanvas-ai/tree/2d5b2d8657eb631faa8f641638a6ecd45002b013"
+          },
+          {
+            "title": "Current revision",
             "url": "https://github.com/ankitasharma17077-creator/motioncanvas-ai/commit/2d5b2d8657eb631faa8f641638a6ecd45002b013"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/ankitasharma17077-creator/motioncanvas-ai/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Source review of package.json",
+            "url": "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/package.json"
+          },
+          {
+            "title": "Source review of src/project.ts",
+            "url": "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/src/project.ts"
+          },
+          {
+            "title": "Source review of src/scenes/example.tsx",
+            "url": "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/src/scenes/example.tsx"
           }
         ],
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The complete current software grant is byte-identical to the retained full-text review. Check the runtime, model and asset terms separately.",
+            "note": "The full MIT software grant retains its copyright and permission notices and standard warranty and liability disclaimer.",
             "source_urls": [
-              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/main/LICENSE"
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/LICENSE"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current workflow documentation matches the last reviewed complete source. It retains the same result evidence and limitations for the scoped workflow. Independent output reliability remains unverified.",
+            "note": "The examined scene animates a circle and text. No gesture-controlled particle output was established.",
             "source_urls": [
-              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/main/README.md"
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/README.md",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/tree/2d5b2d8657eb631faa8f641638a6ecd45002b013",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/package.json",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/src/project.ts",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/src/scenes/example.tsx"
             ]
           },
           "setup": {
             "status": "unknown",
-            "note": "Current installation and first-use documentation matches the prior complete guide. The documented route and its prerequisites remain unchanged. Independent reproduction remains unverified.",
+            "note": "The README describes Next.js, while the package uses Vite and Motion Canvas. The server named by the AI script was absent from the reviewed source tree.",
             "source_urls": [
-              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "unknown",
-            "note": "The current documentation still declares the same model, runtime and service routes. Check terms and costs for the selected components. Complete scoped clearance remains unverified.",
-            "source_urls": [
-              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/main/README.md"
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/README.md",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/tree/2d5b2d8657eb631faa8f641638a6ecd45002b013",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/package.json",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/src/project.ts",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/src/scenes/example.tsx"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current commit 2026-08-04 Fix build command for Linux using shx. The source refresh establishes activity where listed. Reliability and continuing support for the scoped workflow remain unverified.",
+            "note": "Reviewed revision dated 2026-08-04. No matching support or release evidence for hand tracking was established.",
             "source_urls": [
               "https://github.com/ankitasharma17077-creator/motioncanvas-ai/commit/2d5b2d8657eb631faa8f641638a6ecd45002b013"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "The current documentation and bounded updated support sample yielded no verified independent implementation or first-hand creative run for this scope.",
+            "note": "The reviewed material did not establish a user controlling particles by camera.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "No reproducible hand model, camera inference runtime or service cost was established for this scene.",
             "source_urls": [
-              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/main/README.md",
-              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/README.md",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/tree/2d5b2d8657eb631faa8f641638a6ecd45002b013",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/package.json",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/src/project.ts",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/src/scenes/example.tsx",
+              "https://github.com/ankitasharma17077-creator/motioncanvas-ai/blob/2d5b2d8657eb631faa8f641638a6ecd45002b013/LICENSE"
             ]
           }
         }
@@ -373050,87 +373257,123 @@
     "github:open4dfoundation/open4d": {
       "basis_edition": "2026-12-04",
       "record_sha256": "c9c3fd33a9b27cb0f85d343a33e722a78942626c2afd23b64829db200e2c16a3",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-15",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "The current project sources and support evidence were rechecked for the scoped workflow. Available source evidence and retrieval gaps are recorded in the six checks.",
-        "scope": "Import a small dynamic splat or mesh sequence, compare the decoded motion with a visually checked baseline, and evaluate a selected neural codec backend.",
+        "checked_on": "2026-12-15",
+        "summary": "The project lists unresolved distribution rights and several restricted software components. Do not assume the top-level grant covers the combined tree.",
+        "scope": "Inspect time-varying geometry using the research codec integrations.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample.",
-          "The current documentation announces a released package and provides installation steps. The earlier pending distribution statement no longer applies."
+          "The project separately flags native binaries, datasets and model sources. Check component, data and model permissions before selecting a workflow.",
+          "Source review only. No installation or hands-on testing."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/open4dfoundation/Open4D/blob/main/LICENSE"
+            "title": "Project documentation",
+            "url": "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/README.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/open4dfoundation/Open4D/blob/main/README.md"
+            "title": "Complete root software license",
+            "url": "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/LICENSE"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/open4dfoundation/Open4D/releases/tag/v0.1.0"
+            "title": "Source inventory",
+            "url": "https://github.com/open4dfoundation/Open4D/tree/a116b83e42b43d2073bc6ea43eaff252080f9756"
           },
           {
-            "title": "Current evidence or dated source attempt",
+            "title": "Current revision",
             "url": "https://github.com/open4dfoundation/Open4D/commit/a116b83e42b43d2073bc6ea43eaff252080f9756"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/open4dfoundation/Open4D/commit/ddec4cbc03e7bf69953b777e90cd7020d7f4be39"
+            "title": "Source review of .github/THIRD_PARTY.md",
+            "url": "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/.github/THIRD_PARTY.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://api.github.com/repos/open4dfoundation/open4d/issues?state=all&sort=updated&direction=desc&per_page=10"
+            "title": "Source review of open4d/codecs/queen/source/LICENSE.md",
+            "url": "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/queen/source/LICENSE.md"
+          },
+          {
+            "title": "Source review of open4d/codecs/rerf/source/upstream/LICENSE",
+            "url": "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/rerf/source/upstream/LICENSE"
+          },
+          {
+            "title": "Source review of open4d/codecs/tvmc/source/LICENSE.md",
+            "url": "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/tvmc/source/LICENSE.md"
+          },
+          {
+            "title": "Source review of open4d/reconstruction/gs_tools/rasterizers/diff-gaussian-rasterization/LICENSE.md",
+            "url": "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/reconstruction/gs_tools/rasterizers/diff-gaussian-rasterization/LICENSE.md"
+          },
+          {
+            "title": "Release information",
+            "url": "https://github.com/open4dfoundation/Open4D/releases/tag/v0.2.0"
           }
         ],
         "checks": {
           "license": {
-            "status": "verified",
-            "note": "The complete current software grant matches the archived verified text or the reviewed standard reference. Dependency terms remain separate.",
+            "status": "unknown",
+            "note": "Reviewed the complete MIT grant for the project and the third-party ledger. The RERF implementation is marked for research only, TVMC has noncommercial software terms and additional components have unresolved grants. Scope for the combined software remains unverified.",
             "source_urls": [
-              "https://github.com/open4dfoundation/Open4D/blob/main/LICENSE"
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/LICENSE",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/.github/THIRD_PARTY.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/queen/source/LICENSE.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/rerf/source/upstream/LICENSE",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/tvmc/source/LICENSE.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/reconstruction/gs_tools/rasterizers/diff-gaussian-rasterization/LICENSE.md"
             ]
           },
           "results": {
-            "status": "documented",
-            "note": "Current primary sources document a generated result or a scoped example. Reliability on new creative material remains unverified.",
+            "status": "unknown",
+            "note": "The release reports new tracking and codec integration. No controlled reconstruction comparison using a cleared end-to-end path was established.",
             "source_urls": [
-              "https://github.com/open4dfoundation/Open4D/blob/main/README.md"
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/README.md",
+              "https://github.com/open4dfoundation/Open4D/tree/a116b83e42b43d2073bc6ea43eaff252080f9756",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/.github/THIRD_PARTY.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/queen/source/LICENSE.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/rerf/source/upstream/LICENSE",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/tvmc/source/LICENSE.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/reconstruction/gs_tools/rasterizers/diff-gaussian-rasterization/LICENSE.md"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "Current project documentation describes an installation or first-use path. Reproduction and platform coverage remain unverified.",
+            "note": "The documentation includes Python 3.10 through 3.13 and separate viewer and geometry extras. These do not establish availability of every codec.",
             "source_urls": [
-              "https://github.com/open4dfoundation/Open4D/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current project material describes dependencies. Exact model, host, service and cost terms need review for the selected workflow.",
-            "source_urls": [
-              "https://github.com/open4dfoundation/Open4D/blob/main/README.md"
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/README.md",
+              "https://github.com/open4dfoundation/Open4D/tree/a116b83e42b43d2073bc6ea43eaff252080f9756",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/.github/THIRD_PARTY.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/queen/source/LICENSE.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/rerf/source/upstream/LICENSE",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/tvmc/source/LICENSE.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/reconstruction/gs_tools/rasterizers/diff-gaussian-rasterization/LICENSE.md"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Published release 2026-08-05. Current source revision 2026-12-11. Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "note": "Reviewed revision dated 2026-12-11. The release expands tracking and integrates research codecs. Repository notices leave distribution issues open.",
             "source_urls": [
-              "https://github.com/open4dfoundation/Open4D/releases/tag/v0.1.0",
               "https://github.com/open4dfoundation/Open4D/commit/a116b83e42b43d2073bc6ea43eaff252080f9756",
-              "https://github.com/open4dfoundation/Open4D/commit/ddec4cbc03e7bf69953b777e90cd7020d7f4be39"
+              "https://github.com/open4dfoundation/Open4D/releases/tag/v0.2.0"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "No independent user reproduction of the integrated codec route was established in the sources reviewed.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "The project separately flags native binaries, datasets and model sources. Check component, data and model permissions before selecting a workflow.",
             "source_urls": [
-              "https://api.github.com/repos/open4dfoundation/open4d/issues?state=all&sort=updated&direction=desc&per_page=10"
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/README.md",
+              "https://github.com/open4dfoundation/Open4D/tree/a116b83e42b43d2073bc6ea43eaff252080f9756",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/.github/THIRD_PARTY.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/queen/source/LICENSE.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/rerf/source/upstream/LICENSE",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/codecs/tvmc/source/LICENSE.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/open4d/reconstruction/gs_tools/rasterizers/diff-gaussian-rasterization/LICENSE.md",
+              "https://github.com/open4dfoundation/Open4D/blob/a116b83e42b43d2073bc6ea43eaff252080f9756/LICENSE"
             ]
           }
         }
@@ -413634,81 +413877,111 @@
     "github:gofq/b2ue": {
       "basis_edition": "2026-12-09",
       "record_sha256": "8e1d6a3ce20d9804c91596be13bce386b9bbecf962848b16a72be0629a7a7916",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-15",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "Current full-text project and software-license evidence and dated repository support samples were rechecked.",
-        "scope": "Make a test hard-surface prop and inspect topology, normals, scale and material roughness before delivering a scene asset.",
+        "checked_on": "2026-12-15",
+        "summary": "The README and changelog describe prompt-based modeling as planned. The working mesh preparation and export features can process an existing asset. Do not rely on this version for AI generation.",
+        "scope": "Assess the proposed Claude integration for modeling a prop in Blender.",
         "caveats": [
-          "Source review. No installation or creative-output testing by AI Media Scout.",
-          "Up to one release, one current mainline commit and ten support entries informed the status."
+          "The proposed integration would depend on a separate service. Current setup, service pricing for this workflow and data handling remain unresolved.",
+          "Source review only. No installation or hands-on testing."
         ],
         "sources": [
           {
-            "title": "Current complete software grant or attempted license retrieval",
-            "url": "https://github.com/gofQ/b2ue/blob/main/LICENSE"
+            "title": "Project documentation",
+            "url": "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/README.md"
           },
           {
-            "title": "Current project documentation",
-            "url": "https://github.com/gofQ/b2ue/blob/main/README.md"
+            "title": "Complete root software license",
+            "url": "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/LICENSE"
           },
           {
-            "title": "Most recent API-visible published release",
-            "url": "https://github.com/gofQ/b2ue/releases/tag/v0.4.6"
+            "title": "Source inventory",
+            "url": "https://github.com/gofQ/b2ue/tree/02544ee8c2bf01a781027341817a7220b7da8edc"
           },
           {
-            "title": "Most recent default-branch source change",
+            "title": "Current revision",
             "url": "https://github.com/gofQ/b2ue/commit/02544ee8c2bf01a781027341817a7220b7da8edc"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/gofQ/b2ue/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Source review of b2ue/addon.py",
+            "url": "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/addon.py"
+          },
+          {
+            "title": "Source review of b2ue/cli.py",
+            "url": "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/cli.py"
+          },
+          {
+            "title": "Source review of b2ue/pipeline.py",
+            "url": "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/pipeline.py"
+          },
+          {
+            "title": "Source review of CHANGELOG.md",
+            "url": "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/CHANGELOG.md"
+          },
+          {
+            "title": "Release information",
+            "url": "https://github.com/gofQ/b2ue/releases/tag/v0.4.6"
           }
         ],
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The full current file is byte-identical to the prior verified grant. The grant applies to the code, with dependency terms checked separately.",
+            "note": "The full GPL version 3 text covers redistribution and corresponding source, warranty and liability exclusions and the application appendix. Separate input assets retain their own terms.",
             "source_urls": [
-              "https://github.com/gofQ/b2ue/blob/main/LICENSE"
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/LICENSE"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current project material did not establish repeatable scoped creative results. Classify any demonstration in the sources as supporting context only.",
+            "note": "The reported measurements evaluate processing of preexisting assets. This does not show a prompt generating a model in Blender.",
             "source_urls": [
-              "https://github.com/gofQ/b2ue/blob/main/README.md"
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/README.md",
+              "https://github.com/gofQ/b2ue/tree/02544ee8c2bf01a781027341817a7220b7da8edc",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/addon.py",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/cli.py",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/pipeline.py",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/CHANGELOG.md"
             ]
           },
           "setup": {
             "status": "unknown",
-            "note": "Current source material did not establish a reproducible first run for the scoped workflow and platform.",
+            "note": "The add-on and command line process supplied assets. No implemented Claude connection for the proposed workflow was established in the reviewed code.",
             "source_urls": [
-              "https://github.com/gofQ/b2ue/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "unknown",
-            "note": "The selected models and runtime, their applicable terms and likely costs were not fully established by the current sources.",
-            "source_urls": [
-              "https://github.com/gofQ/b2ue/blob/main/README.md"
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/README.md",
+              "https://github.com/gofQ/b2ue/tree/02544ee8c2bf01a781027341817a7220b7da8edc",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/addon.py",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/cli.py",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/pipeline.py",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/CHANGELOG.md"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Sampled release 2026-10-11. Sampled source change 2026-10-11. Support and unresolved blockers for the scoped workflow remain only partially established.",
+            "note": "Reviewed revision dated 2026-10-11. The changelog places the Claude feature on the roadmap. Current support for that integration is unconfirmed.",
             "source_urls": [
-              "https://github.com/gofQ/b2ue/releases/tag/v0.4.6",
-              "https://github.com/gofQ/b2ue/commit/02544ee8c2bf01a781027341817a7220b7da8edc"
+              "https://github.com/gofQ/b2ue/commit/02544ee8c2bf01a781027341817a7220b7da8edc",
+              "https://github.com/gofQ/b2ue/releases/tag/v0.4.6"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Reviewed 0 returned support entries. The current sample does not establish an independent first-hand creative result for this workflow.",
+            "note": "The reviewed sources do not establish an independent user generating a prop through the proposed panel.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "The proposed integration would depend on a separate service. Current setup, service pricing for this workflow and data handling remain unresolved.",
             "source_urls": [
-              "https://github.com/gofQ/b2ue/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/README.md",
+              "https://github.com/gofQ/b2ue/tree/02544ee8c2bf01a781027341817a7220b7da8edc",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/addon.py",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/cli.py",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/b2ue/pipeline.py",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/CHANGELOG.md",
+              "https://github.com/gofQ/b2ue/blob/02544ee8c2bf01a781027341817a7220b7da8edc/LICENSE"
             ]
           }
         }
@@ -436116,6 +436389,123 @@
             "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
             "source_urls": [
               "https://api.github.com/repos/zeussheen/video-agent-bridge/issues?state=all&sort=updated&direction=desc&per_page=10"
+            ]
+          }
+        }
+      }
+    },
+    "github:ntou-arrays-start-at-one/give-ocean-a-piece-of-your-mind": {
+      "basis_edition": "2026-12-14",
+      "record_sha256": "474ab267ab9ed1297261dab6bd506706bc921a97504da26af98e1d3158001666",
+      "checked_on": "2026-12-15",
+      "assessment": {
+        "tier": "unverified",
+        "method": "source-review",
+        "checked_on": "2026-12-15",
+        "summary": "The bundled neural colorization component explicitly prohibits commercial use. The root MIT license does not establish open terms for that workflow.",
+        "scope": "Compare the restoration and neural colorization routes for underwater imagery.",
+        "caveats": [
+          "Model permissions and dataset terms require separate review. Do not rely on the root grant for the bundled restricted code.",
+          "Source review only. No installation or hands-on testing."
+        ],
+        "sources": [
+          {
+            "title": "Project documentation",
+            "url": "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/README.md"
+          },
+          {
+            "title": "Complete root software license",
+            "url": "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/LICENSE"
+          },
+          {
+            "title": "Source inventory",
+            "url": "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/tree/d78819bc9f73f9e13203f3b37949a056b7d731a3"
+          },
+          {
+            "title": "Current revision",
+            "url": "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/commit/d78819bc9f73f9e13203f3b37949a056b7d731a3"
+          },
+          {
+            "title": "Source review of neural-colorization/LICENSE",
+            "url": "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/neural-colorization/LICENSE"
+          },
+          {
+            "title": "Source review of waternet/LICENSE",
+            "url": "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/waternet/LICENSE"
+          },
+          {
+            "title": "Source review of main.py",
+            "url": "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/main.py"
+          },
+          {
+            "title": "Source review of requirements.txt",
+            "url": "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/requirements.txt"
+          },
+          {
+            "title": "Project issue 27",
+            "url": "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/issues/27"
+          }
+        ],
+        "checks": {
+          "license": {
+            "status": "unknown",
+            "note": "Reviewed the complete MIT root license and both nested licenses. The neural-colorization text adds a personal or research condition and prohibits commercial use above GPL text. WaterNet has a separate MIT grant. Treat the combined route as restricted.",
+            "source_urls": [
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/LICENSE",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/neural-colorization/LICENSE",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/waternet/LICENSE"
+            ]
+          },
+          "results": {
+            "status": "unknown",
+            "note": "No reference-based test established accurate recovery of original colors. Keep colorized reconstructions identified as interpretations.",
+            "source_urls": [
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/README.md",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/tree/d78819bc9f73f9e13203f3b37949a056b7d731a3",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/neural-colorization/LICENSE",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/waternet/LICENSE",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/main.py",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/requirements.txt"
+            ]
+          },
+          "setup": {
+            "status": "documented",
+            "note": "The requirements list PyQt5 and OpenCV, with main.py as the documented entry point. The repository describes separate development work on WaterNet.",
+            "source_urls": [
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/README.md",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/tree/d78819bc9f73f9e13203f3b37949a056b7d731a3",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/neural-colorization/LICENSE",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/waternet/LICENSE",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/main.py",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/requirements.txt"
+            ]
+          },
+          "maintenance": {
+            "status": "documented",
+            "note": "Reviewed revision dated 2023-12-24. A contributor reported palette analysis trouble in an older environment. Current fixes and support remain unconfirmed.",
+            "source_urls": [
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/commit/d78819bc9f73f9e13203f3b37949a056b7d731a3",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/issues/27"
+            ]
+          },
+          "independent_use": {
+            "status": "unknown",
+            "note": "A contributor reported a palette analysis problem. This does not independently confirm the underwater colorization workflow.",
+            "source_urls": [
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/issues/27"
+            ]
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "Model permissions and dataset terms require separate review. Do not rely on the root grant for the bundled restricted code.",
+            "source_urls": [
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/README.md",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/tree/d78819bc9f73f9e13203f3b37949a056b7d731a3",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/neural-colorization/LICENSE",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/waternet/LICENSE",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/main.py",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/requirements.txt",
+              "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/LICENSE"
             ]
           }
         }
