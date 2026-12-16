@@ -14839,81 +14839,83 @@
     "github:glanderness/beeftv": {
       "basis_edition": "2026-10-03",
       "record_sha256": "bb0bf77701234f7927c2965b59d6b1eff582d3240ad07d601d663f8b74f682c3",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-16",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "The current project sources and support evidence were rechecked for the scoped workflow. Available source evidence and retrieval gaps are recorded in the six checks.",
-        "scope": "Assess the currently released storyboard and generation workspace separately from historic MIT-licensed editions.",
+        "checked_on": "2026-12-16",
+        "summary": "The current license adds source-available terms for new original contributions. Part A restricts compensated distribution and external service use. Part B keeps historical and upstream MIT rights. The present combined application fails the open-source software check.",
+        "scope": "Using the present canvas to assemble storyboard references and generate shot variations.",
         "caveats": [
-          "Source review only. AI Media Scout did not install or run this application.",
-          "The evidence includes the primary sources reached and the bounded current support and project-history sample."
+          "Do not rely on the earlier MIT label for the current combined release. The new terms distinguish uses of the software from delivery of creative output.",
+          "Documentation and source review only. No installation or hands-on test was performed."
         ],
         "sources": [
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/glanderness/BeefTV/blob/main/LICENSE"
+            "title": "Project documentation at the checked revision",
+            "url": "https://github.com/glanderness/BeefTV/blob/a516e13f9026fb0b32e191710835d0fb70e795ef/README.md"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/glanderness/BeefTV/blob/main/README.md"
+            "title": "Complete software license",
+            "url": "https://github.com/glanderness/BeefTV/blob/a516e13f9026fb0b32e191710835d0fb70e795ef/LICENSE"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/glanderness/BeefTV/releases/tag/v2.10.0"
+            "title": "Checked commit",
+            "url": "https://github.com/glanderness/BeefTV/commit/a516e13f9026fb0b32e191710835d0fb70e795ef"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/glanderness/BeefTV/commit/b96f4eebefd97f612648da364d5270d24d34215a"
+            "title": "Source tree",
+            "url": "https://github.com/glanderness/BeefTV/tree/a516e13f9026fb0b32e191710835d0fb70e795ef"
           },
           {
-            "title": "Current evidence or dated source attempt",
-            "url": "https://github.com/glanderness/BeefTV/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Reviewed release notes",
+            "url": "https://github.com/glanderness/BeefTV/releases/tag/v2.11.1"
           }
         ],
         "checks": {
           "license": {
-            "status": "unknown",
-            "note": "The 2026-12-14 read did not establish the full current grant for this workflow. Prior license screening remains dated.",
+            "status": "failed",
+            "note": "The current license adds source-available terms for new original contributions. Part A restricts compensated distribution and external service use. Part B keeps historical and upstream MIT rights. The present combined application fails the open-source software check.",
             "source_urls": [
-              "https://github.com/glanderness/BeefTV/blob/main/LICENSE"
+              "https://github.com/glanderness/BeefTV/blob/a516e13f9026fb0b32e191710835d0fb70e795ef/LICENSE",
+              "https://github.com/glanderness/BeefTV/blob/a516e13f9026fb0b32e191710835d0fb70e795ef/README.md"
             ]
           },
           "results": {
-            "status": "documented",
-            "note": "Current primary sources document a generated result or a scoped example. Reliability on new creative material remains unverified.",
+            "status": "unknown",
+            "note": "The release describes aspect ratio corrections in image-to-video workflows. No matched evaluation of shot continuity was established.",
             "source_urls": [
-              "https://github.com/glanderness/BeefTV/blob/main/README.md"
+              "https://github.com/glanderness/BeefTV/blob/a516e13f9026fb0b32e191710835d0fb70e795ef/README.md",
+              "https://github.com/glanderness/BeefTV/releases/tag/v2.11.1"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "Current project documentation describes an installation or first-use path. Reproduction and platform coverage remain unverified.",
+            "note": "The project provides macOS and Windows desktop setup directions. Independent reproduction of the full workflow remains unverified.",
             "source_urls": [
-              "https://github.com/glanderness/BeefTV/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current project material describes dependencies. Exact model, host, service and cost terms need review for the selected workflow.",
-            "source_urls": [
-              "https://github.com/glanderness/BeefTV/blob/main/README.md"
+              "https://github.com/glanderness/BeefTV/blob/a516e13f9026fb0b32e191710835d0fb70e795ef/README.md",
+              "https://github.com/glanderness/BeefTV/tree/a516e13f9026fb0b32e191710835d0fb70e795ef"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Published release 2026-12-13. Current source revision 2026-12-14. Current sources leave production support or outstanding blockers for this precise workflow unresolved.",
+            "note": "Release v2.11.1 describes fixes to frame aspect selection and the image-editing assistant. Revision history also records continuing work.",
             "source_urls": [
-              "https://github.com/glanderness/BeefTV/releases/tag/v2.10.0",
-              "https://github.com/glanderness/BeefTV/commit/b96f4eebefd97f612648da364d5270d24d34215a"
+              "https://github.com/glanderness/BeefTV/releases/tag/v2.11.1",
+              "https://github.com/glanderness/BeefTV/commit/a516e13f9026fb0b32e191710835d0fb70e795ef"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Current project and bounded support sources did not verify independent first-hand use of the exact creative workflow.",
+            "note": "The available discussion sample shows contributor changes. It does not establish independent use of this shot workflow.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "Generation uses separately governed model providers and may spend service credits. Verify charges and rights for each asset independently.",
             "source_urls": [
-              "https://github.com/glanderness/BeefTV/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/glanderness/BeefTV/blob/a516e13f9026fb0b32e191710835d0fb70e795ef/README.md",
+              "https://github.com/glanderness/BeefTV/releases/tag/v2.11.1"
             ]
           }
         }
@@ -334466,76 +334468,77 @@
     "github:serdaraltin/fusion-motion-engine": {
       "basis_edition": "2026-12-02",
       "record_sha256": "4176742163378e192b19d2f2e0b733e262df890a869bde95d9bd182f34018b83",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-16",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "Current full-text project and software-license evidence and dated repository support samples were rechecked.",
-        "scope": "Documented Kinect 2 and IMU capture concept for an Unreal animation scene.",
+        "checked_on": "2026-12-16",
+        "summary": "The complete license file matches GNU AGPL version 3. The README names GPL version 3 and prohibits commercial use. These statements conflict. Clarification is needed before reuse.",
+        "scope": "Kinect and IMU motion capture for animation in an Unreal scene.",
         "caveats": [
-          "Source review. No installation or creative-output testing by AI Media Scout.",
-          "Up to one release, one current mainline commit and ten support entries informed the status."
+          "Hold reuse while the noncommercial wording and conflicting software license names remain unresolved.",
+          "Documentation and source review only. No installation or hands-on test was performed."
         ],
         "sources": [
           {
-            "title": "Current complete software grant or attempted license retrieval",
-            "url": "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/LICENSE"
+            "title": "Project documentation at the checked revision",
+            "url": "https://github.com/serdaraltin/fusion-motion-engine/blob/a4f9fbaf776dd41147a961900939abfb7a637d27/README.md"
           },
           {
-            "title": "Current project documentation",
-            "url": "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md"
+            "title": "Complete software license",
+            "url": "https://github.com/serdaraltin/fusion-motion-engine/blob/a4f9fbaf776dd41147a961900939abfb7a637d27/LICENSE"
           },
           {
-            "title": "Most recent default-branch source change",
+            "title": "Checked commit",
             "url": "https://github.com/serdaraltin/fusion-motion-engine/commit/a4f9fbaf776dd41147a961900939abfb7a637d27"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/serdaraltin/fusion-motion-engine/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Source tree",
+            "url": "https://github.com/serdaraltin/fusion-motion-engine/tree/a4f9fbaf776dd41147a961900939abfb7a637d27"
           }
         ],
         "checks": {
           "license": {
-            "status": "verified",
-            "note": "The full file matches the archived AGPL-3.0 reference. The grant applies to the code, with dependency terms checked separately.",
+            "status": "unknown",
+            "note": "The complete license file matches GNU AGPL version 3. The README names GPL version 3 and prohibits commercial use. These statements conflict. Clarification is needed before reuse.",
             "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/LICENSE"
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/a4f9fbaf776dd41147a961900939abfb7a637d27/LICENSE",
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/a4f9fbaf776dd41147a961900939abfb7a637d27/README.md"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current project material did not establish repeatable scoped creative results. Classify any demonstration in the sources as supporting context only.",
+            "note": "The source describes moving a character in real time. The reviewed tree does not establish tracking accuracy on recorded animation.",
             "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md"
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/a4f9fbaf776dd41147a961900939abfb7a637d27/README.md",
+              "https://github.com/serdaraltin/fusion-motion-engine/tree/a4f9fbaf776dd41147a961900939abfb7a637d27"
             ]
           },
           "setup": {
             "status": "unknown",
-            "note": "Current source material did not establish a reproducible first run for the scoped workflow and platform.",
+            "note": "The clone example uses a placeholder owner. The reviewed files do not establish a reproducible Unreal project with a trained tracker.",
             "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "unknown",
-            "note": "The selected models and runtime, their applicable terms and likely costs were not fully established by the current sources.",
-            "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/blob/dev/README.md"
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/a4f9fbaf776dd41147a961900939abfb7a637d27/README.md",
+              "https://github.com/serdaraltin/fusion-motion-engine/tree/a4f9fbaf776dd41147a961900939abfb7a637d27"
             ]
           },
           "maintenance": {
-            "status": "documented",
-            "note": "Sampled source change 2025-08-30. Support and unresolved blockers for the scoped workflow remain only partially established.",
+            "status": "unknown",
+            "note": "The sampled history ends on 30 August 2025. No release or support thread established ongoing help for this setup.",
             "source_urls": [
               "https://github.com/serdaraltin/fusion-motion-engine/commit/a4f9fbaf776dd41147a961900939abfb7a637d27"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Reviewed 0 returned support entries. The current sample does not establish an independent first-hand creative result for this workflow.",
+            "note": "No independent account of a complete recorded animation was found in the reviewed issue and project sources.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The author lists Kinect 2, IMU sensors, compatible microcontrollers, OpenCV and the Unreal host. Verify hardware access and host conditions separately.",
             "source_urls": [
-              "https://github.com/serdaraltin/fusion-motion-engine/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/serdaraltin/fusion-motion-engine/blob/a4f9fbaf776dd41147a961900939abfb7a637d27/README.md"
             ]
           }
         }
@@ -436506,6 +436509,191 @@
               "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/main.py",
               "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/requirements.txt",
               "https://github.com/NTOU-Arrays-Start-at-One/Give-ocean-a-piece-of-your-mind/blob/d78819bc9f73f9e13203f3b37949a056b7d731a3/LICENSE"
+            ]
+          }
+        }
+      }
+    },
+    "github:heartb1t/videotranslatorai": {
+      "basis_edition": "2026-12-14",
+      "record_sha256": "6006d0f03e5e53ad5308ccde39c2cde3989a9e97d458834ab5aaa26b7fdb0c99",
+      "checked_on": "2026-12-16",
+      "assessment": {
+        "tier": "unverified",
+        "method": "source-review",
+        "checked_on": "2026-12-16",
+        "summary": "The archived file contains the complete MIT grant and package metadata names MIT. A separate README notice calls the tool personal and noncommercial. Its scope relative to the code and downloaded media needs clarification.",
+        "scope": "Translating and revoicing an authorized local video while retaining background sound.",
+        "caveats": [
+          "Use only material cleared for translation and dubbing. Resolve the separate use notice before relying on commercial permissions.",
+          "Documentation and source review only. No installation or hands-on test was performed."
+        ],
+        "sources": [
+          {
+            "title": "Project documentation at the checked revision",
+            "url": "https://github.com/HeartB1t/VideoTranslatorAI/blob/6b15662900996b50188d9050040e6bcd0b0e634a/README.md"
+          },
+          {
+            "title": "Complete software license",
+            "url": "https://github.com/HeartB1t/VideoTranslatorAI/blob/6b15662900996b50188d9050040e6bcd0b0e634a/LICENSE"
+          },
+          {
+            "title": "Checked commit",
+            "url": "https://github.com/HeartB1t/VideoTranslatorAI/commit/6b15662900996b50188d9050040e6bcd0b0e634a"
+          },
+          {
+            "title": "Source tree",
+            "url": "https://github.com/HeartB1t/VideoTranslatorAI/tree/6b15662900996b50188d9050040e6bcd0b0e634a"
+          },
+          {
+            "title": "Package metadata",
+            "url": "https://github.com/HeartB1t/VideoTranslatorAI/blob/6b15662900996b50188d9050040e6bcd0b0e634a/pyproject.toml"
+          },
+          {
+            "title": "Release v2.1.6",
+            "url": "https://github.com/HeartB1t/VideoTranslatorAI/releases/tag/v2.1.6"
+          }
+        ],
+        "checks": {
+          "license": {
+            "status": "unknown",
+            "note": "The archived file contains the complete MIT grant and package metadata names MIT. A separate README notice calls the tool personal and noncommercial. Its scope relative to the code and downloaded media needs clarification.",
+            "source_urls": [
+              "https://github.com/HeartB1t/VideoTranslatorAI/blob/6b15662900996b50188d9050040e6bcd0b0e634a/LICENSE",
+              "https://github.com/HeartB1t/VideoTranslatorAI/blob/6b15662900996b50188d9050040e6bcd0b0e634a/README.md",
+              "https://github.com/HeartB1t/VideoTranslatorAI/blob/6b15662900996b50188d9050040e6bcd0b0e634a/pyproject.toml"
+            ]
+          },
+          "results": {
+            "status": "unknown",
+            "note": "The project describes a dubbing pipeline. No matched evaluation establishing preservation of background audio was found.",
+            "source_urls": [
+              "https://github.com/HeartB1t/VideoTranslatorAI/blob/6b15662900996b50188d9050040e6bcd0b0e634a/README.md"
+            ]
+          },
+          "setup": {
+            "status": "documented",
+            "note": "An installer and a Python route are documented. The package requires Python 3.10 through 3.13. Full reproduction remains open.",
+            "source_urls": [
+              "https://github.com/HeartB1t/VideoTranslatorAI/blob/6b15662900996b50188d9050040e6bcd0b0e634a/pyproject.toml",
+              "https://github.com/HeartB1t/VideoTranslatorAI/blob/6b15662900996b50188d9050040e6bcd0b0e634a/README.md"
+            ]
+          },
+          "maintenance": {
+            "status": "documented",
+            "note": "The repository includes release v2.1.6 on 6 November and a source update on 10 November 2026. Long-term support remains unclear.",
+            "source_urls": [
+              "https://github.com/HeartB1t/VideoTranslatorAI/releases/tag/v2.1.6",
+              "https://github.com/HeartB1t/VideoTranslatorAI/commit/6b15662900996b50188d9050040e6bcd0b0e634a"
+            ]
+          },
+          "independent_use": {
+            "status": "unknown",
+            "note": "The reviewed thread sample contains a maintainer change request. It does not establish outside use of the dubbing workflow.",
+            "source_urls": []
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "Local Whisper and translation options have separate weight terms. Edge speech and online translators transmit material to external services. Check provider charges and voice rights.",
+            "source_urls": [
+              "https://github.com/HeartB1t/VideoTranslatorAI/blob/6b15662900996b50188d9050040e6bcd0b0e634a/README.md"
+            ]
+          }
+        }
+      }
+    },
+    "github:hyzhou404/freefix": {
+      "basis_edition": "2026-12-14",
+      "record_sha256": "dd5304cce3a5c56131d037c7e18c64ff6cfd505d9f6e3f9898f343ecb8197568",
+      "checked_on": "2026-12-16",
+      "assessment": {
+        "tier": "unverified",
+        "method": "source-review",
+        "checked_on": "2026-12-16",
+        "summary": "The complete root license grants MIT terms. The bundled UniDepth code carries CC BY-NC 4.0, and the depth module imports UniDepthV2. Permissions for the combined workflow need separate review.",
+        "scope": "Reconstructing a Gaussian scene and checking interpolated views and export fidelity.",
+        "caveats": [
+          "Do not assume that the root grant covers the bundled depth library. Check both rendering and interchange in the intended viewer.",
+          "Documentation and source review only. No installation or hands-on test was performed."
+        ],
+        "sources": [
+          {
+            "title": "Project documentation at the checked revision",
+            "url": "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/README.md"
+          },
+          {
+            "title": "Complete software license",
+            "url": "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/LICENSE"
+          },
+          {
+            "title": "Checked commit",
+            "url": "https://github.com/hyzhou404/FreeFix/commit/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2"
+          },
+          {
+            "title": "Source tree",
+            "url": "https://github.com/hyzhou404/FreeFix/tree/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2"
+          },
+          {
+            "title": "Separate UniDepth license",
+            "url": "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/submodules/UniDepth/LICENSE"
+          },
+          {
+            "title": "Depth prediction adapter",
+            "url": "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/recon/depth_model.py"
+          },
+          {
+            "title": "User report on trained scene export",
+            "url": "https://github.com/hyzhou404/FreeFix/issues/4"
+          }
+        ],
+        "checks": {
+          "license": {
+            "status": "unknown",
+            "note": "The complete root license grants MIT terms. The bundled UniDepth code carries CC BY-NC 4.0, and the depth module imports UniDepthV2. Permissions for the combined workflow need separate review.",
+            "source_urls": [
+              "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/LICENSE",
+              "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/submodules/UniDepth/LICENSE",
+              "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/recon/depth_model.py"
+            ]
+          },
+          "results": {
+            "status": "documented",
+            "note": "One user reports plausible training views and elongated Gaussians in exported scenes. Accuracy after refinement remains open.",
+            "source_urls": [
+              "https://github.com/hyzhou404/FreeFix/issues/4"
+            ]
+          },
+          "setup": {
+            "status": "documented",
+            "note": "The guide gives a Pixi environment and an example reconstruction command. External weights and export compatibility require checking.",
+            "source_urls": [
+              "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/README.md",
+              "https://github.com/hyzhou404/FreeFix/tree/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2"
+            ]
+          },
+          "maintenance": {
+            "status": "unknown",
+            "note": "The reviewed source dates to March 6, 2026. The open PLY export discussion does not establish ongoing support.",
+            "source_urls": [
+              "https://github.com/hyzhou404/FreeFix/commit/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2",
+              "https://github.com/hyzhou404/FreeFix/issues/4"
+            ]
+          },
+          "independent_use": {
+            "status": "verified",
+            "note": "A user reports training on an L40S using Linux, then inspecting the PLY in external viewers. This confirms use and documents an export issue.",
+            "source_urls": [
+              "https://github.com/hyzhou404/FreeFix/issues/4"
+            ],
+            "source_kind": "independent"
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "Check the noncommercial component, dataset, diffusion model and depth weights separately. The cost and permissions for a complete deployment remain unresolved.",
+            "source_urls": [
+              "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/README.md",
+              "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/recon/depth_model.py",
+              "https://github.com/hyzhou404/FreeFix/blob/e0ec6a858a0ba644325d8ca4bbb2f7f8b74caad2/submodules/UniDepth/LICENSE"
             ]
           }
         }
