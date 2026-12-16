@@ -106,8 +106,10 @@ no private destination or credentials. Use the existing single chat automation.
 8. After successful final delivery verification, or after verified weekly library
    maintenance of an already-sent edition, run `python3 -m media_scout cleanup
    --apply --date YYYY-MM-DD`. Follow CLEANUP.md. The command retains all sealed
-   artifacts, evidence, catalogs, receipts, settings and PC runtimes; only proven
-   redundant metadata copies and disposable old cache/temporary files qualify.
+   artifacts, evidence, catalogs, receipts, settings and PC runtimes. It checks
+   disposable local caches, old working copies, duplicate manifest output and
+   recoverable query indexes. Outside the checkout it checks only this project's
+   macOS Python cache mirror. Never clean shared folders or other checkouts.
    Keep its private journal. If cleanup is blocked or partial, preserve remaining
    files and report the maintenance issue without rebuilding or resending email.
 

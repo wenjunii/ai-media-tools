@@ -13,9 +13,13 @@ python3 -m media_scout cleanup --full
 python3 -m media_scout cleanup --apply
 ```
 
-The command removes only:
+## Eligible files
 
 - Python bytecode and Finder metadata in source/test trees older than one day.
+- Old Finder metadata at the checkout root. The three additional locations
+  `research/.DS_Store`, `state/.DS_Store` and `state/quality_research/.DS_Store`
+  also require the Finder file header. Cleanup does not descend into evidence
+  folders to look for these files.
 - Python bytecode at least one day old directly inside a completed edition's
   `research/YYYY-MM-DD/__pycache__/` folder. The cache must match the current
   CPython format and the retained sibling `.py` by its source hash or by
@@ -32,12 +36,49 @@ The command removes only:
   in that edition's retained, SHA-256-verified sealed query files. Only raw arrays,
   repository maps and recognized count-only wrappers qualify. Unique annotations,
   unfamiliar formats and unproven copies are kept.
+- Recognized build and verification command output directly in the dated
+  research directory. Each `.json` or `.log` must match the retained
+  `reports/YYYY-MM-DD/manifest.json` byte for byte. The journal records the
+  original manifest path and matching SHA-256. Receipt and backup files stay.
+- A historical `query-metadata.sqlite3` working index directly in the dated
+  research directory. Cleanup opens it read-only and verifies the four-table
+  schema, database integrity and entire set of repository query pages.
+  It replays the pages in the original insertion order and compares every
+  repository, field match and alias against the sealed responses. The journal
+  preserves the page order and the query hashes. Extra tables, annotations,
+  missing pages, SQLite sidecars or lock conflicts prevent removal.
+
+The last two rules use the same seven-day edition age, one-day file age and
+completed delivery and publication requirements as raw metadata. To reproduce an
+index, use the recorded page order and the column mapping in
+[`cleanup_index.py`](../media_scout/cleanup_index.py). The last observation per
+repository ID wins. Distinct names and field matches retain first-seen order.
+
+## Outside the checkout
+
+On the owning Mac, cleanup checks the CPython cache under
+`~/Library/Caches/com.apple.python/` at the exact path mirroring this checkout.
+Only direct `.pyc` files in its `media_scout` and `tests` directories qualify.
+They must be at least one day old, owned by the current user and match a
+retained, Git-tracked source file. The current interpreter must reproduce the
+entire bytecode payload by compiling that source without executing it.
+The journal identifies these entries as `mac-python-bytecode` with paths relative
+to this mirror. A missing mirror needs no action.
+
+No directory is removed. Other Python caches, general temporary folders,
+cloud copies, the linked chat, scheduler files and other checkouts stay untouched.
+Keep unfamiliar files even when their names resemble the project.
+
+## Recovery safeguards
 
 All tracked files and all paths in every local report manifest are excluded.
 Sealed reports, source evidence, discovery observations, query archives, catalogs,
 review queues, quality research, delivery/outbox records, publication history,
 settings, Git history, local libraries and PC runtimes/media remain on disk.
 Cleanup does not rewrite archive files, follow symlinks or remove hardlinks.
+On macOS, Finder tags, comments, resource forks, unknown extended attributes
+or an unsuccessful attribute check also keep the file. Only system provenance
+and the Finder information attribute on `.DS_Store` are allowed.
 
 The idle lock prevents overlap with a Scout operation. Reserved/uncertain sends
 and unfinished dated research or sealed editions/publications block cleanup. Corrupt manifests or
