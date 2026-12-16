@@ -1,16 +1,20 @@
 """Deletion boundaries, recovery provenance and concurrent-work protection."""
 
 import hashlib
+from importlib.util import cache_from_source
 import json
 import os
 from pathlib import Path
 import py_compile
+import sqlite3
+import subprocess
 import tempfile
 import time
 import unittest
 from unittest.mock import patch
 
 from media_scout import cleanup as housekeeping
+from media_scout import cleanup_index
 from media_scout.storage import locked, sha256, write_json, write_text
 
 
@@ -72,6 +76,153 @@ class CleanupTests(unittest.TestCase):
             self.assertFalse(bytecode.exists())
             self.assertEqual(source.read_text(), "value = 1\n")
         self.assertEqual(sha256(self.query), self.hashes[self.query.relative_to(self.root).as_posix()])
+
+    def test_mac_mirror_requires_tracked_source_and_reproducible_payload(self):
+        with tempfile.TemporaryDirectory() as home:
+            mirror = Path(home).resolve() / "Library/Caches/com.apple.python" / self.root.resolve().relative_to("/")
+            tracked, caches = set(), {}
+            for name in ("proof", "untracked", "modified", "fresh", "other"):
+                module = "tests" if name == "other" else "media_scout"
+                rel = f"{module}/{name}.py"
+                source = self.old(rel, "value = 1\n").resolve()
+                if name != "untracked":
+                    tracked.add(rel)
+                dest = (mirror if name != "other" else mirror.parent / "other") / module
+                dest.mkdir(parents=True, exist_ok=True)
+                cache = dest / Path(cache_from_source(str(source))).name
+                py_compile.compile(str(source), cfile=str(cache), doraise=True)
+                if name == "modified":
+                    cache.write_bytes(cache.read_bytes() + b"annotation")
+                if name != "fresh":
+                    os.utime(cache, (self.stamp - 2 * housekeeping.DAY,) * 2)
+                caches[name] = cache
+            with patch.object(housekeeping, "_mac_cache", return_value=mirror), \
+                    patch.object(housekeeping, "_tracked", return_value=tracked):
+                preview = self.run_cleanup()
+                self.assertEqual(preview["candidate_files"], 1)
+                self.assertEqual(preview["candidates"][0]["kind"], "mac-python-bytecode")
+                self.assertTrue(caches["proof"].exists())
+                result = self.run_cleanup(apply=True)
+            self.assertEqual(result["deleted_files"], 1)
+            for name, cache in caches.items():
+                self.assertEqual(cache.exists(), name != "proof")
+
+    def test_mac_mirror_is_scoped_to_local_checkout_without_symlinks(self):
+        with patch.object(housekeeping.sys, "platform", "darwin"), \
+                patch.object(Path, "home", return_value=self.root.resolve().parent), \
+                patch.object(housekeeping, "ROOT", self.root.resolve()):
+            self.assertIsNone(housekeeping._mac_cache(self.root.resolve() / "other"))
+            mirror = housekeeping._mac_cache(self.root.resolve())
+            self.assertEqual(mirror, Path.home() / "Library/Caches/com.apple.python"
+                             / self.root.resolve().relative_to("/"))
+        outside = self.old("outside/cache.pyc")
+        (self.root / "cache").symlink_to(outside.parent, target_is_directory=True)
+        with patch.object(housekeeping, "_mac_cache", return_value=self.root / "cache"):
+            self.assertEqual(self.run_cleanup(apply=True)["deleted_files"], 0)
+        self.assertTrue(outside.exists())
+
+    def test_finder_metadata_is_limited_to_known_directories_and_header(self):
+        good = self.old("state/quality_research/.DS_Store", "\x00\x00\x00\x01Bud1" + "x" * 512)
+        unknown = self.old("research/.DS_Store", "unrecognized")
+        nested = self.old(f"research/{self.edition}/queries/.DS_Store", good.read_text())
+        self.assertEqual(self.run_cleanup(apply=True)["deleted_files"], 1)
+        self.assertFalse(good.exists())
+        self.assertTrue(unknown.exists() and nested.exists())
+
+    def test_only_old_exact_manifest_command_output_is_redundant(self):
+        prefix = f"research/{self.edition}/"
+        raw = self.manifest.read_text()
+        matches = [self.old(prefix + name, raw) for name in ("final-verify.json", "build.log")]
+        kept = [self.old(prefix + name, raw) for name in ("build-receipt.json", "backup.json",
+                                                        "evidence/verify.json", "verify-final-preserve.json")]
+        kept.append(self.old(prefix + "verified-after-build.json", raw[:-1] + " "))
+        kept.append(self.old(prefix + "verify.json", raw))
+        os.utime(kept[-1], (self.stamp,) * 2)
+        self.assertEqual(housekeeping.cleanup("2026-10-26", self.root, stamp=self.stamp)["candidate_files"], 0)
+        result = self.run_cleanup(apply=True)
+        self.assertEqual(result["deleted_files"], 2)
+        self.assertEqual(self.manifest.read_text(), raw)
+        self.assertTrue(all(path.exists() for path in kept))
+        self.assertFalse(any(path.exists() for path in matches))
+        for item in result["candidates"]:
+            self.assertEqual(item["sha256"], sha256(self.root / item["retained_manifest"]))
+
+    def test_mac_extended_metadata_fails_closed(self):
+        with patch.object(housekeeping.sys, "platform", "darwin"), \
+                patch.object(housekeeping.subprocess, "run") as run:
+            for status, names, keep in [(0, b"com.apple.provenance\n", False),
+                                        (0, b"com.apple.metadata:_kMDItemUserTags\n", True),
+                                        (0, b"com.apple.ResourceFork\n", True), (1, b"", True)]:
+                run.return_value = subprocess.CompletedProcess([], status, stdout=names)
+                self.assertEqual(housekeeping._has_annotations(self.manifest), keep)
+
+    def test_new_annotation_during_apply_preserves_candidate(self):
+        copy = self.old(f"research/{self.edition}/verify.json", self.manifest.read_text())
+        with patch.object(housekeeping, "_has_annotations", side_effect=[False, True]):
+            result = self.run_cleanup(apply=True)
+        self.assertEqual(result["status"], "partial")
+        self.assertTrue(copy.exists())
+
+    def query_index(self, extra=None):
+        path = self.query.parent.parent / cleanup_index.INDEX
+        db = sqlite3.connect(path)
+        try:
+            with db:
+                for sql in cleanup_index.SCHEMA.values():
+                    db.execute(sql)
+                db.execute("INSERT INTO files VALUES (?,?,?)", (self.query.name, 0, 1))
+                db.execute("INSERT INTO repositories VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                           (1, "owner/art", self.row["description"], "MIT", None, None, 8, None, "", 0, 0))
+                db.execute("INSERT INTO matches VALUES (1,'images')")
+                db.execute("INSERT INTO names VALUES (1,'owner/art')")
+                if extra:
+                    db.execute(extra)
+        finally:
+            db.close()
+        os.utime(path, (self.stamp - 2 * housekeeping.DAY,) * 2)
+        return path
+
+    def test_query_index_requires_every_row_and_retains_rebuild_proof(self):
+        path = self.query_index()
+        metadata = self.metadata()
+        result = self.run_cleanup(apply=True)
+        self.assertEqual(result["deleted_files"], 2)
+        self.assertFalse(path.exists() or metadata.exists())
+        entry = next(e for e in result["candidates"] if e["kind"] == "redundant-query-index")
+        self.assertEqual(entry["page_order"], [self.query.name])
+        self.assertEqual(next(iter(result["proofs"].values()))["source_queries"], self.hashes)
+        self.assertEqual(sha256(self.query), next(iter(self.hashes.values())))
+
+    def test_index_annotations_incomplete_pages_and_unknown_schema_survive(self):
+        for change in ("UPDATE repositories SET description='annotation'", "DELETE FROM matches",
+                       "INSERT INTO names VALUES (2,'extra/name')", "UPDATE files SET page=2",
+                       "CREATE TABLE private_notes(note TEXT)", "PRAGMA user_version=2"):
+            with self.subTest(change=change):
+                path = self.query_index(change)
+                self.assertEqual(self.run_cleanup()["candidate_files"], 0)
+                self.assertTrue(path.exists())
+                path.unlink()
+
+    def test_index_with_new_sidecar_after_planning_is_preserved(self):
+        path = self.query_index()
+        original = housekeeping._plan
+
+        def changed(*args):
+            plan = original(*args)
+            Path(str(path) + "-wal").touch()
+            return plan
+
+        with patch.object(housekeeping, "_plan", side_effect=changed):
+            self.assertEqual(self.run_cleanup(apply=True)["status"], "partial")
+        self.assertTrue(path.exists())
+        self.assertEqual(self.run_cleanup()["candidate_files"], 0)
+
+    def test_index_source_tampering_stops_apply(self):
+        path = self.query_index()
+        self.query.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "Sealed query changed"):
+            self.run_cleanup(apply=True)
+        self.assertTrue(path.exists())
 
     def test_unproven_and_recent_research_bytecode_is_retained(self):
         stale, stale_cache = self.research_cache("stale")

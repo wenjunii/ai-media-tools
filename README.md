@@ -67,13 +67,15 @@ the measured savings. Standard GitHub-hosted runner minutes for this public
 repository are [free](https://docs.github.com/en/billing/concepts/product-billing/github-actions);
 API limits, transfers and artifact storage are separate concerns.
 
-Local cleanup now runs through that same daily automation after successful
-completion. It removes stale temporary files and bytecode, including CPython
-caches in completed research working folders with matching retained source.
-It expires HTTP-cache entries unused for 60 days and removes metadata working
-copies older than seven days when every record matches a sealed query. Reports,
-source evidence, catalogs, receipts, settings and PC media stay intact. Preview with
-`python3 -m media_scout cleanup`; apply with `python3 -m media_scout cleanup --apply`.
+The same daily automation runs cleanup after successful verification. It removes
+old temporary files and bytecode and expires HTTP-cache entries unused for 60 days.
+For completed editions at least seven days old it also checks for duplicate
+build and verification output, raw metadata copies and rebuildable query indexes.
+The retained manifest or sealed queries must prove each copy is redundant.
+Outside the checkout, only reproducible Python bytecode in this project's
+macOS cache mirror qualifies. Reports, evidence, catalogs, receipts, settings,
+other checkouts and PC media stay intact. Preview with
+`python3 -m media_scout cleanup --full` and apply with `python3 -m media_scout cleanup --apply`.
 See the [cleanup policy and safeguards](docs/CLEANUP.md).
 Immediately before deletion, cleanup rechecks recovery state, the sealed archive
 and the Git index. A newly pending send, unfinished research/publication, new seal
