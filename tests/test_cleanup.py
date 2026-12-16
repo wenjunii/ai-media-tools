@@ -1,7 +1,9 @@
 """Deletion boundaries, recovery provenance and concurrent-work protection."""
 
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
 from importlib.util import cache_from_source
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -13,6 +15,7 @@ import time
 import unittest
 from unittest.mock import patch
 
+from media_scout import cli
 from media_scout import cleanup as housekeeping
 from media_scout import cleanup_index
 from media_scout.storage import locked, sha256, write_json, write_text
@@ -272,6 +275,62 @@ class CleanupTests(unittest.TestCase):
                       next(iter(journal["proofs"].values()))["source_queries"])
         self.assertEqual(self.run_cleanup()["candidate_files"], 0)
 
+    def test_cli_progress_is_opt_in_count_only_and_preserves_json(self):
+        def invoke(*options):
+            stdout, stderr = StringIO(), StringIO()
+            with patch.object(cli, "ROOT", self.root), \
+                    patch.object(cli, "load_config", return_value={"timezone": "America/New_York"}), \
+                    patch("sys.argv", ["media-scout", "cleanup", "--date", self.day, *options]), \
+                    redirect_stdout(stdout), redirect_stderr(stderr):
+                self.assertEqual(cli.main(), 0, stderr.getvalue())
+            for line in stderr.getvalue().splitlines():
+                self.assertRegex(line, r"^[A-Za-z ]+ [0-9]+/[0-9]+$")
+            return json.loads(stdout.getvalue()), stderr.getvalue()
+
+        metadata = self.metadata()
+        index = self.query_index()
+        size = index.stat().st_size
+        quiet, stderr = invoke()
+        self.assertEqual(stderr, "")
+        preview, progress = invoke("--progress")
+        self.assertEqual(preview, quiet)
+        self.assertNotIn("candidates", preview)
+        self.assertNotIn("proofs", preview)
+        self.assertIn("Index pages read 1/1", progress)
+        self.assertIn("Metadata queries 1/1", progress)
+        self.assertIn("Editions scanned 1/1", progress)
+        self.assertNotIn("Candidates processed", progress)
+        self.assertFalse((self.root / "state/cleanup").exists())
+        self.assertEqual(preview["by_kind"]["redundant-query-index"],
+                         {"candidate_files": 1, "candidate_bytes": size, "deleted_files": 0, "deleted_bytes": 0})
+        applied, progress = invoke("--progress", "--apply", "--full")
+        self.assertIn("Manifest rechecks 1/1", progress)
+        self.assertIn("Query rechecks 1/1", progress)
+        self.assertIn("Candidates processed 2/2", progress)
+        self.assertEqual(applied["by_kind"]["redundant-query-index"]["deleted_bytes"], size)
+        self.assertEqual(sum(v["deleted_bytes"] for v in applied["by_kind"].values()), applied["deleted_bytes"])
+        self.assertEqual(json.loads((self.root / applied["receipt"]).read_bytes()), applied)
+        self.assertFalse(metadata.exists() or index.exists())
+        self.assertEqual(invoke()[0]["by_kind"], {})
+
+    def test_progress_counts_kept_candidates_without_claiming_they_were_deleted(self):
+        path = self.metadata()
+        self.old("tests/__pycache__/old.pyc")
+        events = []
+
+        def progress(phase, count, total):
+            events.append((phase, count, total))
+            if phase == "Candidates processed" and count == 0:
+                path.write_text("in use")
+
+        result = housekeeping.cleanup(self.day, self.root, apply=True, stamp=self.stamp, on_progress=progress)
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(events[-1], ("Candidates processed", 2, 2))
+        self.assertEqual(result["by_kind"]["redundant-query-metadata"]["deleted_files"], 0)
+        self.assertEqual(result["by_kind"]["python-bytecode"]["deleted_files"], 1)
+        self.assertEqual(result["deleted_files"], 1)
+        self.assertEqual(path.read_text(), "in use")
+
     def test_raw_map_and_counter_wrappers_are_recoverable_but_annotations_are_kept(self):
         for value in [{"owner/art": self.row}, {"unique_metadata": 1, "records": [self.row]},
                       {"observed": 4, "unpublished": 1, "candidates": [self.row]},
@@ -359,6 +418,65 @@ class CleanupTests(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, "Sealed query changed"):
             self.run_cleanup(apply=True)
         self.assertTrue(path.exists())
+
+    def test_metadata_replaced_during_query_scan_needs_its_own_proof(self):
+        path = self.metadata()
+        original = housekeeping._source_records
+        replacement = [dict(self.row, notes="Keep this edited review")]
+
+        def replace(*args, **kwargs):
+            result = original(*args, **kwargs)
+            self.metadata(replacement)  # An editor restored an older, annotated copy.
+            return result
+
+        with patch.object(housekeeping, "_source_records", side_effect=replace):
+            result = self.run_cleanup(apply=True)
+        self.assertEqual(result["deleted_files"], 0)
+        self.assertEqual(result["unproven_metadata_kept"], 1)
+        self.assertEqual(json.loads(path.read_bytes()), replacement)
+
+    def test_metadata_with_duplicate_json_keys_is_kept(self):
+        # A normal JSON decoder would silently discard the first description.
+        raw = json.dumps([self.row]).replace('"description":', '"description":"notes","description":')
+        path = self.old(f"research/{self.edition}/metadata.json", raw)
+        self.assertEqual(self.run_cleanup(apply=True)["deleted_files"], 0)
+        self.assertEqual(path.read_text(), raw)
+
+    def test_cache_replaced_during_recognition_is_kept(self):
+        url = "https://api.github.com/repos/owner/art"
+        key = housekeeping.repository_cache_key(url)
+        rel = f"state/http-cache/{key}.json"
+        original = self.old(rel, json.dumps({"version": 1, "url": url, "etag": '"v1"',
+                                             "sha256": "hash", "body": "data"}))
+
+        def replace(value):
+            self.assertEqual(value, url)
+            self.old(rel, "unique notes")
+            return key
+
+        with patch.object(housekeeping, "repository_cache_key", side_effect=replace):
+            result = self.run_cleanup(apply=True)
+        self.assertEqual(result["deleted_files"], 0)
+        self.assertEqual(original.read_text(), "unique notes")
+
+    def test_same_size_edit_during_last_attribute_check_is_preserved(self):
+        path = self.metadata()
+        before = path.stat()
+        edited = path.read_bytes().replace(b"owner/art", b"owner/new")
+        calls = []
+
+        def annotate(candidate):
+            calls.append(candidate)
+            if len(calls) == 2:
+                path.write_bytes(edited)
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            return False
+
+        with patch.object(housekeeping, "_has_annotations", side_effect=annotate):
+            result = self.run_cleanup(apply=True)
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(result["deleted_files"], 0)
+        self.assertEqual(path.read_bytes(), edited)
 
     def test_recovery_state_changes_after_planning_block_every_deletion(self):
         path = self.old("tests/__pycache__/old.pyc")

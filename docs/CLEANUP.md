@@ -5,13 +5,23 @@ completed, verified daily delivery or the verified already-sent/weekly-maintenan
 path. It never researches, publishes, prepares email or sends a message.
 
 ```sh
-# Preview: no files are removed.
-python3 -m media_scout cleanup
+# Preview with progress. No files are removed.
+python3 -m media_scout cleanup --progress
 # Include individual paths and retained-source proofs.
 python3 -m media_scout cleanup --full
 # Apply the same bounded policy while Scout is idle.
-python3 -m media_scout cleanup --apply
+python3 -m media_scout cleanup --apply --progress
 ```
+
+The optional `--progress` flag sends only phase names and counts to stderr.
+It shows the edition scan, query reads, checks before removal and candidates
+processed. Query counters restart for each edition. Wait for the final JSON on
+stdout and check the exit status. A processed file may have been kept.
+
+The `by_kind` object gives `candidate_files`, `candidate_bytes`, `deleted_files`
+and `deleted_bytes` for each eligible file type. A preview has zero deletions.
+An empty object means no files qualified. The private journal includes the
+same counts. Individual paths and proofs appear in CLI results with `--full`.
 
 ## Eligible files
 
@@ -92,7 +102,16 @@ index again. A new or changed seal, pending delivery, unfinished work, newly
 tracked candidate or unreadable index blocks the whole apply before deletion.
 The idle lock coordinates Scout commands; external editors and Git operations do
 not take it. Avoid modifying recovery files or staging cleanup candidates while
-cleanup runs. Per-candidate identity and hash checks still protect changed files.
+cleanup runs.
+
+The metadata and HTTP-cache checks hash the same bytes they parse. Duplicate
+JSON keys can hide earlier values, so those working copies stay on disk.
+The query check also parses exactly the bytes verified against the seal. A
+replacement during a long query scan cannot inherit the original file's proof.
+After checking annotations and recovery sources, cleanup hashes the opened
+candidate, checks its identity and link count again, and removes it through
+the same open parent directory. An unexpected change at this stage leaves the
+file in place and produces a partial result.
 
 Each applied run keeps a private journal under `state/cleanup/`, containing the
 candidate paths, hashes, retained-source proofs, deletion totals and any errors.

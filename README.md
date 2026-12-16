@@ -74,12 +74,20 @@ build and verification output, raw metadata copies and rebuildable query indexes
 The retained manifest or sealed queries must prove each copy is redundant.
 Outside the checkout, only reproducible Python bytecode in this project's
 macOS cache mirror qualifies. Reports, evidence, catalogs, receipts, settings,
-other checkouts and PC media stay intact. Preview with
-`python3 -m media_scout cleanup --full` and apply with `python3 -m media_scout cleanup --apply`.
-See the [cleanup policy and safeguards](docs/CLEANUP.md).
-Immediately before deletion, cleanup rechecks recovery state, the sealed archive
-and the Git index. A newly pending send, unfinished research/publication, new seal
-or newly tracked candidate stops the run before any files are removed.
+other checkouts and PC media stay intact.
+
+Preview cleanup with `python3 -m media_scout cleanup --progress`. The JSON
+summary groups eligible files and bytes by kind. Add `--full` to inspect paths
+and recovery evidence locally. After successful verification, the scheduled run
+uses `python3 -m media_scout cleanup --apply`. It rechecks recovery state,
+the sealed archive and the Git index before removal. A pending delivery,
+unfinished publication, new seal or newly tracked candidate blocks cleanup.
+
+Cleanup keeps metadata and HTTP-cache files with duplicate JSON keys. Each
+candidate must still match the bytes checked during planning. If a file
+changes during removal, inspect the private journal
+for the reason it was kept. The `by_kind` totals distinguish proposed removals
+from actual deletions. See the [cleanup safeguards](docs/CLEANUP.md).
 
 Corrections discovered after an edition is sealed are listed in
 [report corrections](docs/REPORT_CORRECTIONS.md), preserving the original archive.
@@ -473,9 +481,9 @@ the existing edition's checkpoint. The same applies to a checkpoint missing
 `verify-public-archive` checks the published files without private research,
 delivery settings, or GitHub access, so it also works in a fresh clone.
 
-The optional `--progress` flag on `verify`, `audit-publication`, `record-sync`
-and `verify-sync` prints phase counts to stderr, leaving stdout available for
-the final JSON. Both sync commands check the sealed files twice to catch
+The optional `--progress` flag on `cleanup`, `verify`, `audit-publication`,
+`record-sync` and `verify-sync` prints phase counts to stderr, leaving stdout
+available for the final JSON. Both sync commands check the sealed files twice to catch
 changes during verification. Only `record-sync` downloads live Pages files.
 Wait for the command to exit successfully before using its result.
 

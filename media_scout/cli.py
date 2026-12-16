@@ -80,6 +80,7 @@ def main():
     sub.add_parser("build-library")
     command = sub.add_parser("cleanup", help="Preview disposable local files; preserve sealed research and receipts")
     command.add_argument("--date")
+    command.add_argument("--progress", action="store_true", help="Print phase counts to stderr")
     command.add_argument("--apply", action="store_true", help="Delete only proven disposable files under the idle lock")
     command.add_argument("--full", action="store_true", help="Include candidate paths and retained-source proofs")
     command = sub.add_parser("add-repository")
@@ -160,7 +161,7 @@ def main():
         elif args.command == "build-library":
             output = rebuild_library()
         elif args.command == "cleanup":
-            output = cleanup(day, root, apply=args.apply)
+            output = cleanup(day, root, apply=args.apply, on_progress=progress)
             if not args.full:
                 output.pop("candidates")
                 output.pop("proofs")

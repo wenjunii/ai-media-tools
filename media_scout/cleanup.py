@@ -56,7 +56,7 @@ def _regular(root, path, *, single_link=True):
 
 
 def _identity(info):
-    return [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns]
+    return [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
 
 
 def _mac_cache(root):
@@ -80,15 +80,32 @@ def _has_annotations(path):
     return result.returncode != 0 or bool(set(result.stdout.splitlines()) - allowed)
 
 
-def _remove_mirrored_cache(path, entry):
-    """Pin the cache directory so a swapped ancestor cannot redirect unlink."""
+def _remove_candidate(path, entry):
+    """Check the opened file after slower provenance and attribute checks."""
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
-        info = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
-        if (_identity(info) != entry["identity"] or info.st_uid != os.getuid()
-                or info.st_nlink != 1 or not stat.S_ISREG(info.st_mode)):
-            raise RuntimeError("Mac cache changed; kept")
-        os.unlink(path.name, dir_fd=directory)
+        index = entry["kind"] == "redundant-query-index"
+        flags = os.O_RDWR if index else os.O_RDONLY
+        fd = os.open(path.name, flags | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        with os.fdopen(fd, "rb") as stream:
+            if index:
+                # SQLite clients do not take Scout's lock. Hold a non-blocking
+                # POSIX write lock through unlink without writing to the index.
+                fcntl.lockf(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            opened = os.fstat(fd)
+            if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+                    or _identity(opened) != entry["identity"]
+                    or (entry["kind"] == "mac-python-bytecode" and opened.st_uid != os.getuid())
+                    or hashlib.sha256(stream.read()).hexdigest() != entry["sha256"]):
+                raise RuntimeError("Kept a changed candidate")
+            if index and not cleanup_index.standalone(path):
+                raise RuntimeError("Kept a query index with a new sidecar")
+            # Recheck the name relative to the same directory handle. A change
+            # during hashing, including a same-size edit, invalidates the proof.
+            current = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
+            if _identity(current) != entry["identity"] or current.st_nlink != 1:
+                raise RuntimeError("Kept a changed candidate")
+            os.unlink(path.name, dir_fd=directory)
     finally:
         os.close(directory)
 
@@ -190,6 +207,24 @@ def _record_digest(value):
                                     separators=(",", ":")).encode()).hexdigest()
 
 
+def _unique_keys(pairs):
+    """Default JSON decoding would silently discard earlier annotations."""
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate JSON key")
+    return result
+
+
+def _sealed_query(root, rel, expected):
+    path = root / rel
+    if not _regular(root, path, single_link=False):
+        raise ValueError("Sealed query changed; cleanup refused")
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError("Sealed query changed; cleanup refused")
+    return json.loads(raw)
+
+
 def _records(value):
     """Recognize raw metadata copies, rejecting annotations and unknown wrappers."""
     if isinstance(value, list):
@@ -218,17 +253,26 @@ def _records(value):
     return rows
 
 
-def _source_records(root, day, hashes):
+def _counted(items, phase, on_progress, interval):
+    """Count completed work, including skipped files, without logging paths."""
+    if not on_progress:
+        yield from items
+        return
+    total = len(items)
+    on_progress(phase, 0, total)
+    for count, item in enumerate(items, 1):
+        yield item
+        if count % interval == 0 or count == total:
+            on_progress(phase, count, total)
+
+
+def _source_records(root, day, hashes, on_progress=None):
     records, sources = set(), {}
     prefix = f"research/{day}/queries/"
-    for rel, expected in hashes.items():
-        if not rel.startswith(prefix) or not rel.endswith(".json"):
-            continue
-        path = root / rel
-        info = _regular(root, path, single_link=False)
-        if info is None or sha256(path) != expected:
-            raise ValueError("Sealed query changed; cleanup refused")
-        value = read_json(path)
+    queries = [(rel, digest) for rel, digest in hashes.items()
+               if rel.startswith(prefix) and rel.endswith(".json")]
+    for rel, expected in _counted(queries, "Metadata queries", on_progress, 250):
+        value = _sealed_query(root, rel, expected)
         if isinstance(value, dict) and isinstance(value.get("items"), list):
             for item in value["items"]:
                 if isinstance(item, dict) and isinstance(item.get("full_name"), str):
@@ -237,39 +281,27 @@ def _source_records(root, day, hashes):
     return records, sources
 
 
-def _index_proof(root, folder, hashes):
+def _index_proof(root, folder, hashes, on_progress=None):
     prefix = folder.relative_to(root).as_posix() + "/queries/"
     pages = {key[len(prefix):] for key in hashes
              if key.startswith(prefix) and cleanup_index.PAGE.fullmatch(key[len(prefix):])}
+    loaded = 0
 
     def load_page(name):
+        nonlocal loaded
         rel = prefix + name
-        path = root / rel
-        if not _regular(root, path, single_link=False):
-            raise ValueError("Sealed query changed; cleanup refused")
-        raw = path.read_bytes()
-        if hashlib.sha256(raw).hexdigest() != hashes[rel]:
-            raise ValueError("Sealed query changed; cleanup refused")
-        return json.loads(raw)
+        if on_progress and not loaded:
+            on_progress("Index pages read", 0, len(pages))
+        page = _sealed_query(root, rel, hashes[rel])
+        loaded += 1
+        if on_progress and (loaded % 250 == 0 or loaded == len(pages)):
+            on_progress("Index pages read", loaded, len(pages))
+        return page
 
     order = cleanup_index.verified_page_order(folder / cleanup_index.INDEX, pages, load_page)
     if order:
         return order, {prefix + name: hashes[prefix + name] for name in order}
     return None
-
-
-def _remove_index(path, entry):
-    # A SQLite client can start independently of Scout. Hold a non-blocking
-    # POSIX write lock across the final checks and unlink, without writing.
-    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW)
-    with os.fdopen(fd, "rb") as stream:
-        fcntl.lockf(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if (_identity(os.fstat(fd)) != entry["identity"]
-                or hashlib.sha256(stream.read()).hexdigest() != entry["sha256"]
-                or not cleanup_index.standalone(path) or path.lstat().st_nlink != 1
-                or _identity(path.lstat()) != entry["identity"]):
-            raise RuntimeError("Query index changed or acquired a sidecar; kept")
-        path.unlink()
 
 
 def _require_completed_work(root, editions):
@@ -299,12 +331,16 @@ def _require_completed_work(root, editions):
             raise RuntimeError("Unfinished dated research; cleanup refused")
 
 
-def _plan(root, day, stamp):
+def _plan(root, day, stamp, on_progress=None):
+    if on_progress:
+        on_progress("Cleanup inventory", 0, 1)
     protected, editions, manifests = _sealed(root)
     tracked = _tracked(root)
     protected.update({p: None for p in tracked})
     mirror = _mac_cache(root)
     _require_completed_work(root, editions)
+    if on_progress:
+        on_progress("Cleanup inventory", 1, 1)
     cache_path = root / "state/cleanup/kept-metadata.json"
     try:
         cached = read_json(cache_path, {}) if _regular(root, cache_path) else {}
@@ -314,7 +350,7 @@ def _plan(root, day, stamp):
     kept = kept if isinstance(kept, dict) else {}
     entries, proofs, skipped = [], {}, 0
 
-    def add(path, kind, minimum_age, *, expected=None, **extra):
+    def add(path, kind, minimum_age, *, expected=None, header=None, **extra):
         external = kind == "mac-python-bytecode"
         rel = path.relative_to(mirror if external else root).as_posix()
         info = _regular(Path("/") if external else root, path)
@@ -329,6 +365,11 @@ def _plan(root, day, stamp):
             digest, extra["retained_source"] = proof
             if external and extra["retained_source"]["path"] not in tracked:
                 return False
+        elif header is not None:
+            raw = path.read_bytes()
+            if not raw.startswith(header):
+                return False
+            digest = hashlib.sha256(raw).hexdigest()
         else:
             digest = sha256(path)
         if expected is not None and digest != expected:
@@ -355,11 +396,7 @@ def _plan(root, day, stamp):
                     add(path, "finder-metadata", TEMP_DAYS)
     add(root / ".DS_Store", "finder-metadata", TEMP_DAYS)
     for base in (root / "research", root / "state", root / "state/quality_research"):
-        path = base / ".DS_Store"
-        if _regular(root, path):
-            with path.open("rb") as stream:
-                if stream.read(8) == b"\x00\x00\x00\x01Bud1":
-                    add(path, "finder-metadata", TEMP_DAYS)
+        add(base / ".DS_Store", "finder-metadata", TEMP_DAYS, header=b"\x00\x00\x00\x01Bud1")
     if mirror is not None:
         for folder in ("media_scout", "tests"):
             base = mirror / folder
@@ -374,12 +411,13 @@ def _plan(root, day, stamp):
                 info = _regular(root, path)
                 if info and info.st_size <= 3_000_000 and stamp - info.st_mtime >= CACHE_DAYS * DAY:
                     try:
-                        entry = read_json(path)
+                        raw = path.read_bytes()
+                        entry = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_keys)
                         url = entry.get("url")
                         if (entry.get("version") == 1 and isinstance(url, str)
                                 and set(entry) == {"version", "url", "etag", "sha256", "body"}
                                 and path.stem == repository_cache_key(url)):
-                            add(path, "unused-http-cache", CACHE_DAYS)
+                            add(path, "unused-http-cache", CACHE_DAYS, expected=hashlib.sha256(raw).hexdigest())
                     except (ValueError, AttributeError, UnicodeError):
                         pass
     for base in [root / "state", cache]:
@@ -388,7 +426,7 @@ def _plan(root, day, stamp):
                 if re.fullmatch(r"\.scout-[a-z0-9_]{8}", path.name):
                     add(path, "abandoned-atomic-write", TEMP_DAYS)
 
-    for edition, (manifest, hashes) in sorted(editions.items()):
+    for edition, (manifest, hashes) in _counted(sorted(editions.items()), "Editions scanned", on_progress, 10):
         folder = root / "research" / edition
         if folder.is_symlink():
             continue
@@ -420,7 +458,7 @@ def _plan(root, day, stamp):
         if (info and index_rel not in protected and stamp - info.st_mtime >= TEMP_DAYS * DAY
                 and cleanup_index.standalone(index)):
             signature = {"sha256": sha256(index), "manifest_sha256": manifests[manifest]}
-            proof = None if kept.get(index_rel) == signature else _index_proof(root, folder, hashes)
+            proof = None if kept.get(index_rel) == signature else _index_proof(root, folder, hashes, on_progress)
             if proof is None:
                 skipped += 1
                 kept[index_rel] = signature
@@ -438,34 +476,40 @@ def _plan(root, day, stamp):
         records, sources = None, None
         for path in candidates:
             rel = path.relative_to(root).as_posix()
-            signature = {"sha256": sha256(path), "manifest_sha256": manifests[manifest]}
+            raw = path.read_bytes()
+            signature = {"sha256": hashlib.sha256(raw).hexdigest(), "manifest_sha256": manifests[manifest]}
             # This cache can only retain a file. A stale or forged entry can
             # never authorize deletion or replace a source-provenance check.
             if kept.get(rel) == signature:
                 skipped += 1
+                del raw
                 continue
             try:
-                rows = _records(read_json(path))
+                rows = _records(json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_keys))
             except (ValueError, UnicodeError):
                 rows = None
+            del raw
             if not rows:
                 skipped += 1
                 kept[rel] = signature
                 continue
             if records is None:
-                records, sources = _source_records(root, edition, hashes)
+                records, sources = _source_records(root, edition, hashes, on_progress)
             if not all(_record_digest(row) in records for row in rows):
                 skipped += 1
                 kept[rel] = signature
                 continue
             kept.pop(rel, None)
-            if add(path, "redundant-query-metadata", TEMP_DAYS, edition=edition, records=len(rows)):
+            if add(path, "redundant-query-metadata", TEMP_DAYS, expected=signature["sha256"],
+                   edition=edition, records=len(rows)):
                 proofs.setdefault(manifest, {"manifest_sha256": manifests[manifest],
                                               "source_queries": {}})["source_queries"].update(sources)
+            else:
+                skipped += 1
     return entries, proofs, manifests, skipped, kept
 
 
-def cleanup(day=None, root=ROOT, *, apply=False, stamp=None):
+def cleanup(day=None, root=ROOT, *, apply=False, stamp=None, on_progress=None):
     """Preview by default; apply recomputes the plan under Scout's idle lock."""
     root = Path(root).resolve()
     day = report_date(day)
@@ -473,22 +517,28 @@ def cleanup(day=None, root=ROOT, *, apply=False, stamp=None):
     if (root / "state").is_symlink() or (root / "state/cleanup").is_symlink():
         raise ValueError("Unsafe cleanup state directory; cleanup refused")
     with locked(root):
-        entries, proofs, manifests, skipped, kept = _plan(root, day, stamp)
+        entries, proofs, manifests, skipped, kept = _plan(root, day, stamp, on_progress)
+        by_kind = {}
+        for entry in entries:
+            counts = by_kind.setdefault(entry["kind"], {"candidate_files": 0, "candidate_bytes": 0,
+                                                        "deleted_files": 0, "deleted_bytes": 0})
+            counts["candidate_files"] += 1
+            counts["candidate_bytes"] += entry["bytes"]
         output = {"status": "applied" if apply else "preview", "as_of": day,
                   "retention_days": {"metadata": METADATA_DAYS, "unused_cache": CACHE_DAYS,
                                      "temporary": TEMP_DAYS},
                   "candidate_files": len(entries), "candidate_bytes": sum(p["bytes"] for p in entries),
                   "unproven_metadata_kept": skipped, "deleted_files": 0, "deleted_bytes": 0,
-                  "candidates": entries, "proofs": proofs, "errors": []}
+                  "by_kind": by_kind, "candidates": entries, "proofs": proofs, "errors": []}
         if not apply:
             return output
         # Recheck provenance before any removal. An interrupted or uncertain
         # delivery is never a reason to change recovery files or retry a send.
-        for rel, digest in manifests.items():
+        for rel, digest in _counted(manifests.items(), "Manifest rechecks", on_progress, 10):
             if not _regular(root, root / rel, single_link=False) or sha256(root / rel) != digest:
                 raise ValueError("Sealed manifest changed during cleanup planning")
         for proof in proofs.values():
-            for rel, digest in proof["source_queries"].items():
+            for rel, digest in _counted(proof["source_queries"].items(), "Query rechecks", on_progress, 250):
                 if not _regular(root, root / rel, single_link=False) or sha256(root / rel) != digest:
                     raise ValueError("Sealed query changed during cleanup planning")
         # The idle lock coordinates Scout commands, but external Git/editor
@@ -507,7 +557,7 @@ def cleanup(day=None, root=ROOT, *, apply=False, stamp=None):
         output["receipt"] = journal.relative_to(root).as_posix()
         output["status"] = "in-progress"
         write_json(journal, output)
-        for number, entry in enumerate(entries, 1):
+        for number, entry in enumerate(_counted(entries, "Candidates processed", on_progress, 25), 1):
             try:
                 external = entry["kind"] == "mac-python-bytecode"
                 base = _mac_cache(root) if external else root
@@ -518,8 +568,8 @@ def cleanup(day=None, root=ROOT, *, apply=False, stamp=None):
                 if external and (not info or info.st_uid != os.getuid()
                                  or entry["retained_source"]["path"] not in current_tracked):
                     raise RuntimeError("Mac cache ownership or tracked source changed; kept")
-                if info is None or _identity(info) != entry["identity"] or sha256(path) != entry["sha256"]:
-                    raise RuntimeError("Candidate changed; kept")
+                if info is None or _identity(info) != entry["identity"]:
+                    raise RuntimeError("Kept a changed candidate")
                 if _has_annotations(path):
                     raise RuntimeError("File metadata changed or unavailable; kept")
                 if "retained_manifest" in entry:
@@ -531,15 +581,12 @@ def cleanup(day=None, root=ROOT, *, apply=False, stamp=None):
                     source = root / retained["path"]
                     if not _regular(root, source, single_link=False) or sha256(source) != retained["sha256"]:
                         raise RuntimeError("Retained Python source changed; kept")
-                if entry["kind"] == "redundant-query-index":
-                    _remove_index(path, entry)
-                elif external:
-                    _remove_mirrored_cache(path, entry)
-                else:
-                    path.unlink()
+                _remove_candidate(path, entry)
                 entry["deleted"] = True
                 output["deleted_files"] += 1
                 output["deleted_bytes"] += entry["bytes"]
+                by_kind[entry["kind"]]["deleted_files"] += 1
+                by_kind[entry["kind"]]["deleted_bytes"] += entry["bytes"]
             except (OSError, RuntimeError) as error:
                 output["errors"].append({"path": entry["path"], "reason": str(error)})
             if number % 25 == 0 or output["errors"]:
