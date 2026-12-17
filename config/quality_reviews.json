@@ -201315,81 +201315,94 @@
     "github:vchitect/vbench": {
       "basis_edition": "2026-11-10",
       "record_sha256": "6471ba18e7374e65694b099b39c5f2fbea4e8b59dfb1aa2e19177e3fc2373d55",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-17",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "Current full-text project and software-license evidence and dated repository support samples were rechecked.",
-        "scope": "Evaluate generated-video dimensions with a documented research benchmark rather than a popularity score.",
+        "checked_on": "2026-12-17",
+        "summary": "The full root grant is Apache 2.0. The included AMT and CoTracker components carry noncommercial terms. Verify the actual metric imports and permissions before using the suite in production.",
+        "scope": "Assessing motion and object relationships in generated video with the VBench evaluation suite.",
         "caveats": [
-          "Source review. No installation or creative-output testing by AI Media Scout.",
-          "Up to one release, one current mainline commit and ten support entries informed the status."
+          "Check motion and spatial results separately. A single aggregate score can hide a failure in a specific comparison.",
+          "Source review only. No application was installed or run."
         ],
         "sources": [
           {
-            "title": "Current complete software grant or attempted license retrieval",
-            "url": "https://github.com/Vchitect/VBench/blob/master/LICENSE"
+            "title": "Project documentation",
+            "url": "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/README.md"
           },
           {
-            "title": "Current project documentation",
-            "url": "https://github.com/Vchitect/VBench/blob/master/README.md"
+            "title": "Complete software grant",
+            "url": "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/LICENSE"
           },
           {
-            "title": "Most recent API-visible published release",
-            "url": "https://github.com/Vchitect/VBench/releases/tag/v0.1.4"
-          },
-          {
-            "title": "Most recent default-branch source change",
+            "title": "Latest reviewed source revision",
             "url": "https://github.com/Vchitect/VBench/commit/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/Vchitect/VBench/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "vbench/spatial_relationship.py",
+            "url": "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/vbench/spatial_relationship.py"
+          },
+          {
+            "title": "vbench/third_party/amt/LICENSE",
+            "url": "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/vbench/third_party/amt/LICENSE"
+          },
+          {
+            "title": "vbench2_beta_i2v/third_party/cotracker/LICENSE.md",
+            "url": "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/vbench2_beta_i2v/third_party/cotracker/LICENSE.md"
+          },
+          {
+            "title": "Report on spatial relationship scoring",
+            "url": "https://github.com/Vchitect/VBench/issues/214"
           }
         ],
         "checks": {
           "license": {
-            "status": "verified",
-            "note": "The full file matches the archived Apache-2.0 reference. The grant applies to the code, with dependency terms checked separately.",
+            "status": "unknown",
+            "note": "The full root grant is Apache 2.0. The included AMT and CoTracker components carry noncommercial terms. Verify the actual metric imports and permissions before using the suite in production.",
             "source_urls": [
-              "https://github.com/Vchitect/VBench/blob/master/LICENSE"
+              "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/LICENSE",
+              "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/vbench/third_party/amt/LICENSE",
+              "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/vbench2_beta_i2v/third_party/cotracker/LICENSE.md"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current project material did not establish repeatable scoped creative results. Classify any demonstration in the sources as supporting context only.",
+            "note": "An open issue questions whether the spatial metric distinguishes opposite directions. The source uses absolute displacement in this comparison. This leaves directional interpretation unresolved.",
             "source_urls": [
-              "https://github.com/Vchitect/VBench/blob/master/README.md"
+              "https://github.com/Vchitect/VBench/issues/214",
+              "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/vbench/spatial_relationship.py"
             ]
           },
           "setup": {
-            "status": "unknown",
-            "note": "Current source material did not establish a reproducible first run for the scoped workflow and platform.",
-            "source_urls": [
-              "https://github.com/Vchitect/VBench/blob/master/README.md"
-            ]
-          },
-          "dependencies": {
             "status": "documented",
-            "note": "The current documentation identifies workflow dependencies. Specific model weight rights, separate service terms and costs still need clearance.",
+            "note": "The project documents a PyTorch environment, installation and evaluation on custom clips. Requirements depend on the evaluation dimension.",
             "source_urls": [
-              "https://github.com/Vchitect/VBench/blob/master/README.md"
+              "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/README.md"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Sampled release 2024-09-03. Sampled source change 2026-08-21. Support and unresolved blockers for the scoped workflow remain only partially established.",
+            "note": "The reviewed history has an August 2026 revision. A November issue about directional scoring remained open at review.",
             "source_urls": [
-              "https://github.com/Vchitect/VBench/releases/tag/v0.1.4",
-              "https://github.com/Vchitect/VBench/commit/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490"
+              "https://github.com/Vchitect/VBench/commit/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490",
+              "https://github.com/Vchitect/VBench/issues/214"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "Reviewed 10 returned support entries. The current sample does not establish an independent first-hand creative result for this workflow.",
+            "note": "The technical issue identifies a specific code path. It does not document a complete independent evaluation of this combination of metrics.",
             "source_urls": [
-              "https://github.com/Vchitect/VBench/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/Vchitect/VBench/issues/214"
+            ]
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "The selected metrics can require additional models, third-party components and GPU time. Their combined permissions and resource cost remain unresolved.",
+            "source_urls": [
+              "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/README.md",
+              "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/vbench/third_party/amt/LICENSE",
+              "https://github.com/Vchitect/VBench/blob/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490/vbench2_beta_i2v/third_party/cotracker/LICENSE.md"
             ]
           }
         }
@@ -299763,81 +299776,83 @@
     "github:mason369/music-to-midi": {
       "basis_edition": "2026-11-26",
       "record_sha256": "d97a87b13d7d9b076e5c411562ba60e30ce15d8f4d874798f8ffa5cb9b9404af",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-17",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "Current full-text project and software-license evidence and dated repository support samples were rechecked.",
-        "scope": "Extract a draft piano part or instrument-specific note track from a recording and correct it before scoring.",
+        "checked_on": "2026-12-17",
+        "summary": "The full project license is MIT. The portable bundle notice lists a patched MIROS source tree with no declared upstream license. The maintainer’s acceptance of that risk does not establish permission for the complete bundle.",
+        "scope": "Separating a recording and transcribing a part for manual correction in a MIDI editor.",
         "caveats": [
-          "Source review. No installation or creative-output testing by AI Media Scout.",
-          "Up to one release, one current mainline commit and ten support entries informed the status."
+          "Treat the software grant, bundled source and downloaded checkpoints as separate decisions. Check note boundaries by ear.",
+          "Source review only. No application was installed or run."
         ],
         "sources": [
           {
-            "title": "Current complete software grant or attempted license retrieval",
-            "url": "https://github.com/mason369/music-to-midi/blob/master/LICENSE"
+            "title": "Project documentation",
+            "url": "https://github.com/mason369/music-to-midi/blob/9194ccd6f0c14b5f1743aba835bb43fc448394b3/README.md"
           },
           {
-            "title": "Current project documentation",
-            "url": "https://github.com/mason369/music-to-midi/blob/master/README.md"
+            "title": "Complete software grant",
+            "url": "https://github.com/mason369/music-to-midi/blob/9194ccd6f0c14b5f1743aba835bb43fc448394b3/LICENSE"
           },
           {
-            "title": "Most recent API-visible published release",
-            "url": "https://github.com/mason369/music-to-midi/releases/tag/v1.11.0"
-          },
-          {
-            "title": "Most recent default-branch source change",
+            "title": "Latest reviewed source revision",
             "url": "https://github.com/mason369/music-to-midi/commit/9194ccd6f0c14b5f1743aba835bb43fc448394b3"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/mason369/music-to-midi/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "THIRD_PARTY_NOTICES.md",
+            "url": "https://github.com/mason369/music-to-midi/blob/9194ccd6f0c14b5f1743aba835bb43fc448394b3/THIRD_PARTY_NOTICES.md"
+          },
+          {
+            "title": "Windows conversion behavior report",
+            "url": "https://github.com/mason369/music-to-midi/issues/12"
           }
         ],
         "checks": {
           "license": {
-            "status": "verified",
-            "note": "The full file matches the archived MIT reference. The grant applies to the code, with dependency terms checked separately.",
+            "status": "unknown",
+            "note": "The full project license is MIT. The portable bundle notice lists a patched MIROS source tree with no declared upstream license. The maintainer’s acceptance of that risk does not establish permission for the complete bundle.",
             "source_urls": [
-              "https://github.com/mason369/music-to-midi/blob/master/LICENSE"
+              "https://github.com/mason369/music-to-midi/blob/9194ccd6f0c14b5f1743aba835bb43fc448394b3/LICENSE",
+              "https://github.com/mason369/music-to-midi/blob/9194ccd6f0c14b5f1743aba835bb43fc448394b3/THIRD_PARTY_NOTICES.md"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current project material did not establish repeatable scoped creative results. Classify any demonstration in the sources as supporting context only.",
+            "note": "The developer describes editable notes and separate chord MIDI output. The sources reviewed do not establish timing and pitch fidelity on the same recording.",
             "source_urls": [
-              "https://github.com/mason369/music-to-midi/blob/master/README.md"
+              "https://github.com/mason369/music-to-midi/blob/9194ccd6f0c14b5f1743aba835bb43fc448394b3/README.md"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "The source review found a written setup or first-use route. Reproduction with the selected versions and platform remains unverified.",
+            "note": "The project documents desktop, browser and Colab routes with different model configurations. Reproduction of the portable bundle remains unverified.",
             "source_urls": [
-              "https://github.com/mason369/music-to-midi/blob/master/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current documentation identifies workflow dependencies. Specific model weight rights, separate service terms and costs still need clearance.",
-            "source_urls": [
-              "https://github.com/mason369/music-to-midi/blob/master/README.md"
+              "https://github.com/mason369/music-to-midi/blob/9194ccd6f0c14b5f1743aba835bb43fc448394b3/README.md"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Sampled release 2026-12-03. Sampled source change 2026-12-14. Support and unresolved blockers for the scoped workflow remain only partially established.",
+            "note": "A December revision addresses beat detection across pauses and tempo changes. The tracker includes a closed Windows conversion issue.",
             "source_urls": [
-              "https://github.com/mason369/music-to-midi/releases/tag/v1.11.0",
-              "https://github.com/mason369/music-to-midi/commit/9194ccd6f0c14b5f1743aba835bb43fc448394b3"
+              "https://github.com/mason369/music-to-midi/commit/9194ccd6f0c14b5f1743aba835bb43fc448394b3",
+              "https://github.com/mason369/music-to-midi/issues/12"
             ]
           },
           "independent_use": {
-            "status": "unknown",
-            "note": "Reviewed 10 returned support entries. The current sample does not establish an independent first-hand creative result for this workflow.",
+            "status": "documented",
+            "note": "A Windows user reported recurring command windows during MIDI conversion. This is an attempted workflow and leaves the resulting notes unverified.",
             "source_urls": [
-              "https://github.com/mason369/music-to-midi/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/mason369/music-to-midi/issues/12"
+            ]
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "The notices identify checkpoints without declared upstream terms and noncommercial components. Verify the selected separation and transcription backends before distributing any bundle.",
+            "source_urls": [
+              "https://github.com/mason369/music-to-midi/blob/9194ccd6f0c14b5f1743aba835bb43fc448394b3/THIRD_PARTY_NOTICES.md",
+              "https://github.com/mason369/music-to-midi/blob/9194ccd6f0c14b5f1743aba835bb43fc448394b3/README.md"
             ]
           }
         }
