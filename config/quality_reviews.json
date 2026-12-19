@@ -416223,88 +416223,103 @@
       }
     },
     "github:quintinshaw/openasr": {
-      "basis_edition": "2026-12-10",
-      "record_sha256": "fb685edfaed2e8376fb0d80b10b87d60e635a881527655538da61aab553a1ea6",
-      "checked_on": "2026-12-14",
+      "basis_edition": "2026-12-19",
+      "record_sha256": "3c29ae64d68ae78eea28a1bab62774e6476b03b212e99527bc2b3facdce67112",
+      "checked_on": "2026-12-19",
       "assessment": {
-        "tier": "unverified",
+        "tier": "experimental",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "Current full-text project and software-license evidence and dated repository support samples were rechecked.",
-        "scope": "Turn an interview into a draft transcript and retain the recorded audio and timestamps for editorial correction.",
+        "checked_on": "2026-12-19",
+        "summary": "Speaker labels and subtitle export are documented. Record the exact command and pack versions before handing an edit to another person. Check overlaps and repeated names against the recording.",
+        "scope": "Use the OpenASR 0.2.6 command line and a speaker pack to make editable SRT subtitles for a recorded conversation.",
         "caveats": [
-          "Source review. No installation or creative-output testing by AI Media Scout.",
-          "Up to one release, one current mainline commit and ten support entries informed the status."
+          "The smaller Nemotron 3 speaker pack is optional. When both versions are installed, OpenASR still selects FP16 by default.",
+          "Source review only. Speaker attribution and timing accuracy on real conversations remain unverified."
         ],
         "sources": [
           {
-            "title": "Current complete software grant or attempted license retrieval",
+            "title": "Official project documentation",
+            "url": "https://github.com/QuintinShaw/openasr/blob/e51462126a6566b5d77eac0d337dbd4a2b5aab38/README.md"
+          },
+          {
+            "title": "Complete software license",
             "url": "https://github.com/QuintinShaw/openasr/blob/main/LICENSE"
           },
           {
-            "title": "Current project documentation",
-            "url": "https://github.com/QuintinShaw/openasr/blob/main/README.md"
+            "title": "Reviewed source revision",
+            "url": "https://github.com/QuintinShaw/openasr/commit/e51462126a6566b5d77eac0d337dbd4a2b5aab38"
           },
           {
-            "title": "Current unresolved support report",
-            "url": "https://github.com/QuintinShaw/openasr/issues/454"
+            "title": "Source review of scripts/generate_longform_pause_probe.py",
+            "url": "https://github.com/QuintinShaw/openasr/blob/e51462126a6566b5d77eac0d337dbd4a2b5aab38/scripts/generate_longform_pause_probe.py"
           },
           {
-            "title": "Most recent API-visible published release",
-            "url": "https://github.com/QuintinShaw/openasr/releases/tag/v0.2.1"
+            "title": "Source review of TRADEMARKS.md",
+            "url": "https://github.com/QuintinShaw/openasr/blob/e51462126a6566b5d77eac0d337dbd4a2b5aab38/TRADEMARKS.md"
           },
           {
-            "title": "Most recent default-branch source change",
-            "url": "https://github.com/QuintinShaw/openasr/commit/0aaaa8c88156bda8749f4a55df653aafffcf2a92"
+            "title": "Release notes for v0.2.6",
+            "url": "https://github.com/QuintinShaw/openasr/releases/tag/v0.2.6"
           },
           {
-            "title": "Current bounded support query",
-            "url": "https://github.com/QuintinShaw/openasr/issues?q=is%3Aissue+sort%3Aupdated-desc"
+            "title": "Workflow discussion #505 (open at review)",
+            "url": "https://github.com/QuintinShaw/openasr/issues/505"
           }
         ],
+        "experimental_reason": {
+          "text": "The maintainer warns that command options and pack formats can change between 0.x releases. The speaker-labelled SRT workflow relies on both, so an upgrade can affect the next export of the same interview.",
+          "source_urls": [
+            "https://github.com/QuintinShaw/openasr/blob/e51462126a6566b5d77eac0d337dbd4a2b5aab38/README.md",
+            "https://github.com/QuintinShaw/openasr/releases/tag/v0.2.6"
+          ]
+        },
         "checks": {
           "license": {
             "status": "verified",
-            "note": "The full file matches the archived Apache-2.0 reference. The grant applies to the code, with dependency terms checked separately.",
+            "note": "Read and compared all Apache License 2.0 clauses, including copyright and patent grants, redistribution and NOTICE, trademark boundaries, warranty and liability. Other components have separate terms.",
             "source_urls": [
               "https://github.com/QuintinShaw/openasr/blob/main/LICENSE"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "Current project material did not establish repeatable scoped creative results. Classify any demonstration in the sources as supporting context only.",
+            "note": "There is no matched evaluation here of speaker changes or subtitle timing in overlapping speech. The long-form pause probe alone cannot establish either.",
             "source_urls": [
-              "https://github.com/QuintinShaw/openasr/blob/main/README.md"
+              "https://github.com/QuintinShaw/openasr/blob/e51462126a6566b5d77eac0d337dbd4a2b5aab38/README.md",
+              "https://github.com/QuintinShaw/openasr/blob/e51462126a6566b5d77eac0d337dbd4a2b5aab38/scripts/generate_longform_pause_probe.py"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "The source review found a written setup or first-use route. Reproduction with the selected versions and platform remains unverified.",
+            "note": "The project documents Homebrew setup on macOS and Linux, model downloads and WAV transcription with SRT output and speaker labels. Independent reproduction with these exact versions remains open.",
             "source_urls": [
-              "https://github.com/QuintinShaw/openasr/blob/main/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current documentation identifies workflow dependencies. Specific model weight rights, separate service terms and costs still need clearance.",
-            "source_urls": [
-              "https://github.com/QuintinShaw/openasr/blob/main/README.md"
+              "https://github.com/QuintinShaw/openasr/blob/e51462126a6566b5d77eac0d337dbd4a2b5aab38/README.md",
+              "https://github.com/QuintinShaw/openasr/releases/tag/v0.2.6"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Open support item #454 concerns [Bug] CUDA pack discovery fails: conflicting runtime identities. Sampled release 2026-12-11. Sampled source change 2026-12-14. Support and unresolved blockers for the scoped workflow remain only partially established.",
+            "note": "The 0.2.6 release adds a 107 MB Nemotron 3 speaker pack and reduces peak GPU memory for eligible batched Whisper requests on CUDA. Those changes do not establish a fix for the model-specific verification timeout reported on an earlier Windows build.",
             "source_urls": [
-              "https://github.com/QuintinShaw/openasr/issues/454",
-              "https://github.com/QuintinShaw/openasr/releases/tag/v0.2.1",
-              "https://github.com/QuintinShaw/openasr/commit/0aaaa8c88156bda8749f4a55df653aafffcf2a92"
+              "https://github.com/QuintinShaw/openasr/releases/tag/v0.2.6",
+              "https://github.com/QuintinShaw/openasr/issues/505"
             ]
           },
           "independent_use": {
-            "status": "unknown",
-            "note": "Reviewed 10 returned support entries. The current sample does not establish an independent first-hand creative result for this workflow.",
+            "status": "documented",
+            "note": "A Windows desktop user observed a local verification timeout with the default model and reported success after switching to Whisper Tiny. That attempt leaves the 0.2.6 command-line subtitle workflow unconfirmed.",
             "source_urls": [
-              "https://github.com/QuintinShaw/openasr/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/QuintinShaw/openasr/issues/505"
+            ],
+            "source_kind": "independent"
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "Local transcription needs a recognition model. Speaker labels also depend on a compatible speaker pack. Verify both sets of weight terms before distributing a project. The Apache grant covers the open core.",
+            "source_urls": [
+              "https://github.com/QuintinShaw/openasr/blob/e51462126a6566b5d77eac0d337dbd4a2b5aab38/README.md",
+              "https://github.com/QuintinShaw/openasr/blob/main/LICENSE",
+              "https://github.com/QuintinShaw/openasr/releases/tag/v0.2.6"
             ]
           }
         }
