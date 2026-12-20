@@ -214131,92 +214131,86 @@
     "github:kadro-studio/kadro": {
       "basis_edition": "2026-11-12",
       "record_sha256": "fe754385bf57da0c68e8f5827459a68af714e2e5feba76c54d5c55c74c604c6e",
-      "checked_on": "2026-12-14",
+      "checked_on": "2026-12-20",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-14",
-        "summary": "Current complete documentation and software grant were compared to archived full sources. Recent release, code and support samples were reviewed with check-level limitations.",
-        "scope": "Cut short videos, create editable captions and isolate foreground subjects without requiring a hosted generation API for those learned features.",
+        "checked_on": "2026-12-20",
+        "summary": "Exclude the current Kadro release from open-source selections. The current license adds the Commons Clause to MIT. It withholds the right to sell the software, including certain paid services based substantially on its functionality. The November profile records the earlier review.",
+        "scope": "Create a cut with local Whisper captions, retime a clip, and export subtitles or separate its foreground with MODNet.",
         "caveats": [
-          "Source and documentation review. AI Media Scout did not execute the application.",
-          "One release, one commit and up to ten recently updated issue or PR entries were examined where returned."
+          "The archived MIT label cannot establish the terms for a new download. Review the current grant before reuse.",
+          "Documentation and source review only. No app was installed or run."
         ],
         "sources": [
           {
-            "title": "Complete current project software license",
-            "url": "https://github.com/kadro-studio/kadro/blob/main/LICENSE"
+            "title": "Complete software terms at the reviewed revision",
+            "url": "https://github.com/kadro-studio/kadro/blob/46a83e1bb5b9315ee835fe60b90acfe2a1531d52/LICENSE"
           },
           {
-            "title": "Current complete project documentation",
-            "url": "https://github.com/kadro-studio/kadro/blob/main/README.md"
+            "title": "Documentation and license explanation at the reviewed revision",
+            "url": "https://github.com/kadro-studio/kadro/blob/46a83e1bb5b9315ee835fe60b90acfe2a1531d52/README.md"
           },
           {
-            "title": "Current source history",
-            "url": "https://github.com/kadro-studio/kadro/commit/4074a1e84d81f3b0c1b0b8d97376ad12bdcac31a"
+            "title": "Source history",
+            "url": "https://github.com/kadro-studio/kadro/commit/46a83e1bb5b9315ee835fe60b90acfe2a1531d52"
           },
           {
-            "title": "Current published release",
-            "url": "https://github.com/kadro-studio/kadro/releases/tag/v0.4.1"
+            "title": "Kadro 0.5.0 release and installation notes",
+            "url": "https://github.com/kadro-studio/kadro/releases/tag/v0.5.0"
           },
           {
-            "title": "Current support item",
+            "title": "Report of subtitle timing mismatch",
             "url": "https://github.com/kadro-studio/kadro/issues/4"
-          },
-          {
-            "title": "Current support item",
-            "url": "https://github.com/kadro-studio/kadro/issues/3"
-          },
-          {
-            "title": "Current bounded support query",
-            "url": "https://github.com/kadro-studio/kadro/issues?q=is%3Aissue+sort%3Aupdated-desc"
           }
         ],
         "checks": {
           "license": {
-            "status": "verified",
-            "note": "The complete current software grant is byte-identical to the retained full-text review. Check the runtime, model and asset terms separately.",
+            "status": "failed",
+            "note": "The current license adds the Commons Clause to MIT. It withholds the right to sell the software, including certain paid services based substantially on its functionality.",
             "source_urls": [
-              "https://github.com/kadro-studio/kadro/blob/main/LICENSE"
-            ]
-          },
-          "results": {
-            "status": "documented",
-            "note": "Current workflow documentation matches the last reviewed complete source. It retains the same result evidence and limitations for the scoped workflow. Independent output reliability remains unverified.",
-            "source_urls": [
-              "https://github.com/kadro-studio/kadro/blob/main/README.md"
+              "https://github.com/kadro-studio/kadro/blob/46a83e1bb5b9315ee835fe60b90acfe2a1531d52/LICENSE",
+              "https://github.com/kadro-studio/kadro/blob/46a83e1bb5b9315ee835fe60b90acfe2a1531d52/README.md"
             ]
           },
           "setup": {
             "status": "documented",
-            "note": "Current installation and first-use documentation matches the prior complete guide. The documented route and its prerequisites remain unchanged. Independent reproduction remains unverified.",
+            "note": "The release supplies unsigned Windows 10 and 11 x64 packages. Source builds require Node.js 20 or later. Independent setup and export with these models remain unconfirmed.",
             "source_urls": [
-              "https://github.com/kadro-studio/kadro/blob/main/README.md"
+              "https://github.com/kadro-studio/kadro/blob/46a83e1bb5b9315ee835fe60b90acfe2a1531d52/README.md",
+              "https://github.com/kadro-studio/kadro/releases/tag/v0.5.0"
             ]
           },
-          "dependencies": {
-            "status": "documented",
-            "note": "The current documentation still declares the same model, runtime and service routes. Check terms and costs for the selected components. Complete scoped clearance remains unverified.",
+          "results": {
+            "status": "unknown",
+            "note": "Whisper captions, subtitle export and MODNet cutouts are documented. Caption alignment after speed changes and mask edges on moving subjects have not been established.",
             "source_urls": [
-              "https://github.com/kadro-studio/kadro/blob/main/README.md"
+              "https://github.com/kadro-studio/kadro/blob/46a83e1bb5b9315ee835fe60b90acfe2a1531d52/README.md",
+              "https://github.com/kadro-studio/kadro/releases/tag/v0.5.0",
+              "https://github.com/kadro-studio/kadro/issues/4"
             ]
           },
           "maintenance": {
             "status": "documented",
-            "note": "Current commit 2026-11-30 Workshop 1.4.1: templates carry plain numbers only - A template is refused unless the clip values the app writes into ffmpeg's fil. Sampled release v0.4.1. Sampled open item 字幕识别. Sampled open item Voice-over WEBM/Opus recordings cannot be played in the timeline. The source refresh establishes activity where listed. Reliability and continuing support for the scoped workflow remain unverified.",
+            "note": "Version 0.5.0 adds speed curves, beat editing and smooth slow motion. The closed alignment report does not establish a fix for this export path.",
             "source_urls": [
-              "https://github.com/kadro-studio/kadro/commit/4074a1e84d81f3b0c1b0b8d97376ad12bdcac31a",
-              "https://github.com/kadro-studio/kadro/releases/tag/v0.4.1",
-              "https://github.com/kadro-studio/kadro/issues/4",
-              "https://github.com/kadro-studio/kadro/issues/3"
+              "https://github.com/kadro-studio/kadro/commit/46a83e1bb5b9315ee835fe60b90acfe2a1531d52",
+              "https://github.com/kadro-studio/kadro/releases/tag/v0.5.0",
+              "https://github.com/kadro-studio/kadro/issues/4"
             ]
           },
           "independent_use": {
-            "status": "unknown",
-            "note": "The current documentation and bounded updated support sample yielded no verified independent implementation or first-hand creative run for this scope.",
+            "status": "documented",
+            "note": "A user reported misalignment between the recognition track and the sound. The short report leaves the source material, build and export outcome unclear.",
             "source_urls": [
-              "https://github.com/kadro-studio/kadro/blob/main/README.md",
-              "https://github.com/kadro-studio/kadro/issues?q=is%3Aissue+sort%3Aupdated-desc"
+              "https://github.com/kadro-studio/kadro/issues/4"
+            ]
+          },
+          "dependencies": {
+            "status": "documented",
+            "note": "The project describes local Whisper and MODNet through WebGPU or WASM, WebGL2 compositing and FFmpeg. Model redistribution terms and the full cost of this workflow remain unverified.",
+            "source_urls": [
+              "https://github.com/kadro-studio/kadro/blob/46a83e1bb5b9315ee835fe60b90acfe2a1531d52/README.md"
             ]
           }
         }
