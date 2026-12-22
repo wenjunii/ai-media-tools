@@ -326466,81 +326466,121 @@
     "external:https://gitlab.com/axr28/voisleaf": {
       "basis_edition": "2026-11-23",
       "record_sha256": "46d560689de098f3b1e73b34dc9c58791c84fc2ed83c771ecb7ef5f6bc1e5262",
-      "checked_on": "2026-12-21",
+      "checked_on": "2026-12-22",
       "assessment": {
         "tier": "unverified",
         "method": "source-review",
-        "checked_on": "2026-12-21",
-        "summary": "The six checks below distinguish current evidence from unresolved questions.",
-        "scope": "Produce a source-linked first transcript of an owned interview and review captions before editing them into the production.",
+        "checked_on": "2026-12-22",
+        "summary": "The current API can accept a recording and queue a job. The reviewed implementation does not establish a working path from that queue to a WhisperX transcript.",
+        "scope": "Local transcription of an owned interview and retrieval of the resulting text or timed captions.",
         "caveats": [
-          "Source review only. No hands-on test."
+          "Treat the earlier description of transcript exports as an intended workflow. A completed export could not be established from this revision.",
+          "Source review only. No application was run or recording uploaded."
         ],
         "sources": [
           {
-            "title": "Source or access attempt",
-            "url": "https://gitlab.com/axr28/voisleaf/-/raw/main/LICENSE"
+            "title": "README.md",
+            "url": "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/README.md"
           },
           {
-            "title": "Source or access attempt",
-            "url": "https://gitlab.com/axr28/voisleaf"
+            "title": "LICENSE",
+            "url": "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/LICENSE"
           },
           {
-            "title": "Source or access attempt",
-            "url": "https://gitlab.com/axr28/voisleaf/-/raw/main/README.md"
+            "title": "CHANGELOG.md",
+            "url": "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/CHANGELOG.md"
           },
           {
-            "title": "Source or access attempt",
-            "url": "https://gitlab.com/axr28/voisleaf/-/raw/main/docs/development/README.md"
+            "title": "THIRD_PARTY_LICENSES.md",
+            "url": "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/THIRD_PARTY_LICENSES.md"
+          },
+          {
+            "title": "build.gradle",
+            "url": "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/apps/api/build.gradle"
+          },
+          {
+            "title": "JobService.java",
+            "url": "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/apps/api/src/main/java/io/gitlab/axr28/voisleaf/app/JobService.java"
+          },
+          {
+            "title": "JobController.java",
+            "url": "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/apps/api/src/main/java/io/gitlab/axr28/voisleaf/web/JobController.java"
+          },
+          {
+            "title": "data-model.adoc",
+            "url": "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/docs/modules/ROOT/pages/data-model.adoc"
+          },
+          {
+            "title": "dependencies.adoc",
+            "url": "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/docs/modules/ROOT/pages/dependencies.adoc"
+          },
+          {
+            "title": "index.adoc",
+            "url": "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/docs/modules/ROOT/pages/index.adoc"
+          },
+          {
+            "title": "Source tree at review",
+            "url": "https://gitlab.com/axr28/voisleaf/-/tree/293f4b0c5da9ec185ed0c67da80a374372e41465"
+          },
+          {
+            "title": "Latest reviewed commit",
+            "url": "https://gitlab.com/axr28/voisleaf/-/commit/293f4b0c5da9ec185ed0c67da80a374372e41465"
+          },
+          {
+            "title": "Public issue tracker",
+            "url": "https://gitlab.com/axr28/voisleaf/-/issues"
           }
         ],
         "checks": {
           "license": {
             "status": "verified",
-            "note": "Full code terms match the archived grant or standard text. Models are separate.",
+            "note": "Compared the complete AGPL-3.0 text with the publisher reference, including redistribution, source, modification and disclaimer provisions. The remote network provision applies to modified versions. The application notice permits version 3 or later. Separate notices cover Mermaid and the Tabler icon.",
             "source_urls": [
-              "https://gitlab.com/axr28/voisleaf/-/raw/main/LICENSE"
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/LICENSE",
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/README.md",
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/THIRD_PARTY_LICENSES.md"
             ]
           },
           "results": {
             "status": "unknown",
-            "note": "The current source review leaves this check open. The retrieved examples do not establish reliable creative output for the assessed workflow.",
+            "note": "The upload form and stored job are observable in source. I found no worked transcript or timed export from the reviewed code.",
             "source_urls": [
-              "https://gitlab.com/axr28/voisleaf",
-              "https://gitlab.com/axr28/voisleaf/-/raw/main/README.md",
-              "https://gitlab.com/axr28/voisleaf/-/raw/main/docs/development/README.md"
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/apps/api/src/main/java/io/gitlab/axr28/voisleaf/app/JobService.java",
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/apps/api/src/main/java/io/gitlab/axr28/voisleaf/web/JobController.java",
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/CHANGELOG.md"
             ]
           },
           "setup": {
             "status": "unknown",
-            "note": "The current source review leaves this check open. Install or first-use reproduction for this specific workflow and platform remains unresolved.",
+            "note": "The quick start covers the Spring Boot API with JDK 26 and Gradle. The current source tree has an API module and no separate transcription worker setup that I could verify.",
             "source_urls": [
-              "https://gitlab.com/axr28/voisleaf",
-              "https://gitlab.com/axr28/voisleaf/-/raw/main/README.md",
-              "https://gitlab.com/axr28/voisleaf/-/raw/main/docs/development/README.md"
-            ]
-          },
-          "dependencies": {
-            "status": "unknown",
-            "note": "The current source review leaves this check open. Model, service, runtime terms and operating costs remain unresolved for the specific workflow.",
-            "source_urls": [
-              "https://gitlab.com/axr28/voisleaf",
-              "https://gitlab.com/axr28/voisleaf/-/raw/main/README.md",
-              "https://gitlab.com/axr28/voisleaf/-/raw/main/docs/development/README.md"
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/README.md",
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/apps/api/build.gradle",
+              "https://gitlab.com/axr28/voisleaf/-/tree/293f4b0c5da9ec185ed0c67da80a374372e41465"
             ]
           },
           "maintenance": {
-            "status": "unknown",
-            "note": "Ongoing support remains unclear.",
+            "status": "documented",
+            "note": "The latest visible revision on October 16, 2026 implements file upload and job creation. The changelog describes that stage as unreleased. Worker support remains unconfirmed.",
             "source_urls": [
-              "https://gitlab.com/axr28/voisleaf"
+              "https://gitlab.com/axr28/voisleaf/-/commit/293f4b0c5da9ec185ed0c67da80a374372e41465",
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/CHANGELOG.md"
             ]
           },
           "independent_use": {
             "status": "unknown",
-            "note": "No independent use was confirmed in the sample.",
+            "note": "The public issues query returned no entries. I found no independent report of a completed transfer from upload to transcript.",
             "source_urls": [
-              "https://gitlab.com/axr28/voisleaf"
+              "https://gitlab.com/axr28/voisleaf/-/issues"
+            ]
+          },
+          "dependencies": {
+            "status": "unknown",
+            "note": "Design documents name WhisperX and default to the medium model. A working model installation, compute budget and terms for the selected resources remain unverified.",
+            "source_urls": [
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/docs/modules/ROOT/pages/dependencies.adoc",
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/docs/modules/ROOT/pages/data-model.adoc",
+              "https://gitlab.com/axr28/voisleaf/-/blob/293f4b0c5da9ec185ed0c67da80a374372e41465/docs/modules/ROOT/pages/index.adoc"
             ]
           }
         }
