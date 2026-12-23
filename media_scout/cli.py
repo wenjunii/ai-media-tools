@@ -76,7 +76,9 @@ def main():
     sub.add_parser("doctor")
     command = sub.add_parser("audit-publication")
     command.add_argument("--progress", action="store_true", help="Print phase counts to stderr")
-    sub.add_parser("verify-public-archive")
+    archive = sub.add_parser("verify-public-archive")
+    archive.add_argument("--write-download", action="store_true",
+                         help="Restore a missing library.json after verifying the complete archive")
     sub.add_parser("build-library")
     command = sub.add_parser("cleanup", help="Preview disposable local files; preserve sealed research and receipts")
     command.add_argument("--date")
@@ -157,7 +159,7 @@ def main():
         elif args.command == "audit-publication":
             output = audit_publication(root, on_progress=progress)
         elif args.command == "verify-public-archive":
-            output = verify_public_archive()
+            output = verify_public_archive(write_download=args.write_download)
         elif args.command == "build-library":
             output = rebuild_library()
         elif args.command == "cleanup":

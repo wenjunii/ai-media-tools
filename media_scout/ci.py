@@ -7,7 +7,7 @@ import re
 import subprocess
 
 
-PUBLIC_FILES = {"public/index.html", "public/README.md", "public/library.json",
+PUBLIC_FILES = {"public/index.html", "public/README.md", "public/library.sha256",
                 "public/.nojekyll", "public/assets/library.js", "public/assets/library.css"}
 
 

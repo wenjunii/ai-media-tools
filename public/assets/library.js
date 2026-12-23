@@ -373,18 +373,21 @@
       c.model_candidates.toLocaleString("en-US") + " model leads. " + gaps + " source gaps; " +
       c.truncated_github_queries + " bounded repository queries. Candidates require review.";
   }
-  async function readLibraryData(node) {
-    if (node.type === "application/json") return JSON.parse(node.textContent);
+  async function libraryResponse(node) {
+    if (node.type === "application/json") return new Response(node.textContent);
     if (typeof DecompressionStream === "function") {
       const compressed = atob(node.textContent);
       const bytes = new Uint8Array(compressed.length);
       for (let i = 0; i < compressed.length; i += 1) bytes[i] = compressed.charCodeAt(i);
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-      return new Response(stream).json();
+      return new Response(stream);
     }
     const response = await fetch("library.json");
     if (!response.ok) throw new Error("Library download failed");
-    return response.json();
+    return response;
+  }
+  async function readLibraryData(node) {
+    return (await libraryResponse(node)).json();
   }
   if (typeof module !== "undefined" && module.exports) {
     module.exports = {matches: matches, searchText: searchText, primaryVersion: primaryVersion, sortTools: sortTools,
@@ -393,6 +396,7 @@
                       coverageText: coverageText, editionKey: editionKey, savedIds: savedIds, setWebLink: setWebLink,
                       qualityOf: qualityOf, qualityText: qualityText,
                       reviewDay: reviewDay, weeklyCoverage: weeklyCoverage, readLibraryData: readLibraryData,
+                      libraryResponse: libraryResponse,
                       comparisonSelection: comparisonSelection, comparisonRows: comparisonRows,
                       shortlistJSON: shortlistJSON, importShortlist: importShortlist, researchNotes: researchNotes};
   }
@@ -408,6 +412,18 @@
     return;
   }
   dataNode.remove();
+  // A fresh clone ships the embedded copy. Decode again only for an offline
+  // download so the browser need not keep a second 100+ MiB buffer in memory.
+  if (location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+    document.querySelector('a[download][href="library.json"]').addEventListener("click", async function (event) {
+      event.preventDefault();
+      try {
+        download(await (await libraryResponse(dataNode)).blob(), "application/json", "library.json");
+      } catch (error) {
+        $("result-count").textContent = "Library download failed. Reopen the verified library and try again.";
+      }
+    });
+  }
   $("report-fallback")?.setAttribute("hidden", "");
   const byId = new Map(data.tools.map(function (tool) { return [tool.id, tool]; }));
   const names = new Map(data.categories.map(function (field) { return [field.id, field.name]; }));

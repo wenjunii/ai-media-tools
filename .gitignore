@@ -11,6 +11,8 @@ AGENTS.local.md
 /research/
 /reports/
 /site/
+# Derived from the verified public index for local use and the Pages artifact.
+/public/library.json
 *.egg-info/
 dist/
 build/

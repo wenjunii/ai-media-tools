@@ -232,7 +232,8 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.root, self.day = self.fixture.root, self.fixture.day
         self.manifest = self.fixture.build()
         publication.export_report(self.day, self.root)
-        write_text(self.root / ".gitignore", "/state/\n/research/\n/reports/\n/site/\n/editorial.json\nconfig/*.local.json\n")
+        write_text(self.root / ".gitignore", "/state/\n/research/\n/reports/\n/site/\n/editorial.json\n"
+                   "config/*.local.json\n/public/library.json\n")
         self.git("init", "-b", "main")
         self.git("config", "user.name", "Test Publisher")
         self.git("config", "user.email", "publisher@users.noreply.github.com")
@@ -315,6 +316,34 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.assertFalse((self.root / "state/deliveries" / (self.day + ".json")).exists())
         self.assertFalse((self.root / "state/outbox" / (self.day + ".json")).exists())
 
+    def test_fresh_clone_restores_checked_download_without_tracking_it(self):
+        download = self.root / publication.DOWNLOAD
+        expected = download.read_bytes()
+        self.assertNotIn(publication.DOWNLOAD.encode(), self.git("ls-files").splitlines())
+        download.unlink()
+        publication.verify_public_archive(self.root)
+        publication.audit_publication(self.root)
+        self.assertFalse(download.exists())
+        publication.verify_public_archive(self.root, write_download=True)
+        self.assertEqual(download.read_bytes(), expected)
+        self.assertEqual(self.git("status", "--porcelain"), b"")
+        self.git("add", "-f", publication.DOWNLOAD)
+        with self.assertRaisesRegex(ValueError, "unexpected"):
+            publication.audit_publication(self.root)
+
+    def test_invalid_digest_or_divergent_copy_blocks_download_and_sync(self):
+        download = self.root / publication.DOWNLOAD
+        download.write_bytes(b'{}')
+        with self.assertRaisesRegex(ValueError, "Published library differs"):
+            publication.verify_public_archive(self.root, write_download=True)
+        self.assertEqual(download.read_bytes(), b'{}')
+        download.unlink()
+        write_text(self.root / "public/library.sha256", "unverified")
+        with self.assertRaisesRegex(ValueError, "Published library differs"):
+            publication.verify_public_archive(self.root, write_download=True)
+        self.assertFalse(download.exists())
+        self.assert_unreserved()
+
     def test_missing_sync_checkpoint_blocks_email_before_reservation(self):
         with self.assertRaisesRegex(ValueError, "sync checkpoint"):
             delivery.prepare(self.day, self.root)
@@ -326,7 +355,7 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.assertTrue(receipt["pages_verified_at"])
         self.assertEqual({c.args[0].full_url.removeprefix(receipt["pages_url"])
                           for c in self.pages_requests.call_args_list}, {
-            "index.html", "library.json", "assets/library.css", "assets/library.js",
+            "index.html", "library.json", "library.sha256", "assets/library.css", "assets/library.js",
             *(f"reports/{self.day}/{name}" for name in publication.REPORT_FILES + ("publication.json",)),
         })
         self.pages_requests.reset_mock()
@@ -431,7 +460,7 @@ class PublicationCheckpointTests(unittest.TestCase):
         self.assertIn(f"Tracked files 0/{audit['tracked_files_checked']}", progress)
         receipt, progress = invoke("record-sync", "--date", self.day, "--progress")
         self.assertIn("Public archive 1/1", progress)
-        self.assertIn("Live Pages files 8/8", progress)
+        self.assertIn("Live Pages files 9/9", progress)
         self.assertEqual(progress.count(f"Sealed files {total}/{total}"), 2)
         self.pages_requests.reset_mock()
         checked, progress = invoke("verify-sync", "--date", self.day, "--progress")

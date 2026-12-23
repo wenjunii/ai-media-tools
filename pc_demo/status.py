@@ -85,7 +85,8 @@ def local_status():
         'latest_run': None, 'social_publishing_enabled': False,
         'daily_schedule_enabled': False,
         'demo_library_policy': 'Local snapshot only; no automatic library download or refresh',
-        'default_library_exists': (ROOT.parent / 'public/library.json').is_file(),
+        'default_library_exists': all((ROOT.parent / 'public' / name).is_file()
+                                      for name in ('index.html', 'library.sha256')),
     }
     if (LOCAL / 'setup.json').exists():
         try:

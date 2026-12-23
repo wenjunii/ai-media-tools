@@ -11,6 +11,7 @@ import unittest
 import wave
 from unittest.mock import patch
 from pc_demo.audit import validate_index_entry
+from pc_demo.library import read_library_source
 from pc_demo.common import download, execute, read_json, resolve_run, select_profile, sha256, write_json
 from pc_demo.setup_runtime import verified_runtime
 from pc_demo.status import VERIFIED_ARTIFACTS, draft_status, local_status, review_state, verified_artifacts
@@ -35,7 +36,7 @@ class ProfileSelectionTests(unittest.TestCase):
 
     def test_real_library_profile_and_safe_defaults(self):
         root=pathlib.Path(__file__).resolve().parents[1]
-        version=select_profile(read_json(root/'public/library.json'),'github:xinntao/real-esrgan')
+        version=select_profile(json.loads(read_library_source()[1]),'github:xinntao/real-esrgan')
         self.assertEqual(version['kind'],'profile')
         settings=read_json(root/'pc_demo/runtime.lock.json')
         self.assertIs(settings['social_publishing_enabled'],False)
