@@ -163,7 +163,7 @@ python3 -m http.server 8766 --bind 127.0.0.1
 Leave the terminal running and open the URL in a browser. Ctrl+C stops the
 server. If port 8766 already serves this checkout, use its existing `/site/` URL.
 
-`build-library` refreshes `public/index.html`, `public/library.json`,
+`build-library` refreshes `public/index.html`, `public/library.sha256`, `public/library.json`,
 `public/assets/`, `public/.nojekyll`, `public/README.md`, and the local `site/`
 view. It reads existing public editions and never recollects research, rebuilds
 a report, prepares an email, or changes a delivery receipt. It works in a fresh
@@ -200,6 +200,13 @@ Daily `build` prepares a local preview from sealed editions. Daily `export-repor
 updates the cumulative public and local library after adding the finished edition.
 A fresh checkout retains older public tools even when its private catalog is empty.
 The library uses relative URLs and an embedded gzip copy of the complete JSON.
+Git stores this page and the SHA-256 digest of the uncompressed JSON. The
+standalone download is generated locally and in the Pages artifact. To get
+that file on a fresh checkout, use the **Download library JSON** link in
+the local page or run `python3 -m media_scout verify-public-archive --write-download`
+on the Mac. The command compares the entire decoded payload to the published
+records before writing a missing download. An existing file must match exactly.
+Without the flag, verification remains read-only.
 Browsers with the Compression Streams API can search from local files or GitHub
 Pages. Browsers without that API load `library.json` over HTTP using Pages or the
 local preview. Daily report links are available when search cannot load. The

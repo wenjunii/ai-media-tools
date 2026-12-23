@@ -14,7 +14,7 @@ def main():
                                              else 'Check local inputs and dependencies without inference or downloads'))
         command.add_argument('--storyboard', help='Edited local storyboard JSON; the supported six-scene template is validated')
         command.add_argument('--input', dest='input_image', help='Local opaque PNG/JPEG artwork, 64–1024 pixels per side; preserved unchanged')
-        command.add_argument('--library-file', help='Local library JSON; defaults to the checkout public/library.json, with no network request')
+        command.add_argument('--library-file', help='Local JSON override for the verified offline library embedded in public/index.html')
         if action == 'run':
             command.add_argument('--gpu-id', type=int, default=-1, help='-1 lets the official app select a Vulkan GPU')
         else:

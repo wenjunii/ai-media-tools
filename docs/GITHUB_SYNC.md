@@ -15,6 +15,15 @@ The latter provides a browsable list of Markdown editions on GitHub. HTML can be
 downloaded and opened locally. Main CI publishes the searchable library to GitHub
 Pages after verification; see `LIBRARY.md`.
 
+Git stores the complete library inside `public/index.html` and its JSON checksum
+in `public/library.sha256`. Leave the generated `public/library.json` ignored.
+The publication check independently derives the JSON from the reports and
+curation registry and compares it to the decoded page and checksum. A fresh
+checkout may omit the download. A conflicting local copy blocks verification.
+The deployment job runs `python3 -m media_scout verify-public-archive --write-download`
+before uploading `public/`. This command only restores a missing file. The Mac
+checks the live JSON, checksum and search page when recording the checkpoint.
+
 The original `reports/`, raw `research/`, local `site/`, private configuration,
 catalogs, outbox payloads, and delivery/sync receipts remain ignored. The public
 index uses report links relative to `public/`. When importing older local history,
@@ -64,11 +73,11 @@ platform jobs. Main still requires successful validation and Pages deployment.
    recipient/project path, known access-token patterns, and private-key material.
    It reads staged files in batches and checks the complete set of paths and
    bytes under `public/` against the verified archive. This includes the page,
-   JSON, browser scripts, styles, README, `.nojekyll`, every report and update,
+   JSON checksum, browser scripts, styles, README, `.nojekyll`, every report and update,
    and each `publication.json`. Existing dated exports must keep their committed
    contents and file modes. If the index changes during the audit, review the
    staged files and run the audit again. On success, `public_files_checked`
-   counts the files headed to Pages, including every edition manifest. A mismatch
+   counts tracked public files, including every edition manifest. A mismatch
    reports counts of missing, unexpected and different files without printing
    the unexpected paths. Compare `git diff --cached -- public/` with
    `git diff -- public/` and stage only the intended corrections.

@@ -83,8 +83,9 @@ library result identifies the saved profile edition without claiming freshness.
 
 After setup, `preflight`, `run`, `preview`, `revise`, `verify`, `package`, `check-package`,
 `review`, `status` and `history` use local files and do not fetch GitHub data.
-`run` reads this checkout's
-`public/library.json` by default, preserving its exact bytes, selected complete
+`run` reads the data embedded in this checkout's `public/index.html` by default.
+It decodes the snapshot without executing page scripts, checks the JSON against
+`public/library.sha256`, and preserves the exact JSON bytes, selected complete
 profile, edition and hash in the new run. `evidence/library-origin.json` records
 that it is a local snapshot, with no live freshness check. A missing or invalid
 snapshot stops the run before inference; it never triggers a hidden download.
@@ -97,8 +98,9 @@ Use a local copy of the Mac's published library when needed:
 
 This changes only that run's reference input. It does not overwrite the repository
 library or execute instructions in a profile. The PC loader accepts local JSON
-files up to 128 MiB to leave room for more published editions. The limit applies
-to the size of each file read by the PC.
+files up to 128 MiB. This limit also applies to the search page and the
+uncompressed JSON extracted from it. Use `-LibraryFile` for a separate JSON
+snapshot if the local page and checksum are unavailable.
 Refresh the local snapshot through an occasional source sync or a deliberate
 file transfer. Older snapshots remain usable and are never described as fresh
 research. Revisions keep their original inference evidence.

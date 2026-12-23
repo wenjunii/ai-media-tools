@@ -1,17 +1,54 @@
 """Archive local research references without contacting GitHub or other hosts."""
+import base64
 import json
 import hashlib
 import pathlib
+import zlib
 from .common import ROOT, select_profile, sha256, stamp, write_json
 
 MAX_LIBRARY_MIB = 128
 MAX_LIBRARY_BYTES = MAX_LIBRARY_MIB * 1024 * 1024
+DATA_TAG = b'<script id="library-data" type="application/octet-stream">'
+
+
+def _embedded_snapshot(index, checksum):
+    """Read data only. Never render HTML, run JavaScript or fetch a fallback."""
+    if index.is_symlink() or checksum.is_symlink():
+        raise ValueError('Local library files must not be symbolic links')
+    with index.open('rb') as stream:
+        page = stream.read(MAX_LIBRARY_BYTES + 1)
+    if len(page) > MAX_LIBRARY_BYTES:
+        raise ValueError(f'Local library exceeds the {MAX_LIBRARY_MIB} MiB snapshot limit')
+    if page.count(DATA_TAG) != 1:
+        raise ValueError('Missing or ambiguous local library data')
+    start = page.index(DATA_TAG) + len(DATA_TAG)
+    end = page.find(b'</script>', start)
+    if end < start:
+        raise ValueError('Unterminated local library data')
+    try:
+        compressed = base64.b64decode(page[start:end], validate=True)
+        decoder = zlib.decompressobj(wbits=31)
+        raw = decoder.decompress(compressed, MAX_LIBRARY_BYTES + 1)
+    except (ValueError, zlib.error) as error:
+        raise ValueError('Invalid compressed local library') from error
+    if len(raw) > MAX_LIBRARY_BYTES:
+        raise ValueError(f'Local library exceeds the {MAX_LIBRARY_MIB} MiB snapshot limit')
+    expected = hashlib.sha256(raw).hexdigest().encode('ascii') + b'  library.json\n'
+    with checksum.open('rb') as stream:
+        if not decoder.eof or decoder.unused_data or stream.read(len(expected) + 1) != expected:
+            raise ValueError('Local library does not match its published checksum')
+    return raw
 
 
 def read_library_source(source=None):
     """Bounded local read shared by preflight and the immutable run archive."""
     path = pathlib.Path(source).resolve() if source is not None else ROOT.parent / 'public/library.json'
     try:
+        if source is None:
+            index = path.with_name('index.html')
+            checksum = path.with_name('library.sha256')
+            if index.exists() or checksum.exists() or index.is_symlink() or checksum.is_symlink():
+                return index, _embedded_snapshot(index, checksum)
         with path.open('rb') as stream:
             raw = stream.read(MAX_LIBRARY_BYTES + 1)
     except OSError as error:

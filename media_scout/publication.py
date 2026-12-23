@@ -23,6 +23,7 @@ from .report import verify_report
 from .storage import ROOT, edition_revision, locked, now, read_json, report_date, write_json, write_text
 
 REPORT_FILES = ("report.html", "report.md", "report.json")
+DOWNLOAD = "public/library.json"
 GITHUB_WARNING_BYTES = 50 * 1024 * 1024
 GITHUB_LIMIT_BYTES = 100 * 1024 * 1024
 GIT_BATCH_BYTES = 16 * 1024 * 1024
@@ -209,6 +210,9 @@ def _derive_library(root, editions, documents, config=None, *, index=None):
     data = make_library(documents, config or load_config(root), read_reviews(root),
                         schedule_config=read_json(root / "config/scout.json"))
     contents = {"public/" + name: value for name, value in library_files(data, existing_index=index).items()}
+    # The index embeds this exact JSON. Commit its digest instead of a second
+    # copy which can exceed GitHub's single-file limit.
+    contents["public/library.sha256"] = (_digest(contents[DOWNLOAD]) + "  library.json\n").encode("ascii")
     contents["public/README.md"] = _readme_for_editions(editions)
     return data, contents
 
@@ -261,6 +265,9 @@ def _verified_archive(root):
     data, contents = _derive_library(root, editions, documents, index=page)
     for name, expected in contents.items():
         path = _safe_path(root, name)
+        if name == DOWNLOAD and not path.exists():
+            # Fresh clones have only the losslessly verified embedded copy.
+            continue
         if not path.is_file() or path.read_bytes() != expected:
             raise ValueError("Published library differs from finished editions; run build-library")
     # Report folders are checked in _verified_editions. Check the rest of the
@@ -275,9 +282,18 @@ def _verified_archive(root):
     return editions, contents, counts
 
 
-def verify_public_archive(root=ROOT):
-    """Validate every public edition without local research, GitHub access or writes."""
-    editions, _, counts = _verified_archive(Path(root).resolve())
+def verify_public_archive(root=ROOT, *, write_download=False):
+    """Validate the archive offline and optionally restore a missing JSON download."""
+    root = Path(root).resolve()
+    editions, contents, counts = _verified_archive(root)
+    if write_download:
+        path = _safe_path(root, DOWNLOAD)
+        if not path.exists():
+            _check_public_content(contents[DOWNLOAD], root, load_config(root))
+            with path.open("xb") as stream:
+                stream.write(contents[DOWNLOAD])
+        if path.read_bytes() != contents[DOWNLOAD]:
+            raise ValueError("The library download changed during verification")
     return {"status": "passed", "editions": len(editions), "report_files_checked": len(editions) * len(REPORT_FILES),
             "library_tools": counts["tools"]}
 
@@ -403,7 +419,8 @@ def _audit_publication(root, config, *, on_progress=None):
     if on_progress:
         on_progress("Public archive", 0, 1)
     editions, library, _ = _verified_archive(root)
-    expected = {name: _digest(value) for name, value in library.items()}
+    _check_public_content(library[DOWNLOAD], root, config)
+    expected = {name: _digest(value) for name, value in library.items() if name != DOWNLOAD}
     for directory, metadata in editions.items():
         prefix = f"public/reports/{directory}/"
         expected.update({prefix + name: digest for name, digest in metadata["sha256"].items()})
@@ -542,15 +559,18 @@ def _verified_remote(day, root, manifest, config, *, check_live_pages=False, on_
         if metadata.get("revision", 1) > 1:
             contents.update({f"public/reports/{key}/{name}": (root / "public/reports" / key / name).read_bytes()
                              for name in REPORT_FILES + ("publication.json",)})
+    # The index and digest are committed. The same JSON is independently
+    # checked over HTTPS and retained in the checkpoint alongside both.
+    committed = {name: value for name, value in contents.items() if name != DOWNLOAD}
     if on_progress:
-        on_progress("Committed files", 0, len(contents))
-    for count, (name, expected) in enumerate(contents.items(), 1):
+        on_progress("Committed files", 0, len(committed))
+    for count, (name, expected) in enumerate(committed.items(), 1):
         _check_public_content(expected, root, config)
         actual = _run(["git", "--no-replace-objects", "show", head + ":" + name], root)
         if actual != expected:
             raise ValueError("The GitHub commit does not contain the complete current report and archive")
         if on_progress:
-            on_progress("Committed files", count, len(contents))
+            on_progress("Committed files", count, len(committed))
     pages_proof = {}
     if check_live_pages:
         deployed = _verified_push_run(repository, branch, workflow, head, root)

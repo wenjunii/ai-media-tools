@@ -4,12 +4,14 @@ const {gzipSync} = require("node:zlib");
 const {matches, searchText, primaryVersion, sortTools, coverageText, savedIds,
        comparisonSelection, comparisonRows, shortlistJSON, importShortlist,
        researchNotes, queryTerms, searchIndex, searchDetails, librarySearch, deferredAction,
-       reviewDay, weeklyCoverage, setWebLink, readLibraryData} = require("../media_scout/ui/library.js");
+       reviewDay, weeklyCoverage, setWebLink, readLibraryData, libraryResponse} = require("../media_scout/ui/library.js");
 
 test("browser decodes compressed and earlier plain library pages losslessly", async () => {
   const data = {tools: [{name: "Café 中文 🎨 </script>", versions: [{date: "2026-12-11"}]}]};
-  const text = JSON.stringify(data);
+  const text = JSON.stringify(data) + "\n";
   const compressed = gzipSync(text).toString("base64");
+  const response = await libraryResponse({type: "application/octet-stream", textContent: compressed});
+  assert.equal(await (await response.blob()).text(), text);
   assert.deepEqual(await readLibraryData({type: "application/octet-stream", textContent: compressed}), data);
   assert.deepEqual(await readLibraryData({type: "application/json", textContent: text}), data);
   await assert.rejects(readLibraryData({type: "application/octet-stream", textContent: "invalid!"}));

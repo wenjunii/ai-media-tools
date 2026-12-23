@@ -57,7 +57,7 @@ class ScopeTests(unittest.TestCase):
 
     def test_publication_and_docs_only_skip_platform_tests_on_pr_and_push(self):
         self.commit("public/reports/2026-10-21/report.json")
-        self.commit("public/library.json")
+        self.commit("public/library.sha256")
         self.commit("config/quality_reviews.json")
         self.commit("docs/GITHUB_SYNC.md")
         self.assertFalse(self.scope()["full"])

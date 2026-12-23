@@ -1,11 +1,13 @@
 """Local reference and setup-cache behavior; no network or app downloads."""
+import base64
 import copy
+import gzip
 import pathlib
 import tempfile
 import unittest
 from unittest.mock import patch
 from pc_demo.common import read_json, sha256, write_json
-from pc_demo.library import archive_library
+from pc_demo.library import DATA_TAG, archive_library
 from pc_demo.setup_runtime import prepare_sources
 
 
@@ -28,6 +30,38 @@ class LocalLibraryTests(unittest.TestCase):
         network = patch('urllib.request.urlopen', side_effect=AssertionError('No network permitted'))
         network.start()
         self.addCleanup(network.stop)
+
+    def embed(self, raw, tail=b''):
+        self.source.write_bytes(raw)
+        self.source.with_name('library.sha256').write_bytes((sha256(self.source) + '  library.json\n').encode())
+        index = self.source.with_name('index.html')
+        index.write_bytes(DATA_TAG + base64.b64encode(gzip.compress(raw) + tail) + b'</script>')
+        return index
+
+    def test_embedded_snapshot_preserves_bytes_and_rejects_an_invalid_checksum(self):
+        raw = self.source.read_bytes()
+        index = self.embed(raw)
+        self.source.unlink()
+        result = archive_library(self.run, 'github:example/reviewed-app')
+        self.assertEqual(result['library_source'], str(index))
+        self.assertEqual((self.run / 'evidence/library.json').read_bytes(), raw)
+        self.source.write_bytes(raw)
+        self.source.with_name('library.sha256').write_bytes(b'bad')
+        with self.assertRaisesRegex(ValueError, 'checksum'):
+            archive_library(self.root / 'invalid', 'github:example/reviewed-app')
+        # An explicit file still means exactly the supplied local file.
+        archive_library(self.root / 'override', 'github:example/reviewed-app', self.source)
+
+    def test_embedded_snapshot_limits_expansion_and_rejects_trailing_data(self):
+        raw = self.source.read_bytes()
+        self.embed(raw + b' ' * 5000)
+        with patch('pc_demo.library.MAX_LIBRARY_BYTES', 1024):
+            with self.assertRaisesRegex(ValueError, 'snapshot limit'):
+                archive_library(self.run, 'github:example/reviewed-app')
+        self.embed(raw, gzip.compress(b''))
+        with self.assertRaisesRegex(ValueError, 'checksum'):
+            archive_library(self.run, 'github:example/reviewed-app')
+        self.assertFalse(self.run.exists())
 
     def test_default_uses_local_bytes_and_discloses_snapshot_freshness(self):
         raw = b'\xef\xbb\xbf' + self.source.read_bytes()

@@ -23,7 +23,7 @@ Use `package` to create an offline review folder with the video, subtitles and
 checklist. `check-package` checks the latest export or a copied folder against
 its saved hashes. `review -ReviewFile` finds the draft named in your feedback,
 even after a newer run. Add `-Check` to preview the match before saving.
-Installed PC demos use the local `public/library.json` snapshot and make no
+Installed PC demos use the verified snapshot in `public/index.html` and make no
 automatic library download. Use `-LibraryFile` with `run` for a supplied local
 snapshot. PC development and checks stay local. Batch source sync when requested.
 PC demo media and runtimes stay local. Social publishing and daily demo
@@ -551,8 +551,10 @@ The library deduplicates tools by ID while keeping every published profile and
 screened discovery. A completed guide remains available when a later edition
 mentions the tool briefly. Pending profiles stay clearly labeled. New creative
 fields are retained and results load in batches. The browser page embeds
-compressed data for offline search. The complete `public/library.json` download
-also supplies the PC demo.
+compressed data for offline search. [Download the full JSON](https://wenjunii.github.io/ai-media-tools/library.json)
+from Pages, or open `public/index.html` locally and select **Download library JSON**.
+On a fresh Mac checkout, `python3 -m media_scout verify-public-archive --write-download`
+restores the same file after verifying every edition. No network access is needed.
 See [library and Pages instructions](docs/LIBRARY.md).
 
 Refresh the derived library from the finished public reports without collecting,
@@ -592,7 +594,8 @@ running, open the URL instead of starting another server. A fresh clone needs
 | `public/reports/YYYY-MM-DD/` | published finished editions and recipient-free hashes |
 | `public/README.md` | browsable daily report list on GitHub |
 | `public/index.html` | public searchable library with embedded gzip data |
-| `public/library.json` | compact cumulative tool data with every published review |
+| `public/library.sha256` | checksum of the complete JSON embedded in the search page |
+| `public/library.json` | generated JSON download for local use and Pages, ignored by Git |
 | `public/assets/` | dependency-free library styles and browser search |
 | `site/index.html` | filterable local library and report archive |
 | `state/catalog.json` | previous profiles and update tracking |
@@ -666,8 +669,9 @@ tracked files. If files are missing, unexpected or different, inspect
 `git diff --cached -- public/` and `git diff -- public/` before staging corrections.
 Check `large_files` in the audit output to see how much room each large file has
 left before it reaches [GitHub's file size limit](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github#file-size-limits).
-The audit warns above 50 MiB and blocks files over 100 MiB. The PC demo still
-reads the complete `public/library.json` directly.
+The audit warns above 50 MiB and blocks files over 100 MiB. Git stores the
+search page and checksum. The audit also checks the full decoded JSON. Pages
+recreates the download and the Mac checks its live bytes before delivery.
 
 For code or documentation maintenance, run these checks, stage the reviewed
 changes explicitly, and run `python3 -m media_scout audit-publication`. Follow the
