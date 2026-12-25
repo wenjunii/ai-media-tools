@@ -66,11 +66,19 @@ class PublicationExportTests(unittest.TestCase):
             publication.export_report(self.day, self.root)
         self.assertFalse((self.root / "public").exists())
 
-    def test_credential_in_report_blocks_export_without_echoing_it(self):
+    def test_credential_blocks_build_and_legacy_export_without_echoing_it(self):
         token = "ghp_" + "a" * 40
         self.fixture.editorial["summary"] = token
         write_json(self.fixture.editorial_path, self.fixture.editorial)
-        self.fixture.build()
+        with self.assertRaisesRegex(ValueError, "credential") as raised:
+            self.fixture.build()
+        self.assertNotIn(token, str(raised.exception))
+        self.assertFalse((self.root / "reports" / self.day / "manifest.json").exists())
+
+        # Simulate a legacy fixture sealed before the editorial check existed.
+        # Export must independently reject it with the same privacy guarantees.
+        with patch("media_scout.report.redact_source_json", return_value=(self.fixture.editorial, 0)):
+            self.fixture.build()
         with self.assertRaisesRegex(ValueError, "credential") as raised:
             publication.export_report(self.day, self.root)
         self.assertNotIn(token, str(raised.exception))

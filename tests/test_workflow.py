@@ -55,6 +55,15 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(manifest, self.build())
         self.assertEqual(manifest, verify_report(self.day, self.root))
 
+    def test_signed_editorial_citation_is_rejected_before_writing_reports(self):
+        self.editorial["tools"][0]["links"]["demo"] = "https://example.org/demo?casa_token=fixture"
+        write_json(self.editorial_path, self.editorial)
+        with self.assertRaisesRegex(ValueError, "credential-shaped") as error:
+            self.build()
+        self.assertNotIn("fixture", str(error.exception))
+        self.assertFalse(list((self.root / "reports" / self.day).glob("report.*")))
+        self.assertFalse((self.root / "state/catalog.json").exists())
+
     def test_report_summarizes_candidate_warnings_and_keeps_source_details_local(self):
         query_gap = "images: bounded repository query (2 of 4 matches sampled)"
         model_gap = "Hugging Face image-to-video: source unavailable"

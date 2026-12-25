@@ -186,6 +186,8 @@ class ClientTests(unittest.TestCase):
             {"description": document.decode()},
             {"config": {"api_key": placeholder}},
             {"encoding": "base64", "content": base64.b64encode(document).decode()},
+            {"encoding": "base64", "content": base64.b64encode("提取码：x7Q2".encode()).decode()},
+            {"body": "Download code: x7Q2"},
             {"download_url": "https://example.org/snapshot?X-Amz-Signature=" + placeholder},
         )
         for source in cases:

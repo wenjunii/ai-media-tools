@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 from .client import Client, SourceError, repository_document
 from .configuration import load_config
 from .planning import plan_digest, read_search_plan, repository_query, search_id, search_plan
-from .source_content import has_credential_material, redact_source_json, redact_source_text
+from .source_content import redact_source_json, redact_source_text, require_clean_license
 from .storage import ROOT, locked, now, read_json, report_date, write_json, write_text
 
 # Conservative allowlist: unrecognized/custom licenses require an editorial check.
@@ -209,6 +209,25 @@ def _archive_readme(root, folder, item, client, readme):
                              "blob_sha": readme.get("sha"), "checked_at": now()})
 
 
+def _latest_release(releases):
+    """Screen the complete notes before shortening the local excerpt."""
+    release = next((entry for entry in releases if not entry.get("draft")), None)
+    if release is None:
+        return None
+    fields, _ = redact_source_json({
+        "tag": release.get("tag_name"), "name": release.get("name"),
+        "published_at": release.get("published_at"), "prerelease": release.get("prerelease", False),
+        "url": release["html_url"],
+    })
+    source = release.get("body") or ""
+    notes, count = redact_source_text(source)
+    fields["notes"] = notes[:16000]
+    if count:
+        fields["notes_redaction"] = {"source_sha256": hashlib.sha256(source.encode()).hexdigest(),
+                                     "replacements": count}
+    return fields
+
+
 def collect(day=None, root=ROOT, client=None, plan_path=None, *, on_progress=None):
     root = Path(root).resolve()
     config = load_config(root)
@@ -352,16 +371,11 @@ def collect(day=None, root=ROOT, client=None, plan_path=None, *, on_progress=Non
                 readme = client.get(readme_url, allow_missing=True)
                 if readme:
                     _archive_readme(root, folder, item, client, readme)
-                releases = client.get(base + "/releases?per_page=1")
-                releases = [release for release in releases if not release.get("draft")]
-                if releases:
-                    release, _ = redact_source_json(releases[0])
-                    item["latest_release"] = {"tag": release.get("tag_name"), "name": release.get("name"),
-                                              "published_at": release.get("published_at"),
-                                              "prerelease": release.get("prerelease", False),
-                                              "url": release["html_url"], "notes": (release.get("body") or "")[:16000]}
+                release = _latest_release(client.get(base + "/releases?per_page=1"))
+                if release:
+                    item["latest_release"] = release
                     item["evidence"].append({"title": "Most recent published release (may be prerelease)",
-                                             "url": release["html_url"], "checked_at": now()})
+                                             "url": release["url"], "checked_at": now()})
                 if commit_error is not None:
                     raise commit_error
                 if commits:
@@ -423,13 +437,9 @@ def add_repository(repository, categories, day=None, root=ROOT, client=None):
         item["discovered_by"] = ["supplementary-primary-source-web-research"]
         readme = client.get(base + "/readme")
         _archive_readme(root, folder, item, client, readme)
-        releases = client.get(base + "/releases?per_page=1")
-        releases = [release for release in releases if not release.get("draft")]
-        if releases:
-            release, _ = redact_source_json(releases[0])
-            item["latest_release"] = {"tag": release["tag_name"], "name": release.get("name"),
-                                      "published_at": release.get("published_at"), "prerelease": release.get("prerelease", False),
-                                      "url": release["html_url"], "notes": (release.get("body") or "")[:16000]}
+        release = _latest_release(client.get(base + "/releases?per_page=1"))
+        if release:
+            item["latest_release"] = release
         commits = client.get(base + "/commits?per_page=1")
         if commits:
             item["head_sha"] = commits[0]["sha"]
@@ -466,8 +476,7 @@ def review_license(repository, spdx, note, day=None, root=ROOT, client=None):
         client = client or Client(cache_dir=root / "state/http-cache")
         license_data = client.get("https://api.github.com/repos/" + item["repository"] + "/license")
         license_text = repository_document(client, license_data)
-        if has_credential_material(license_text):
-            raise ValueError("Software license contains credential-shaped text. Review a clean official grant.")
+        require_clean_license(license_text)
         evidence_path = root / "research" / day / "evidence" / (item["repository"].replace("/", "__") + "__LICENSE.txt")
         write_text(evidence_path, license_text)
         item["license_review"] = {"original_spdx": item["code_license"], "reviewed_spdx": spdx,

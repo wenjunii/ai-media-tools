@@ -395,8 +395,11 @@ source failures remain visible in the edition. Delivery needs the connected
 Gmail plugin in the Codex chat.
 
 The collector's disposable response cache lives in ignored `state/http-cache/`.
-Every reuse requires a fresh successful GitHub `304 Not Modified` response;
-network errors never fall back to old evidence. Search queries always run live.
+Mutable responses require a fresh GitHub `304 Not Modified` for the same URL.
+For a README pinned to a commit, Scout first checks the default branch on GitHub.
+It can reuse the saved bytes when the commit, URL, file size and Git blob hash
+match. The `pinned_readme_reuses` counter tracks these reads. Search queries
+always run live, and network failures never justify using stale evidence.
 `discover` reuses a direct HTTPS connection across serial GitHub repository
 reads when the server keeps it open. Search requests, proxy traffic and other
 source hosts use the standard HTTPS path.
@@ -404,11 +407,18 @@ source hosts use the standard HTTPS path.
 repository evidence to stderr as they finish. The final JSON on stdout includes
 `request_usage` counters, also saved in the local observation.
 
-Collection removes recognized credential-shaped text and signed URL queries
-from source snapshots before writing. A redacted README retains its source
-digest and replacement count. Software license review requires the complete
-official grant. Cache checks include decoded GitHub documents, and
-`cache_privacy_skips` counts bodies or validators passed over by those checks.
+Scout masks recognized credentials in collected text, including labeled English
+and Chinese download codes and demo passwords. It drops the whole query from
+recognized signed links. For each affected README or release body, Scout records
+the original SHA-256 digest and replacement count in `readme_redaction` or
+`latest_release.notes_redaction`. It screens the full release body before keeping
+the first 16,000 characters. Cache checks include decoded GitHub documents.
+`cache_privacy_skips` counts rejected cache reads and writes.
+
+Review independent snapshots before saving them. `add-project` rejects flagged
+metadata, documentation and licenses without editing the supplied files.
+Use a complete, clean official license and stable public links. The report
+builder also checks new editorials before writing an edition.
 
 Publication also requires Git, the GitHub CLI (`gh`), and write access to the
 configured repository. For your own fork, update `github_sync.repository` in
