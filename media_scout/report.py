@@ -8,6 +8,7 @@ from .discovery import OSI_LICENSES
 from .configuration import load_config
 from .coverage import verify_search
 from .quality import CHECKS, TIERS, require_assessment
+from .source_content import redact_source_json
 from .storage import ROOT, edition_revision, locked, now, read_json, report_date, sha256, write_json, write_text
 
 SECTIONS = ("introduction", "good_for", "demo", "installation", "usage", "requirements", "license", "quality", "limitations")
@@ -53,6 +54,8 @@ def validate(editorial, discovery, config, catalog, queue=None):
         raise ValueError("Editorial date does not match the source observation")
     if not isinstance(editorial.get("summary"), str) or not editorial["summary"].strip():
         raise ValueError("A daily summary is required")
+    if redact_source_json(editorial)[1]:
+        raise ValueError("Editorial contains credential-shaped material. Remove private values and use stable public links.")
     categories = set(category_names(config, discovery))
     coverage = editorial.get("category_notes", [])
     if len(coverage) != len(categories) or {note.get("category") for note in coverage} != categories:

@@ -338,7 +338,7 @@ class DailyComparisonTests(unittest.TestCase):
 
     def test_redacted_readme_stays_verifiable_in_daily_and_supplementary_collection(self):
         placeholder = "fixture" + "-provider-value"
-        self.readme += f'\nPROVIDER_API_KEY="{placeholder}"\n'
+        self.readme += f'\nPROVIDER_API_KEY="{placeholder}"\n提取码：x7Q2\n'
         raw_hash = hashlib.sha256(self.readme.encode()).hexdigest()
         published = read_json(self.root / "state/catalog.json")
         published[self.key]["source_fingerprint"] = fingerprint({
@@ -349,24 +349,45 @@ class DailyComparisonTests(unittest.TestCase):
         daily = collect(self.day, self.root, self)["candidates"][0]
         added = add_repository(self.repository, ["images"], self.day, self.root, self)
         for item in (daily, added):
-            self.assertEqual(item["readme_redaction"], {"source_sha256": raw_hash, "replacements": 1})
+            self.assertEqual(item["readme_redaction"], {"source_sha256": raw_hash, "replacements": 2})
             snapshot = (self.root / item["readme_path"]).read_bytes()
             self.assertEqual(item["readme_sha256"], hashlib.sha256(snapshot).hexdigest())
             self.assertNotIn(placeholder.encode(), snapshot)
+            self.assertNotIn(b"x7Q2", snapshot)
             self.assertIn(b"Official documentation", snapshot)
             self.assertEqual(item["evidence"][0]["blob_sha"], "blob")
         self.assertEqual(self.review()["novelty"], "unchanged")
+
+    def test_release_notes_are_screened_before_truncation_and_catalog_updates(self):
+        notes = "z" * 15980 + " (download code: x7Q2)\nMore details"
+
+        def get(url, **kwargs):
+            if "/releases?" in url:
+                return [{"tag_name": "v2", "body": notes, "html_url": "https://example.org/v2"}]
+            return self.get(url, **kwargs)
+
+        client = Mock(get=get, usage={})
+        daily = collect(self.day, self.root, client)["candidates"][0]
+        added = add_repository(self.repository, ["images"], self.day, self.root, client)
+        retained = read_json(self.root / "state/discovery_catalog.json")[self.key]["candidate"]
+        for item in (daily, added, self.candidate(), retained):
+            release = item["latest_release"]
+            self.assertNotIn("x7Q", release["notes"])
+            self.assertEqual(len(release["notes"]), 16000)
+            self.assertEqual(release["notes_redaction"], {
+                "source_sha256": hashlib.sha256(notes.encode()).hexdigest(), "replacements": 1})
 
     def test_credential_shaped_license_text_blocks_review_without_altering_existing_evidence(self):
         collect(self.day, self.root, self)
         reviewed = self.review()
         path = self.root / reviewed["license_review"]["path"]
         original = path.read_bytes()
-        self.license += "\n" + "ghp_" + "l" * 40
-        with self.assertRaisesRegex(ValueError, "credential-shaped"):
-            self.review()
-        self.assertEqual(path.read_bytes(), original)
-        self.assertEqual(self.candidate(), reviewed)
+        for suffix in ("ghp_" + "l" * 40, "[redacted credential-shaped value]"):
+            self.license = original.decode() + "\n" + suffix
+            with self.assertRaisesRegex(ValueError, "credential-shaped"):
+                self.review()
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(self.candidate(), reviewed)
 
     def test_draft_release_is_not_an_update_in_either_collection_path(self):
         self.draft_release = True
@@ -415,6 +436,35 @@ class ExternalProjectTests(unittest.TestCase):
         write_text(self.root / "private.txt", "Private unrelated file")
         self.meta["overview"]["path"] = "private.txt"
         with self.assertRaisesRegex(ValueError, "daily evidence"):
+            self.add()
+
+    def test_external_import_refuses_unsafe_metadata_and_snapshots_without_rewriting_them(self):
+        folder = self.root / "research" / self.day
+        original = (folder / "discovery.json").read_bytes()
+        for field in ("overview", "license", "metadata"):
+            with self.subTest(field=field):
+                if field == "metadata":
+                    self.meta["description"] = "https://example.org/model?casa_token=fixture"
+                    path = self.path
+                    write_json(path, self.meta)
+                else:
+                    path = self.root / self.meta[field]["path"]
+                    previous = path.read_bytes()
+                    write_text(path, "Download code: fixture")
+                before = path.read_bytes()
+                with self.assertRaisesRegex(ValueError, "credential-shaped") as error:
+                    self.add()
+                self.assertNotIn("fixture", str(error.exception))
+                self.assertEqual(path.read_bytes(), before)
+                self.assertEqual((folder / "discovery.json").read_bytes(), original)
+                self.assertFalse(list((folder / "evidence").glob("external-*.json")))
+                self.assertFalse((self.root / "state/discovery_catalog.json").exists())
+                if field != "metadata":
+                    path.write_bytes(previous)
+
+    def test_external_import_requires_an_unmasked_license(self):
+        write_text(self.root / self.meta["license"]["path"], "Terms [redacted credential-shaped value]")
+        with self.assertRaisesRegex(ValueError, "redacted"):
             self.add()
 
     def test_noncommercial_software_cannot_be_registered_as_open_source(self):
