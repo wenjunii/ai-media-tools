@@ -23,9 +23,11 @@ Use `package` to create an offline review folder with the video, subtitles and
 checklist. `check-package` checks the latest export or a copied folder against
 its saved hashes. `review -ReviewFile` finds the draft named in your feedback,
 even after a newer run. Add `-Check` to preview the match before saving.
-Installed PC demos use the verified snapshot in `public/index.html` and make no
-automatic library download. Use `-LibraryFile` with `run` for a supplied local
-snapshot. PC development and checks stay local. Batch source sync when requested.
+After a sync, run [`./pc_demo/demo.ps1 check-library`](pc_demo/README.md#check-the-offline-library)
+to verify the embedded snapshot and see its date, tool count and Real-ESRGAN
+profile edition. This works offline before app setup. Use `-LibraryFile` with
+`check-library`, `preflight` or `run` for a separate local JSON snapshot.
+PC development and checks stay local. Batch source sync when requested.
 PC demo media and runtimes stay local. Social publishing and daily demo
 scheduling are disabled. Explicitly requested PC source-code sync follows
 the [protected GitHub workflow](docs/GITHUB_SYNC.md#pc-source-and-documentation-sync).

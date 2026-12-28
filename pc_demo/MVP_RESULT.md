@@ -464,3 +464,25 @@ $folder = ".\pc_demo\.local\previews\20261212T062652085302Z"
 .\pc_demo\demo.ps1 revise -PreviewDirectory $folder -Check
 .\pc_demo\demo.ps1 revise -PreviewDirectory $folder
 ```
+
+## Offline library and source sync checks (2026-12-28)
+
+The Windows launcher verified the December 28 embedded snapshot against its
+checksum. It contained 9,012 tools and 119,518,462 decoded JSON bytes. The
+November 27 draft's saved JSON matched its manifest hash and reported a
+November 3 library with 1,546 tools. Both selected the Real-ESRGAN profile
+from edition `2026-10-01-r2`. The supplied file was identified separately
+from the checkout's checksum-verified copy.
+
+Preflight passed. An intentionally missing JSON file returned Python exit
+code 2, and the launcher rejected a blank override. Seven checked files kept
+their hashes and the run count stayed at 19. This check performed no new
+inference, video render or creator review. Local results are under
+`.local/dec28-offline-sync/`. The checkout edition will change after later syncs.
+
+```powershell
+.\pc_demo\demo.ps1 check-library
+.\pc_demo\demo.ps1 check-library -LibraryFile .\pc_demo\.local\runs\20261127T185727097231Z-realesrgan\evidence\library.json
+.\pc_demo\demo.ps1 preflight
+.\pc_demo\demo.ps1 audit-git
+```

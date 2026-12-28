@@ -1,13 +1,19 @@
 """Local reference and setup-cache behavior; no network or app downloads."""
 import base64
+import contextlib
 import copy
 import gzip
+import io
+import json
 import pathlib
+import sys
 import tempfile
 import unittest
+from datetime import date
 from unittest.mock import patch
+from pc_demo.__main__ import main
 from pc_demo.common import read_json, sha256, write_json
-from pc_demo.library import DATA_TAG, archive_library
+from pc_demo.library import DATA_TAG, archive_library, inspect_library
 from pc_demo.setup_runtime import prepare_sources
 
 
@@ -65,7 +71,7 @@ class LocalLibraryTests(unittest.TestCase):
 
     def test_default_uses_local_bytes_and_discloses_snapshot_freshness(self):
         raw = b'\xef\xbb\xbf' + self.source.read_bytes()
-        self.source.write_bytes(raw)
+        self.embed(raw)
         result = archive_library(self.run, 'github:example/reviewed-app')
         self.assertEqual((self.run / 'evidence/library.json').read_bytes(), raw)
         self.assertEqual(result['library_sha256'], sha256(self.source))
@@ -75,6 +81,75 @@ class LocalLibraryTests(unittest.TestCase):
         self.assertEqual(read_json(self.run / 'evidence/library-origin.json'), result['library_access'])
         self.source.write_bytes(b'new local edition')
         self.assertEqual((self.run / 'evidence/library.json').read_bytes(), raw)
+
+    def test_check_library_reports_the_snapshot_separately_from_the_profile(self):
+        self.library['latest_edition'] = '2026-10-20'
+        write_json(self.source, self.library)
+        self.embed(self.source.read_bytes())
+        self.source.unlink()
+        output = io.StringIO()
+        with (patch.object(sys, 'argv', ['pc_demo', 'check-library']),
+              contextlib.redirect_stdout(output),
+              patch('pc_demo.library.date', wraps=date) as calendar,
+              patch('pc_demo.common.read_json', return_value={'app': {'library_id': 'github:example/reviewed-app'}})):
+            calendar.today.return_value = date(2026, 10, 23)
+            main()
+        report = json.loads(output.getvalue())
+        self.assertTrue(report['passed'])
+        self.assertEqual(report['source_kind'], 'embedded')
+        self.assertTrue(report['checksum_verified'])
+        self.assertEqual(report['latest_edition'], self.library['latest_edition'])
+        self.assertEqual(report['edition_age_days'], 3)
+        self.assertEqual(report['profile_edition'], '2026-10-03')
+        self.assertEqual(report['tool_count'], 1)
+        self.assertFalse(self.source.exists())
+        self.assertFalse(self.run.exists())
+        saved = archive_library(self.run, report['tool_id'])['library_access']
+        for key in ('sha256', 'latest_edition', 'profile_edition', 'tool_count', 'source_kind',
+                    'checksum_verified', 'bytes', 'byte_limit', 'tool_id'):
+            self.assertEqual(report[key], saved[key])
+
+    def test_missing_embedded_files_never_fall_back_to_ignored_json(self):
+        for missing in ('both', 'index.html', 'library.sha256'):
+            if missing != 'both':
+                self.embed(self.source.read_bytes())
+                self.source.with_name(missing).unlink()
+            with self.subTest(missing=missing), self.assertRaisesRegex(ValueError, '-LibraryFile'):
+                archive_library(self.run, 'github:example/reviewed-app')
+        self.assertFalse(self.run.exists())
+        supplied = inspect_library('github:example/reviewed-app', self.source)
+        self.assertEqual(supplied['source_kind'], 'supplied_json')
+        self.assertFalse(supplied['checksum_verified'])
+        self.assertIsNone(supplied['latest_edition'])
+        self.assertIsNone(supplied['edition_age_days'])
+
+    def test_check_library_rejects_bad_checksum_and_invalid_supplied_data(self):
+        self.embed(self.source.read_bytes())
+        self.source.with_name('library.sha256').write_bytes(b'wrong')
+        self.source.write_bytes(b'{}')
+        for args, reason in (([], 'checksum'), (['--library-file', str(self.source)], 'tools array')):
+            errors = io.StringIO()
+            with self.subTest(args=args), patch.object(sys, 'argv', ['pc_demo', 'check-library', *args]):
+                with contextlib.redirect_stderr(errors), self.assertRaises(SystemExit) as exit_info:
+                    main()
+                self.assertEqual(exit_info.exception.code, 2)
+                self.assertIn(reason, errors.getvalue())
+                self.assertNotIn('Traceback', errors.getvalue())
+
+    def test_page_and_json_have_independent_limits(self):
+        raw = self.source.read_bytes() + b' ' * 5000
+        index = self.embed(raw)
+        with patch('pc_demo.library.MAX_PAGE_BYTES', index.stat().st_size):
+            self.assertEqual(inspect_library('github:example/reviewed-app')['bytes'], len(raw))
+        with patch('pc_demo.library.MAX_PAGE_BYTES', index.stat().st_size - 1):
+            with self.assertRaisesRegex(ValueError, 'page limit'):
+                inspect_library('github:example/reviewed-app')
+        for source in (None, self.source):
+            with self.subTest(source=source), patch('pc_demo.library.MAX_LIBRARY_BYTES', len(raw)):
+                self.assertEqual(inspect_library('github:example/reviewed-app', source)['bytes'], len(raw))
+            with patch('pc_demo.library.MAX_LIBRARY_BYTES', len(raw) - 1):
+                with self.assertRaisesRegex(ValueError, 'snapshot limit'):
+                    inspect_library('github:example/reviewed-app', source)
 
     def test_explicit_local_file_preserves_the_repository_library(self):
         original = self.source.read_bytes()
@@ -93,10 +168,11 @@ class LocalLibraryTests(unittest.TestCase):
         self.assertFalse(self.run.exists())
 
     def test_invalid_json_is_retained_as_failure_evidence(self):
-        self.source.write_bytes(b'not JSON')
+        self.embed(b'not JSON')
         with self.assertRaises(ValueError):
             archive_library(self.run, 'github:example/reviewed-app')
         self.assertEqual((self.run / 'evidence/library.json').read_bytes(), b'not JSON')
+        self.assertTrue(read_json(self.run / 'evidence/library-origin.json')['checksum_verified'])
         self.assertFalse((self.run / 'evidence/selected-profile.json').exists())
 
     def test_invalid_profiles_cannot_authorize_execution(self):
@@ -108,9 +184,10 @@ class LocalLibraryTests(unittest.TestCase):
         for index, library in enumerate(cases):
             write_json(self.source, library)
             with self.subTest(library=library), self.assertRaises(ValueError):
-                archive_library(self.root / str(index), 'github:example/reviewed-app')
+                archive_library(self.root / str(index), 'github:example/reviewed-app', self.source)
 
     def test_snapshot_limit_and_existing_evidence_are_protected(self):
+        self.embed(self.source.read_bytes())
         with patch('pc_demo.library.MAX_LIBRARY_BYTES', 8):
             with self.assertRaisesRegex(ValueError, 'snapshot limit'):
                 archive_library(self.run, 'github:example/reviewed-app')

@@ -7,6 +7,9 @@ __pycache__/
 .DS_Store
 config/*.local.json
 AGENTS.local.md
+# Codex project preferences stay on the machine that selected them.
+/.codex/config.toml
+/pc_demo/.codex/config.toml
 /state/
 /research/
 /reports/

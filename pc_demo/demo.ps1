@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$true)][ValidateSet('setup','doctor','status','preflight','run','preview','revise','history','verify','package','check-package','review','audit-git')][string]$Action,
+    [Parameter(Mandatory=$true)][ValidateSet('setup','doctor','status','check-library','preflight','run','preview','revise','history','verify','package','check-package','review','audit-git')][string]$Action,
     [string]$RunDirectory,
     [ValidateRange(-1,16)][int]$GpuId = -1,
     [string]$Storyboard,
@@ -32,10 +32,10 @@ if ($InputImage) {
     $resolvedImage = if ($Action -eq 'preflight') { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($InputImage) } else { (Resolve-Path -LiteralPath $InputImage -ErrorAction Stop).Path }
     $processArgs += @('--input', ('"' + $resolvedImage + '"'))
 }
-if ($LibraryFile) {
-    if ($Action -notin @('run','preflight')) { throw '-LibraryFile is only valid with run or preflight; revise preserves its original evidence.' }
-    if ($LibraryFile.Contains('"')) { throw 'Invalid library path.' }
-    $resolvedLibrary = if ($Action -eq 'preflight') { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($LibraryFile) } else { (Resolve-Path -LiteralPath $LibraryFile -ErrorAction Stop).Path }
+if ($PSBoundParameters.ContainsKey('LibraryFile')) {
+    if ($Action -notin @('run','preflight','check-library')) { throw '-LibraryFile is only valid with run, preflight or check-library.' }
+    if ([string]::IsNullOrWhiteSpace($LibraryFile) -or $LibraryFile.Contains('"')) { throw 'Invalid library path.' }
+    $resolvedLibrary = if ($Action -eq 'run') { (Resolve-Path -LiteralPath $LibraryFile -ErrorAction Stop).ProviderPath } else { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($LibraryFile) }
     $processArgs += @('--library-file', ('"' + $resolvedLibrary + '"'))
 }
 if ($PSBoundParameters.ContainsKey('PreviewDirectory')) {

@@ -8,7 +8,9 @@ def main():
     sub.add_parser('setup')
     sub.add_parser('doctor')
     sub.add_parser('status', help='Inspect the local installation and latest draft; no downloads or inference')
-    sub.add_parser('audit-git')
+    sub.add_parser('audit-git', help='Check staged PC source and local settings before a requested sync')
+    library = sub.add_parser('check-library', help='Check the offline library and pinned app profile without setup')
+    library.add_argument('--library-file', help='Check this local JSON instead of the embedded checkout snapshot')
     for action in ('run', 'preflight'):
         command = sub.add_parser(action, help=('Produce a local draft' if action == 'run'
                                              else 'Check local inputs and dependencies without inference or downloads'))
@@ -47,6 +49,15 @@ def main():
         print(json.dumps(result, indent=2) if args.json else format_preflight(result))
         if not result['passed']:
             raise SystemExit(2)
+    elif args.action == 'check-library':
+        from .common import ROOT, read_json
+        from .library import inspect_library
+        try:
+            tool_id = read_json(ROOT / 'runtime.lock.json')['app']['library_id']
+            result = inspect_library(tool_id, args.library_file)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+            parser.exit(2, f'Library check blocked. {error}\n')
+        print(json.dumps({'passed': True, **result}, indent=2))
     elif args.action == 'status':
         from .status import local_status
         print(json.dumps(local_status(), indent=2))
@@ -56,7 +67,10 @@ def main():
         print(json.dumps(result, indent=2) if args.json else format_history(result))
     elif args.action == 'audit-git':
         from .audit import audit_git
-        print(json.dumps(audit_git(), indent=2))
+        try:
+            print(json.dumps(audit_git(), indent=2))
+        except ValueError as error:
+            parser.exit(2, f'PC source audit blocked. {error}\n')
     elif args.action == 'package':
         from .common import resolve_run
         from .package import export_package
