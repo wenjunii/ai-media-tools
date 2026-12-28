@@ -3,26 +3,39 @@ import pathlib
 import subprocess
 from .common import ROOT
 
-SOURCE_SUFFIXES={'.py','.ps1','.md','.json','.txt','.html','.css','.js'}
+SOURCE_SUFFIXES = {'.py', '.ps1', '.md', '.json', '.txt', '.html', '.css', '.js'}
+PRIVATE_DIRS = {'.local', '.venv', '.codex', '__pycache__', 'node_modules'}
 
 
 def validate_index_entry(name, size):
-    path=pathlib.PurePosixPath(name)
-    if not name.startswith('pc_demo/'):
+    path = pathlib.PurePosixPath(name.casefold())
+    if path == pathlib.PurePosixPath('.codex/config.toml'):
+        raise ValueError('Local Codex project settings are staged. Unstage .codex/config.toml.')
+    if not path.parts or path.parts[0] != 'pc_demo':
         return
-    if any(part in {'.local','.venv','__pycache__','node_modules'} for part in path.parts):
+    if PRIVATE_DIRS.intersection(path.parts):
         raise ValueError(f'Private PC runtime path in Git index: {name}')
-    if path.suffix.lower() not in SOURCE_SUFFIXES or name.endswith('.local.json'):
+    if path.suffix not in SOURCE_SUFFIXES or path.name.endswith('.local.json'):
         raise ValueError(f'Only reviewed PC source and documentation belong in Git: {name}')
-    if size>1024*1024:
+    if size > 1024 * 1024:
         raise ValueError(f'Unexpected large PC file in Git index: {name}')
 
 
 def audit_git():
-    result=subprocess.run(['git','ls-files','-z','--','pc_demo'],cwd=ROOT.parent,
-                          check=True,capture_output=True)
-    names=[x for x in result.stdout.decode('utf-8').split('\0') if x]
-    for name in names:
-        content=subprocess.run(['git','show',':'+name],cwd=ROOT.parent,check=True,capture_output=True).stdout
-        validate_index_entry(name,len(content))
-    return {'passed':True,'pc_source_files_checked':len(names),'mode':'read-only staged index; no publication'}
+    # Inspect staged object metadata in one call, even for oversized files.
+    result = subprocess.run(
+        ['git', '--no-replace-objects', 'ls-files', '-z',
+         '--format=%(objectmode) %(stage) %(objectsize) %(path)', '--',
+         ':(icase)pc_demo', ':(icase).codex/config.toml'],
+        cwd=ROOT.parent, check=True, capture_output=True)
+    count = 0
+    for entry in result.stdout.split(b'\0'):
+        if not entry:
+            continue
+        mode, stage, size, name = entry.decode('utf-8').split(' ', 3)
+        if stage != '0' or mode not in ('100644', '100755'):
+            raise ValueError(f'Expected a regular file without merge conflicts: {name}')
+        validate_index_entry(name, int(size))
+        count += 1
+    return {'passed': True, 'pc_source_files_checked': count,
+            'mode': 'read-only staged index; no publication'}

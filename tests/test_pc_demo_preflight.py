@@ -1,7 +1,11 @@
 """Readiness and early failure checks, with no real app or network in tests."""
+import base64
 import contextlib
 import copy
+import gzip
+import hashlib
 import io
+import json
 import os
 import pathlib
 import shutil
@@ -13,7 +17,7 @@ import wave
 import zlib
 from unittest.mock import patch
 from pc_demo.common import read_json, sha256, write_json
-from pc_demo.library import inspect_library
+from pc_demo.library import DATA_TAG, inspect_library
 from pc_demo.preflight import inspect_preflight, format_preflight, require_pass, MIN_FREE_BYTES
 
 try:
@@ -61,7 +65,11 @@ class PreflightTests(unittest.TestCase):
             'profile': {field: 'fixture evidence' for field in
                         ('introduction', 'installation', 'usage', 'requirements', 'license', 'limitations', 'sources')}
         }]}]}
-        write_json(self.root.parent / 'public/library.json', self.library)
+        public = self.root.parent / 'public'
+        public.mkdir()
+        raw = json.dumps(self.library).encode()
+        (public / 'index.html').write_bytes(DATA_TAG + base64.b64encode(gzip.compress(raw)) + b'</script>')
+        (public / 'library.sha256').write_bytes(hashlib.sha256(raw).hexdigest().encode() + b'  library.json\n')
         patches = {
             'pc_demo.preflight.ROOT': self.root, 'pc_demo.preflight.LOCAL': self.local,
             'pc_demo.setup_runtime.ROOT': self.root, 'pc_demo.setup_runtime.LOCAL': self.local,
@@ -96,6 +104,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(before, self.snapshot())
         self.assertFalse((self.local / 'runs').exists())
         self.assertIn('2026-10-01-r2', format_preflight(result))
+        self.assertIn('checksum verified', format_preflight(result))
         self.assertIn('no live freshness check', format_preflight(result))
         self.assertIn('Vulkan', ' '.join(result['not_tested']))
         require_pass(result)
@@ -103,7 +112,7 @@ class PreflightTests(unittest.TestCase):
     def test_independent_failures_are_all_reported_and_no_repairs_happen(self):
         (self.local / 'ffprobe.exe').write_bytes(b'changed dependency')
         (self.local / 'sources/license.txt').unlink()
-        (self.root.parent / 'public/library.json').write_bytes(b'invalid JSON')
+        (self.root.parent / 'public/library.sha256').write_bytes(b'wrong')
         before = self.snapshot()
         with patch('pc_demo.preflight.shutil.disk_usage', return_value=shutil._ntuple_diskusage(100, 99, 1)):
             result = inspect_preflight(input_image=self.local / 'absent.png')
@@ -141,6 +150,7 @@ class PreflightTests(unittest.TestCase):
         result = inspect_preflight(library_file=alternate)
         self.assertTrue(result['passed'])
         self.assertIn('2026-10-23', format_preflight(result))
+        self.assertIn('supplied JSON', format_preflight(result))
         self.assertEqual(before, self.snapshot())
         altered['tools'][0]['versions'][0]['profile'] = []
         write_json(alternate, altered)

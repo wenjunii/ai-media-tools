@@ -79,16 +79,44 @@ Vulkan device, speech voices, spoken timing or actual media-tool execution. The
 real run still needs full video verification and creator listening/review. The
 library result identifies the saved profile edition without claiming freshness.
 
+## Check the offline library
+
+After a sync, check the library from the repository root. This works before
+app setup with Python and the standard library. It needs no GPU or network.
+
+```powershell
+.\pc_demo\demo.ps1 check-library
+# Inspect a separate JSON file, including an earlier run's evidence.
+.\pc_demo\demo.ps1 check-library -LibraryFile "C:\Scout exports\library.json"
+```
+
+The default check decodes `public/index.html`, compares the JSON with
+`public/library.sha256` and requires the complete Real-ESRGAN profile selected
+by the runtime lock. It never executes page scripts or creates a run.
+`status` only checks for the presence of the two library files.
+
+| Result | How to read it |
+| --- | --- |
+| `latest_edition`, `edition_age_days` | Newest report date in the snapshot and days since that date on this PC. Both are null if a usable date is missing. |
+| `profile_edition`, `tool_count` | The selected app's profile can predate the latest report. The count covers all library tools. |
+| `source_kind`, `checksum_verified` | An embedded snapshot must match the checkout checksum. A supplied JSON file has no independent checksum check. |
+| `sha256`, `bytes`, `byte_limit` | Hash and size of the decoded or supplied JSON and the maximum accepted JSON size in bytes. |
+
+A missing page or checksum blocks the default check even if an older
+`public/library.json` is present. Use `-LibraryFile` to select a known local
+copy explicitly. A bad checksum, a missing profile or an unreadable file
+returns Python exit code 2. The PowerShell launcher keeps its usual logs.
+The check cannot establish whether a newer edition is available online.
+
 ## Routine use without GitHub requests
 
 After setup, `preflight`, `run`, `preview`, `revise`, `verify`, `package`, `check-package`,
 `review`, `status` and `history` use local files and do not fetch GitHub data.
-`run` reads the data embedded in this checkout's `public/index.html` by default.
-It decodes the snapshot without executing page scripts, checks the JSON against
-`public/library.sha256`, and preserves the exact JSON bytes, selected complete
-profile, edition and hash in the new run. `evidence/library-origin.json` records
-that it is a local snapshot, with no live freshness check. A missing or invalid
-snapshot stops the run before inference; it never triggers a hidden download.
+`preflight` and `run` repeat the same library checks. Each new inference run
+preserves the exact JSON bytes and selected profile. Its
+`evidence/library-origin.json` records the source, hash, checksum status and
+edition details at capture time. A missing or invalid snapshot stops the run
+before inference.
 
 Use a local copy of the Mac's published library when needed:
 
@@ -97,10 +125,9 @@ Use a local copy of the Mac's published library when needed:
 ```
 
 This changes only that run's reference input. It does not overwrite the repository
-library or execute instructions in a profile. The PC loader accepts local JSON
-files up to 128 MiB. This limit also applies to the search page and the
-uncompressed JSON extracted from it. Use `-LibraryFile` for a separate JSON
-snapshot if the local page and checksum are unavailable.
+library or execute instructions in a profile. The PC loader accepts a search
+page up to 128 MiB and up to 256 MiB of decoded or separately supplied JSON.
+These size limits apply to the PC reader. They place no quota on research.
 Refresh the local snapshot through an occasional source sync or a deliberate
 file transfer. Older snapshots remain usable and are never described as fresh
 research. Revisions keep their original inference evidence.
@@ -516,6 +543,14 @@ of research publication and its private sync checkpoints. A Git pull transfers
 source only: run setup for the app/model on a new Windows checkout and choose an
 explicit asset transfer for videos. Never add runtime/media to `public/` or
 force-add ignored files.
+
+Keep each computer's Codex model and reasoning preferences in its own
+`.codex/config.toml`. The repository ignores this file. The PC audit also
+blocks it if staged by force. It checks file modes, names and sizes in the Git
+index, so editing a working copy alone cannot fix a staged problem.
+Review `git diff --cached --stat`, unstage private files, and stage corrected
+source explicitly before repeating the audit. The full publication audit
+still checks the staged contents and the public archive.
 
 Social publishing stays disabled. Instagram and X require authorized integrations.
 TikTok requires an approved publishing route or a creator review/upload step.

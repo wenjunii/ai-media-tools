@@ -10,7 +10,7 @@ import tempfile
 import unittest
 import wave
 from unittest.mock import patch
-from pc_demo.audit import validate_index_entry
+from pc_demo.audit import audit_git, validate_index_entry
 from pc_demo.library import read_library_source
 from pc_demo.common import download, execute, read_json, resolve_run, select_profile, sha256, write_json
 from pc_demo.setup_runtime import verified_runtime
@@ -680,9 +680,46 @@ class PcGitBoundaryTests(unittest.TestCase):
 
     def test_models_and_media_cannot_be_staged_as_pc_source(self):
         for name in ('pc_demo/.local/model.bin','pc_demo/model.safetensors','pc_demo/draft.mp4',
+                     'PC_DEMO/.LOCAL/settings.json','pc_demo/private.LOCAL.JSON',
+                     '.CODEX/config.toml','pc_demo/.codex/settings.json',
                      'pc_demo/token.local.json','pc_demo/.venv/pyvenv.cfg','pc_demo/tool.exe'):
             with self.subTest(name=name),self.assertRaises(ValueError):
                 validate_index_entry(name,100)
+
+    def test_git_audit_checks_staged_bytes_and_rejects_forced_local_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = pathlib.Path(tmp)
+            source = repo / 'pc_demo/source with spaces.py'
+            source.parent.mkdir()
+            settings = repo / '.codex/config.toml'
+            settings.parent.mkdir()
+            settings.write_text('model = "fixture"', encoding='utf-8')
+            (repo / '.gitignore').write_bytes((pathlib.Path(__file__).resolve().parents[1] / '.gitignore').read_bytes())
+
+            def git(*args):
+                return subprocess.run(['git', *args], cwd=repo, capture_output=True, check=True).stdout
+
+            git('init', '-q')
+            for path in ('.codex/config.toml', 'pc_demo/.codex/config.toml'):
+                git('check-ignore', path)
+            source.write_bytes(b'x' * (1024 * 1024 + 1))
+            git('add', 'pc_demo')
+            source.write_bytes(b'# small working copy')
+            with patch('pc_demo.audit.ROOT', source.parent):
+                with self.assertRaisesRegex(ValueError, 'large'):
+                    audit_git()
+                git('add', 'pc_demo')
+                self.assertEqual(audit_git()['pc_source_files_checked'], 1)
+                git('add', '-f', '.codex/config.toml')
+                before = git('ls-files', '--stage')
+                with self.assertRaisesRegex(ValueError, 'Codex'):
+                    audit_git()
+                self.assertEqual(git('ls-files', '--stage'), before)
+                git('update-index', '--force-remove', '.codex/config.toml')
+                oid = git('rev-parse', ':pc_demo/source with spaces.py').decode().strip()
+                git('update-index', '--add', '--cacheinfo', f'120000,{oid},pc_demo/link.py')
+                with self.assertRaisesRegex(ValueError, 'regular file'):
+                    audit_git()
 
     def test_reviewed_small_source_is_allowed_and_large_json_is_not(self):
         validate_index_entry('pc_demo/runtime.lock.json',1024)

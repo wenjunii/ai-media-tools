@@ -164,7 +164,12 @@ def format_preflight(result):
     for item in result['checks']:
         if item['passed']:
             detail = item.get('details', {})
-            suffix = f' - profile edition {detail["profile_edition"]}; no live freshness check' if 'profile_edition' in detail else ''
+            suffix = ''
+            if 'profile_edition' in detail:
+                source = 'checksum verified' if detail['checksum_verified'] else 'supplied JSON, no published checksum checked'
+                latest = detail['latest_edition'] or 'unknown'
+                suffix = (f' - library edition {latest} ({source}), profile edition '
+                          f'{detail["profile_edition"]}, no live freshness check')
             lines.append(f'PASS {item["name"]}{suffix}')
         else:
             lines.append(f'FAIL {item["name"]}: {item["error"]}\n  Fix: {item["fix"]}')
