@@ -6,6 +6,7 @@ Finished AI Media Scout editions, with full profiles and primary-source citation
 
 | Date | Full profiles | Additional discoveries | Editions |
 | --- | ---: | ---: | --- |
+| 2026-12-28 | 51 | 380 | [Markdown](reports/2026-12-28/report.md) · [HTML](reports/2026-12-28/report.html) · [JSON](reports/2026-12-28/report.json) |
 | 2026-12-27 | 53 | 119 | [Markdown](reports/2026-12-27/report.md) · [HTML](reports/2026-12-27/report.html) · [JSON](reports/2026-12-27/report.json) |
 | 2026-12-26 | 54 | 31 | [Markdown](reports/2026-12-26/report.md) · [HTML](reports/2026-12-26/report.html) · [JSON](reports/2026-12-26/report.json) |
 | 2026-12-25 | 60 | 132 | [Markdown](reports/2026-12-25/report.md) · [HTML](reports/2026-12-25/report.html) · [JSON](reports/2026-12-25/report.json) |
