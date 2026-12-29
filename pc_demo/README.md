@@ -264,9 +264,7 @@ enlarged with bicubic interpolation. Choose a clear improvement for scene 3
 and a spot where the model softened or invented detail for scene 6.
 
 ```powershell
-# Keep the same source even if you make another draft before saving the edit.
-$run = (Get-Content .\pc_demo\.local\latest-run.json -Raw | ConvertFrom-Json).run
-$editor = .\pc_demo\demo.ps1 compare -RunDirectory $run | ConvertFrom-Json
+$editor = .\pc_demo\demo.ps1 compare | ConvertFrom-Json
 Start-Process -FilePath $editor.comparison_page
 ```
 
@@ -278,19 +276,29 @@ Start-Process -FilePath $editor.comparison_page
    just that scene's starting crop.
 3. Select **Save storyboard** to download a JSON copy with both selections.
    Check that the captions and narration still describe what you see.
-4. Preview it with the same source. Adjust the download path if your browser
+4. Preview the saved edit. Adjust the download path if your browser
    saves elsewhere or renames repeated downloads.
 
 ```powershell
 $edit = Join-Path "$HOME\Downloads" $editor.storyboard_download
-$preview = .\pc_demo\demo.ps1 preview -RunDirectory $run -Storyboard $edit | ConvertFrom-Json
+$preview = .\pc_demo\demo.ps1 preview -Storyboard $edit | ConvertFrom-Json
 Start-Process -FilePath $preview.preview_page
 # After checking the preview, create a new revision without repeating inference.
 .\pc_demo\demo.ps1 revise -PreviewDirectory (Split-Path -Parent $preview.preview_page)
 ```
 
-Omit `-RunDirectory` to use the latest completed draft. Use `-Storyboard`
-with `compare` to reopen a saved edit. The self-contained HTML file in
+By default, `compare` opens the latest completed draft. To start from another
+draft, add `-RunDirectory` with its path from `history`. To reopen the same edit
+later, use `compare -Storyboard $edit`.
+
+New downloads include the local folder name in `detail_crops.source_run_id`.
+When you pass that file to `compare`, `preview` or `revise` with `-Storyboard`,
+the command uses the recorded run even if the latest draft changes. A missing
+run or a conflicting `-RunDirectory` stops the command. For older files without
+an ID, specify the original `-RunDirectory` or the latest draft will be used.
+To check the match without rendering, use `revise -Storyboard $edit -Check`.
+
+The self-contained HTML file in
 `.local/comparisons/` includes both full-resolution images and the storyboard.
 Keep it private. Creating it does not run inference, synthesize speech, select
 a new draft, mark a review or upload anything.

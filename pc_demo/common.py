@@ -83,6 +83,19 @@ def checked_run_path(value):
     return path
 
 
+def find_saved_run(run_id):
+    """Match a downloaded ID against actual local folder names, never as a path."""
+    root = (LOCAL / 'runs').resolve()
+    if isinstance(run_id, str) and run_id and root.is_dir():
+        for candidate in root.iterdir():
+            if candidate.name == run_id:
+                run = checked_run_path(candidate)
+                if run == candidate:
+                    return run
+                break
+    return None
+
+
 def resolve_run(value=None):
     if value is None:
         pointer = LOCAL / 'latest-run.json'

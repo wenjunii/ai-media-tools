@@ -26,8 +26,8 @@ def main():
             ('preview', 'Preview revision stills and speech without encoding video'),
             ('compare', 'Inspect a saved upscale and select detail crops for a revision offline')):
         command = sub.add_parser(action, help=help_text)
-        command.add_argument('--run', help='Source run; defaults to the latest completed draft')
-        command.add_argument('--storyboard', help='Edited storyboard JSON; defaults to the source run storyboard')
+        command.add_argument('--run', help='Source run. Defaults to the recorded source or the latest draft')
+        command.add_argument('--storyboard', help='Edited JSON. New comparison downloads select their source automatically')
         if action == 'revise':
             command.add_argument('--preview-directory', help='Use a ready local preview instead of --run and --storyboard')
             command.add_argument('--check', action='store_true', help='Check saved evidence and render dependencies without creating a revision')
@@ -103,18 +103,16 @@ def main():
         from .pipeline import run_demo
         print(run_demo(args.gpu_id, args.storyboard, args.input_image, args.library_file))
     elif args.action == 'compare':
-        from .common import resolve_run
         from .compare import export_comparison
         try:
-            result = export_comparison(resolve_run(args.run), args.storyboard)
+            result = export_comparison(args.run, args.storyboard)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
             parser.exit(2, f'Comparison blocked. {error}\n')
         print(json.dumps(result, indent=2))
     elif args.action == 'preview':
-        from .common import resolve_run
         from .preview import preview_revision
         try:
-            result = preview_revision(resolve_run(args.run), args.storyboard)
+            result = preview_revision(args.run, args.storyboard)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
             parser.exit(2, f'Preview blocked. {error}\n')
         print(json.dumps(result, indent=2))

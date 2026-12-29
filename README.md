@@ -14,7 +14,9 @@ Use `history` to inspect past runs and `revise` to edit narration
 and captions using preserved app output and the current media-tool setup.
 Use [`./pc_demo/demo.ps1 compare`](pc_demo/README.md#choose-the-details-for-scenes-3-and-6)
 to inspect an upscale with a draggable divider and pick a different crop
-for the comparison and limitation scenes. Save the storyboard for `preview`.
+for the comparison and limitation scenes. Save the storyboard and use
+`preview -Storyboard <file>` to return to that exact run, even after creating
+a newer draft.
 Use `revise -Check` to check a saved run and storyboard before rendering.
 Run `./pc_demo/demo.ps1 preview` to see six stills and hear the narration
 without repeating inference or encoding a video. Use

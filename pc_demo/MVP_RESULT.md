@@ -516,3 +516,27 @@ $folder = ".\pc_demo\.local\previews\20261229T041246086922Z"
 .\pc_demo\demo.ps1 compare -RunDirectory $source -Storyboard "$folder\storyboard.json"
 .\pc_demo\demo.ps1 revise -PreviewDirectory $folder -Check
 ```
+
+### Reopening an edit after another draft becomes current
+
+I opened the revision above with `compare` and used the storyboard embedded
+in its new HTML page for a launcher test. The selected November 27 draft and
+the revision share the same images. Both `revise -Check` and `preview` used
+the revision recorded in the edit. Explicitly requesting the November 27
+draft with that file stopped the check with exit code 2, as intended.
+
+The six preview frames and narration master matched the earlier preview
+byte for byte. The preview passed the revision check. All 20 runs remained
+in place and eight checked files, including both selection pointers, kept
+their hashes. This test created a preview without running inference or
+encoding another video. The browser download test used a simulated browser.
+
+```powershell
+$source = ".\pc_demo\.local\runs\20261229T041329534152Z-realesrgan-revision"
+$editor = .\pc_demo\demo.ps1 compare -RunDirectory $source | ConvertFrom-Json
+Start-Process -FilePath $editor.comparison_page
+# Choose Save storyboard in the editor, then use the downloaded file.
+$edit = Join-Path "$HOME\Downloads" $editor.storyboard_download
+.\pc_demo\demo.ps1 revise -Storyboard $edit -Check
+.\pc_demo\demo.ps1 preview -Storyboard $edit
+```

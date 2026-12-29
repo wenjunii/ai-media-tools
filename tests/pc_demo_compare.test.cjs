@@ -11,7 +11,8 @@ function editor() {
     setAttribute(key, value) { this[key] = value; },
     addEventListener(name, handler) { this.events[name] = handler; }
   }]));
-  const selection = {compare: [0, 0, 200], limitation: [100, 50, 100], input_sha256: 'a', output_sha256: 'b'};
+  const selection = {compare: [0, 0, 200], limitation: [100, 50, 100], source_run_id: 'fixture',
+    input_sha256: 'a', output_sha256: 'b'};
   const story = {detail_crops: selection, title: 'Test'};
   const link = {click() { this.clicked = true; }};
   page.map.getBoundingClientRect = () => ({top: 20, left: 10, width: 200, height: 100});
@@ -74,7 +75,7 @@ test('a long zoom gesture does not drift or lose the center after touching an ed
   assert.deepEqual(selection.compare, [60, 60, 80]);
 });
 
-test('download keeps the script, both selections and their two source hashes', async () => {
+test('download keeps the script, both selections, the run ID and both source hashes', async () => {
   const {page, story, link} = editor();
   const {resolveObjectURL} = require('node:buffer');
   page.size.value = '160';
@@ -85,5 +86,5 @@ test('download keeps the script, both selections and their two source hashes', a
   const saved = JSON.parse(await resolveObjectURL(link.href).text());
   assert.deepEqual(saved, story);
   assert.deepEqual(saved.detail_crops, {compare: [20, 20, 160], limitation: [100, 50, 100],
-    input_sha256: 'a', output_sha256: 'b'});
+    source_run_id: 'fixture', input_sha256: 'a', output_sha256: 'b'});
 });

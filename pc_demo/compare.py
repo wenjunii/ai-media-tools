@@ -6,8 +6,7 @@ from datetime import datetime, timezone
 
 from .common import LOCAL, ROOT
 from .details import comparison_images, detail_crops
-from .revisions import reusable_inference
-from .storyboard import load_storyboard
+from .revisions import resolve_edit, reusable_inference
 
 
 def _pixels(image):
@@ -19,13 +18,15 @@ def _pixels(image):
 
 
 def export_comparison(run, storyboard=None):
+    run, _, story = resolve_edit(run, storyboard)
+    if run.parent != (LOCAL / 'runs').resolve():
+        raise ValueError('Select a saved run directly under pc_demo/.local/runs for comparison.')
     manifest = reusable_inference(run)
-    story = load_storyboard(run / 'storyboard.json' if storyboard is None else storyboard)
     crops = detail_crops(story, manifest)
     before, after = comparison_images(run, manifest)
     if reusable_inference(run) != manifest:
         raise ValueError('The source changed while opening the comparison. Check the run and try again.')
-    story['detail_crops'] = {**crops, 'input_sha256': manifest['input_sha256'],
+    story['detail_crops'] = {**crops, 'source_run_id': run.name, 'input_sha256': manifest['input_sha256'],
                              'output_sha256': manifest['output_sha256']}
     name = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     data = {'story': story, 'run': run.name, 'width': after.width, 'height': after.height,

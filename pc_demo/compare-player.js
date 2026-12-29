@@ -88,7 +88,7 @@ function initializeComparison(doc, {story, run, width, height, filename}) {
     link.download = filename;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    el('notice').textContent = 'Use preview -Storyboard with the downloaded file and the source run shown below.';
+    el('notice').textContent = 'Use preview -Storyboard with the downloaded file. It remembers the source run shown below.';
   });
   draw();
 }

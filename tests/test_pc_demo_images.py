@@ -118,7 +118,7 @@ class ArtworkInputTests(unittest.TestCase):
         from pc_demo.compare import export_comparison
         from pc_demo.details import detail_crops
 
-        run = self.root / 'run'
+        run = self.root / 'runs' / 'run'
         (run / 'inputs').mkdir(parents=True)
         (run / 'outputs').mkdir()
         source = Image.new('RGB', (96, 64), 'red')
@@ -133,16 +133,22 @@ class ArtworkInputTests(unittest.TestCase):
         story['title'] = '</script><script>bad()</script>__BEFORE__'
         write_json(run / 'storyboard.json', story)
         original = {p: p.read_bytes() for p in run.rglob('*') if p.is_file()}
-        with (patch('pc_demo.compare.LOCAL', self.root), patch('pc_demo.compare.reusable_inference', return_value=manifest),
+        with (patch('pc_demo.common.LOCAL', self.root), patch('pc_demo.compare.LOCAL', self.root),
+              patch('pc_demo.compare.reusable_inference', return_value=manifest),
               patch('subprocess.run', side_effect=AssertionError('unexpected command')),
               patch('urllib.request.urlopen', side_effect=AssertionError('unexpected download'))):
             result = export_comparison(run)
             page = pathlib.Path(result['comparison_page'])
-            self.assertNotEqual(export_comparison(run)['comparison_page'], str(page))
-        html = page.read_text(encoding='utf-8')
+            html = page.read_text(encoding='utf-8')
+            data = json.loads(html.split('id="data">')[1].split('</script>')[0])
+            edit = self.root / 'download.local.json'
+            write_json(edit, data['story'])
+            reopened = export_comparison(None, edit)
+            self.assertEqual(reopened['source_run'], str(run.resolve()))
+            self.assertNotEqual(reopened['comparison_page'], str(page))
         self.assertNotIn(str(self.root), html)
         self.assertNotIn('<script>bad()', html)
-        data = json.loads(html.split('id="data">')[1].split('</script>')[0])
+        self.assertEqual(data['story']['detail_crops']['source_run_id'], run.name)
         self.assertEqual(data['story']['title'], story['title'])
         self.assertEqual(detail_crops(data['story'], manifest)['compare'], [115, 51, 154])
         for name, expected in (('before', source.resize(actual.size, Image.Resampling.BICUBIC)), ('after', actual)):
