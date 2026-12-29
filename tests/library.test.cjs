@@ -122,6 +122,35 @@ test("browsing without a query does not inspect full-text sections", () => {
   assert.deepEqual(find({q: "", platform: "Browser", sort: "name"}).results.map(t => t.id), [tool.id]);
   assert.deepEqual(find({q: "  ", platform: "Windows"}).results, []);
 });
+test("search builds the review breakdown only when needed and reuses each part", () => {
+  let reads = 0;
+  const profile = {...tool.versions[0].profile};
+  Object.defineProperty(profile, "introduction", {enumerable: true, get() {
+    reads++;
+    return {text: "unique matching phrase"};
+  }});
+  const sample = {...tool, versions: [{...tool.versions[0], profile}]};
+  const find = librarySearch([sample]);
+  assert.equal(find({q: "absent"}).results.length, 0);
+  assert.equal(reads, 1);
+  assert.equal(find({q: "another miss"}).results.length, 0);
+  assert.equal(reads, 1);
+  const match = find({q: '"matching phrase"'});
+  assert.deepEqual(match.details.get(sample.id).sections, ["Introduction"]);
+  assert.ok(reads > 1);
+  const indexed = reads;
+  assert.equal(find({edition: "2026-10-02", q: "unique"}).results.length, 1);
+  assert.equal(reads, indexed);
+});
+
+test("combined search text preserves field boundaries, accents and non-Latin terms", () => {
+  assert.equal(searchText([{name: "Café", media: ["Ａudio", "影像"]}, null, {}, 7, "ÉTÉ"]),
+               "cafe audio 影像    ete");
+  const find = librarySearch([tool]);
+  assert.equal(find({q: '"cafe paint" "original texture"'}).results.length, 1);
+  assert.equal(find({q: '"cafe paint" "original texture"', edition: "2026-10-02"}).results.length, 0);
+});
+
 test("repeated searches reuse results without leaking an old edition or filter", () => {
   const find = librarySearch([tool], new Map([["images", "Still artwork"]]));
   const filters = {q: "original texture", sort: "relevance"}, first = find(filters);

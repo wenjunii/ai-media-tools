@@ -297,6 +297,13 @@ def review_item(tool):
     failed = [key for key in missing if assessment["checks"][key]["status"] == "failed"]
     needs_profile = latest["kind"] != "profile"
     needs_source_review = assessment["method"] != "source-review"
+    # A research filter only. Use the latest record and the same independent
+    # provenance check as the library, never a previous guide or a star count.
+    follow_up = (assessment["tier"] == "unverified" and not needs_profile
+                 and not needs_source_review and not failed
+                 and "license" not in missing and "independent_use" not in missing
+                 and all(assessment["checks"][key]["status"] in {"verified", "documented"}
+                         for key in ("setup", "maintenance", "dependencies")))
     if failed:
         queue = "failed_checks"
     elif assessment["tier"] == "experimental":
@@ -332,11 +339,11 @@ def review_item(tool):
             "profile_date": tool["profile_date"], "checked_on": assessment["checked_on"],
             **record_binding(latest),
             "scope": assessment["scope"], "queue": queue,
-            "needs_profile": needs_profile, "needs_source_review": needs_source_review,
+            "needs_profile": needs_profile, "needs_source_review": needs_source_review, "follow_up": follow_up,
             "missing_checks": missing, "failed_checks": failed, "next_steps": steps}
 
 
-def quality_backlog(root, *, check=None, tier=None, sort="priority"):
+def quality_backlog(root, *, check=None, tier=None, sort="priority", follow_up=False):
     if check is not None and check not in CHECKS:
         raise ValueError("Unknown quality evidence check")
     if tier is not None and tier not in TIERS:
@@ -346,16 +353,18 @@ def quality_backlog(root, *, check=None, tier=None, sort="priority"):
     data = public_quality_library(root)
     pending = [review_item(tool) for tool in data["tools"] if tool["quality_assessment"]["tier"] != "recommended"]
     items = [item for item in pending if (check is None or check in item["missing_checks"])
-             and (tier is None or item["tier"] == tier)]
+             and (tier is None or item["tier"] == tier) and (not follow_up or item["follow_up"])]
     def order(item):
         oldest = (item["checked_on"] or "", item["profile_date"], item["id"])
         if sort == "oldest":
             return oldest
         return (list(REVIEW_QUEUES).index(item["queue"]),
-                len(set(item["missing_checks"]) - {"results"}), len(item["missing_checks"]), *oldest)
+                len(set(item["missing_checks"]) - {"results"}), len(item["missing_checks"]),
+                not item["follow_up"], *oldest)
     return {"counts": data["quality_counts"], "pending": len(pending), "matching": len(items),
+            "follow_up_count": sum(item["follow_up"] for item in pending),
             "gap_counts": {key: sum(key in item["missing_checks"] for item in pending) for key in CHECKS},
             "queue_counts": {key: sum(item["queue"] == key for item in pending) for key in REVIEW_QUEUES},
-            "queue_labels": REVIEW_QUEUES, "filters": {"check": check, "tier": tier}, "sort": sort,
+            "queue_labels": REVIEW_QUEUES, "filters": {"check": check, "tier": tier, "follow_up": follow_up}, "sort": sort,
             "note": "Work order only, not a quality score. Counts cover the complete pending library; filters narrow items. No automatic tier changes or own-demo requirement.",
             "items": sorted(items, key=order)}

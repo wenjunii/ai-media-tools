@@ -36,7 +36,7 @@ def main():
         command.add_argument("--date")
         if name in {"plan", "discover"}:
             command.add_argument("--plan", type=Path, help="Additional daily fields and queries")
-        if name in {"discover", "retry-search", "verify", "record-sync", "verify-sync"}:
+        if name in {"discover", "retry-search", "status", "verify", "record-sync", "verify-sync"}:
             command.add_argument("--progress", action="store_true", help="Print phase counts to stderr")
         if name == "plan":
             command.add_argument("--full", action="store_true")
@@ -52,7 +52,12 @@ def main():
     command.add_argument("--date")
     command.add_argument("--revision", type=int)
     command = sub.add_parser("quality-backlog", help="Evidence gaps across published tools, including full profiles")
-    command.add_argument("--full", action="store_true")
+    output_mode = command.add_mutually_exclusive_group()
+    output_mode.add_argument("--full", action="store_true")
+    output_mode.add_argument("--shortlist", action="store_true",
+                             help="Print matching IDs in the library's saved-tools JSON format")
+    command.add_argument("--follow-up", action="store_true",
+                         help="Focus on unverified profiles with independent use and documented operating requirements")
     command.add_argument("--check", choices=CHECKS, help="Show tools still needing this evidence check")
     command.add_argument("--tier", choices=TIERS, help="Filter the current quality tier")
     command.add_argument("--sort", choices=("priority", "oldest"), default="priority")
@@ -127,8 +132,11 @@ def main():
         elif args.command == "audit-existing-quality":
             output = audit_existing(root, day)
         elif args.command == "quality-backlog":
-            output = quality_backlog(root, check=args.check, tier=args.tier, sort=args.sort)
-            if not args.full:
+            output = quality_backlog(root, check=args.check, tier=args.tier, sort=args.sort, follow_up=args.follow_up)
+            if args.shortlist:
+                output = {"format": "ai-media-scout-shortlist", "version": 1,
+                          "tool_ids": sorted(item["id"] for item in output["items"])}
+            elif not args.full:
                 output.pop("items")
         elif args.command == "weekly-quality":
             output = weekly_quality(root, day)
@@ -186,7 +194,7 @@ def main():
             item = add_project(args.metadata, day, root)
             output = {key: item.get(key) for key in ("id", "url", "code_license", "readme_path", "novelty")}
         elif args.command == "status":
-            output = report_status(day, ROOT, args.revision)
+            output = report_status(day, ROOT, args.revision, on_progress=progress)
         else:
             output = {"python": sys.version.split()[0], "github_cli_available": bool(shutil.which("gh")),
                       "recipient": config["recipient"], "timezone": config["timezone"],

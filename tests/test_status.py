@@ -139,6 +139,16 @@ class StatusTests(unittest.TestCase):
         self.assertEqual(status["publication"]["status"], "synced")
         self.assertEqual(before, self.snapshot())
 
+    def test_progress_keeps_json_and_separate_revision_counts(self):
+        self.update()
+        output, errors = StringIO(), StringIO()
+        with patch.object(cli, "ROOT", self.root), redirect_stdout(output), redirect_stderr(errors), \
+                patch("sys.argv", ["media-scout", "status", "--date", self.day, "--progress"]):
+            self.assertEqual(cli.main(), 0)
+        self.assertEqual(json.loads(output.getvalue()), report_status(self.day, self.root))
+        self.assertIn("Public archive 1/1", errors.getvalue())
+        self.assertEqual(errors.getvalue().count("Sealed files 0/"), 2)
+
     def test_missing_or_invalid_revision_fails_without_creating_a_workspace(self):
         before = self.snapshot()
         for revision in (True, 1, 0, -2, "2", 2):

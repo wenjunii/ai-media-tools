@@ -114,8 +114,12 @@ use star counts. See [search behavior](docs/LIBRARY.md#search-and-compare).
 
 The library embeds compact data for a lighter page while retaining every dated
 review and the readable JSON download. Browsing without a text query skips
-full-text indexing. Search results are reused when saving, comparing or showing
-more tools; typing waits briefly between updates, and Enter applies it immediately.
+full-text indexing. A library-wide search checks the combined text first, then
+looks up the matching sections only for tools that passed the search. Selecting
+an edition restricts the match to that dated review. The browser reuses the
+text and section indexes for later queries. Saving, comparing and showing more
+tools reuse the current results. Typing pauses briefly between updates, and
+Enter applies the search immediately.
 Local files and GitHub Pages use the same behavior, with no search service.
 
 Use **Move saved tools** to transfer a shortlist between your Mac, PC, local
@@ -188,18 +192,28 @@ filters show whole-library counts and can be shared in the page URL, including
 with search, saved tools and edition filters. Current quality also appears in
 comparisons and exported research notes, separately from dated guides.
 
-The review queue now provides scoped next steps, cited gaps and failed checks:
+Use the review queue to find cited gaps, failed checks and next steps for each workflow.
 
 ```sh
 python3 -m media_scout quality-backlog
 python3 -m media_scout quality-backlog --full
 python3 -m media_scout quality-backlog --full --check independent_use --tier unverified
 python3 -m media_scout quality-backlog --full --sort oldest
+python3 -m media_scout quality-backlog --follow-up --full
+python3 -m media_scout quality-backlog --follow-up --shortlist > state/review-shortlist.json
 ```
+
+Use `--follow-up` to find full profiles rated Quality unverified with verified
+license and independent use, at least documented setup, maintenance and
+dependencies, and no failed checks. The latest record must have a source review.
+The selection follows the current evidence as the library grows. To browse it,
+import the JSON file through **Move saved tools**. Import merges IDs with your
+existing saves. Neither the filter nor the export changes any quality label.
 
 Default review order puts documented failures first, then creative-result reviews,
 other full-profile evidence gaps, unfinished profiles and experimental reassessments.
-Within each group, fewer remaining checks come first, followed by older assessments.
+Within each group, fewer remaining checks come first. For equal gaps, the queue
+prioritizes follow-up candidates, then older assessments.
 This orders research work; labels still require an explicit cited review. Independent
 use remains a gap until independent provenance is verified. No tool limit or own-demo
 requirement is added. New reports must include a structured quality assessment.
@@ -493,11 +507,16 @@ the existing edition's checkpoint. The same applies to a checkpoint missing
 `verify-public-archive` checks the published files without private research,
 delivery settings, or GitHub access, so it also works in a fresh clone.
 
-The optional `--progress` flag on `cleanup`, `verify`, `audit-publication`,
+The optional `--progress` flag on `status`, `cleanup`, `verify`, `audit-publication`,
 `record-sync` and `verify-sync` prints phase counts to stderr, leaving stdout
 available for the final JSON. Both sync commands check the sealed files twice to catch
 changes during verification. Only `record-sync` downloads live Pages files.
 Wait for the command to exit successfully before using its result.
+
+For example, `python3 -m media_scout status --progress` shows the public archive
+check and a separate file count for each sealed edition. For 1,000 files or more,
+four workers read the files in bounded groups. Each pass hashes every file again
+and reports errors in manifest order. Small reports use one reader.
 
 `status` now shows every original and updated edition for the requested date,
 including prepared, built and exported state, full-guide counts, screened-lead

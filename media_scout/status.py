@@ -29,10 +29,11 @@ def _local_updates(day, root):
     return workspaces
 
 
-def _edition_status(day, revision, workspace, metadata, root):
+def _edition_status(day, revision, workspace, metadata, root, on_progress):
     observation = read_json(workspace / "research" / day / "discovery.json") if workspace else None
     manifest_path = workspace / "reports" / day / "manifest.json" if workspace else None
-    manifest = verify_report(day, workspace) if manifest_path and manifest_path.exists() else None
+    manifest = (verify_report(day, workspace, on_progress=on_progress)
+                if manifest_path and manifest_path.exists() else None)
     if manifest and (manifest.get("report_date") != day
                      or edition_revision(manifest.get("revision", 1)) != revision):
         raise ValueError("The sealed edition must match its report date and prepared revision")
@@ -56,7 +57,7 @@ def _edition_status(day, revision, workspace, metadata, root):
             "warnings": observation.get("warnings", []) if observation else []}
 
 
-def report_status(day, root=ROOT, revision=None):
+def report_status(day, root=ROOT, revision=None, *, on_progress=None):
     """Verify saved artifacts without collecting, writing or contacting GitHub.
 
     Top-level counts describe the selected edition (the original by default).
@@ -69,14 +70,18 @@ def report_status(day, root=ROOT, revision=None):
     public_editions = {}
     library = None
     if (root / "public").exists() or (root / "public").is_symlink():
+        if on_progress:
+            on_progress("Public archive", 0, 1)
         public_editions, _, counts = _verified_archive(root)
         library = dict(counts, source="public", verified=True)
+        if on_progress:
+            on_progress("Public archive", 1, 1)
     metadata = {value.get("revision", 1): value for value in public_editions.values()
                 if value["report_date"] == day}
     workspaces = _local_updates(day, root)
     revisions = sorted({1, *metadata, *workspaces})
     editions = [_edition_status(day, value, root if value == 1 else workspaces.get(value),
-                               metadata.get(value), root) for value in revisions]
+                               metadata.get(value), root, on_progress) for value in revisions]
     selected = next((edition for edition in editions if edition["revision"] == (revision or 1)), None)
     if selected is None:
         raise ValueError("Prepare this update workspace or restore its published edition before inspecting it")

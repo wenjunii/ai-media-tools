@@ -268,6 +268,51 @@ class QualityTests(unittest.TestCase):
         after = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
         self.assertEqual(before, after)
 
+    def test_follow_up_requires_independent_provenance_and_a_current_full_guide(self):
+        base = make_library([self.report], self.config)["tools"][0]
+        def tool(name):
+            assessment = self.ready_assessment()
+            assessment["tier"] = "unverified"
+            for key in ("setup", "maintenance", "dependencies"):
+                assessment["checks"][key]["status"] = "documented"
+            return {**copy.deepcopy(base), "id": name, "quality_assessment": assessment}
+
+        tools = {name: tool(name) for name in ("valid", "partial", "unknown", "unclear", "failed",
+                                               "screened", "audit", "license", "ready", "experimental")}
+        def checks(name):
+            return tools[name]["quality_assessment"]["checks"]
+
+        checks("partial")["setup"]["status"] = "verified"
+        checks("unknown")["dependencies"]["status"] = "unknown"
+        checks("unclear")["independent_use"]["source_kind"] = "maintainer"
+        checks("failed")["results"]["status"] = "failed"
+        tools["screened"]["versions"].insert(0, {**self.version, "kind": "screened"})
+        tools["audit"]["quality_assessment"]["method"] = "published-record-audit"
+        checks("license")["license"]["status"] = "documented"
+        tools["ready"]["quality_assessment"] = self.ready_assessment()
+        tools["experimental"]["quality_assessment"].update(tier="experimental", experimental_reason={
+            "text": "The workflow is a prototype.", "source_urls": ["https://example.com/status"]})
+        data = {"tools": list(tools.values()), "quality_counts": {}}
+        before = copy.deepcopy(data)
+        with patch("media_scout.quality.public_quality_library", return_value=data):
+            all_items = quality_backlog(self.root)
+            focused = quality_backlog(self.root, follow_up=True)
+            setup = quality_backlog(self.root, follow_up=True, check="setup")
+            self.assertEqual([item["id"] for item in focused["items"]], ["partial", "valid"])
+            self.assertEqual([item["id"] for item in setup["items"]], ["valid"])
+            self.assertEqual(focused["follow_up_count"], 2)
+            self.assertEqual(setup["matching"], 1)
+            for key in ("pending", "queue_counts", "gap_counts", "follow_up_count"):
+                self.assertEqual(setup[key], all_items[key])
+            self.assertEqual(quality_backlog(self.root, follow_up=True, tier="experimental")["matching"], 0)
+            output = StringIO()
+            with patch.object(cli, "ROOT", self.root), redirect_stdout(output), \
+                    patch("sys.argv", ["media-scout", "quality-backlog", "--follow-up", "--shortlist"]):
+                self.assertEqual(cli.main(), 0)
+            self.assertEqual(json.loads(output.getvalue()), {"format": "ai-media-scout-shortlist",
+                                                            "version": 1, "tool_ids": ["partial", "valid"]})
+        self.assertEqual(before, data)
+
     def test_backlog_rejects_unknown_filters_instead_of_silently_hiding_tools(self):
         for options in ({"check": "unknown"}, {"tier": "unknown"}, {"sort": "stars"}):
             with self.subTest(options=options), self.assertRaises(ValueError):

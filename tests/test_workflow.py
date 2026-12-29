@@ -1,10 +1,12 @@
 """Regression checks for the report integrity and external-send boundary."""
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from urllib.request import Request
 
 from media_scout import delivery
@@ -99,6 +101,43 @@ class WorkflowTests(unittest.TestCase):
         library = read_json(self.root / "site/library.json")
         self.assertEqual(library["counts"]["tools"], 1)
         self.assertNotIn("Restricted", json.dumps(library))
+
+    def test_verification_streams_large_evidence_and_rechecks_the_tail(self):
+        source = self.root / self.candidate["readme_path"]
+        content = b"test evidence" * 50000
+        source.write_bytes(content)
+        seal = self.build()
+        self.assertEqual(seal["sha256"][self.candidate["readme_path"]], hashlib.sha256(content).hexdigest())
+        with patch.object(Path, "read_bytes", side_effect=AssertionError("Read evidence in chunks")):
+            self.assertEqual(verify_report(self.day, self.root), seal)
+        source.write_bytes(content[:-1] + b"!")
+        with self.assertRaisesRegex(ValueError, "changed"):
+            verify_report(self.day, self.root)
+
+    def test_large_verification_preserves_order_progress_and_checks_every_pass(self):
+        manifest = self.build()
+        entries = {f"evidence/{i}": str(i) for i in range(2003)}
+        manifest["sha256"] = entries
+        write_json(self.root / "reports" / self.day / "manifest.json", manifest)
+        progress = []
+        def track(*event):
+            progress.append(event)
+        with patch("media_scout.report.sha256", side_effect=lambda p: p.name) as digest:
+            self.assertEqual(verify_report(self.day, self.root, on_progress=track), manifest)
+            root = self.root.resolve()
+            self.assertCountEqual([str(call.args[0].relative_to(root)) for call in digest.call_args_list], entries)
+        self.assertEqual(progress, [("Sealed files", n, 2003) for n in (0, 1000, 2000, 2003)])
+        progress.clear()
+        def changed(path):
+            if path.name == "1075":
+                raise FileNotFoundError
+            return "changed" if path.name == "1001" else path.name
+        with patch("media_scout.report.sha256", side_effect=changed), self.assertRaisesRegex(ValueError, "evidence/1001"):
+            verify_report(self.day, self.root, on_progress=track)
+        self.assertEqual(progress, [("Sealed files", n, 2003) for n in (0, 1000)])
+        with patch("media_scout.report.sha256", side_effect=FileNotFoundError), self.assertRaisesRegex(
+                ValueError, "evidence/0"):
+            verify_report(self.day, self.root)
 
     def test_tampered_source_or_report_blocks_delivery(self):
         self.build()
