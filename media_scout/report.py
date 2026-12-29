@@ -1,6 +1,8 @@
 """Validate researched profiles, then seal readable reports and a local archive."""
 
+from concurrent.futures import ThreadPoolExecutor
 from html import escape
+from itertools import islice
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -412,6 +414,16 @@ def render_markdown(editorial, discovery, config):
     return '\n'.join(out)
 
 
+def _verify_files(root, entries):
+    for filename, expected in entries:
+        try:
+            actual = sha256(root / filename)
+        except FileNotFoundError as exc:
+            raise ValueError(f"Sealed evidence/artifact changed: {filename}") from exc
+        if actual != expected:
+            raise ValueError(f"Sealed evidence/artifact changed: {filename}")
+
+
 def verify_report(day, root=ROOT, *, on_progress=None):
     root = Path(root).resolve()
     day = report_date(day)
@@ -422,12 +434,24 @@ def verify_report(day, root=ROOT, *, on_progress=None):
     total = len(manifest["sha256"])
     if on_progress:
         on_progress("Sealed files", 0, total)
-    for count, (filename, expected) in enumerate(manifest["sha256"].items(), 1):
-        path = root / filename
-        if not path.exists() or sha256(path) != expected:
-            raise ValueError(f"Sealed evidence/artifact changed: {filename}")
-        if on_progress and (count % 1000 == 0 or count == total):
-            on_progress("Sealed files", count, total)
+    entries = iter(manifest["sha256"].items())
+    if total < 1000:
+        _verify_files(root, entries)
+        if on_progress and total:
+            on_progress("Sealed files", total, total)
+        return manifest
+
+    # Bound queued work to one progress interval. Consume results in manifest
+    # order so the first error is deterministic and progress never runs ahead.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        checked = 0
+        while window := list(islice(entries, 1000)):
+            tasks = [pool.submit(_verify_files, root, window[i:i+32]) for i in range(0, len(window), 32)]
+            for task in tasks:
+                task.result()
+            checked += len(window)
+            if on_progress:
+                on_progress("Sealed files", checked, total)
     return manifest
 
 

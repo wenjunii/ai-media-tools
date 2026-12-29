@@ -206,7 +206,7 @@ latest screened record's profile requirement.
 Default work order is: documented failures, creative-result review when the other
 requirements are met, other full-profile evidence reviews, unfinished profiles,
 then cited experimental limitations. Within each group, fewer non-results gaps,
-then fewer total gaps, then older assessment dates come first; unassessed dates
+then fewer total gaps, then follow-up candidates, then older assessment dates come first. Unassessed dates
 precede assessed dates, with profile date and tool ID breaking ties. Use
 `--sort oldest` to order the entire queue by assessment age instead. This is a
 research order, not a quality score or automatic promotion. Every pending tool
@@ -217,6 +217,15 @@ explicit tier decision.
 The summary's `pending`, `gap_counts` and `queue_counts` always cover the complete
 pending library. Quality `counts` cover every tool, including Recommended.
 `matching` counts filtered items; `--full` adds those items and their next steps.
+Use `--follow-up` to focus on Quality unverified tools whose latest record is
+a full profile with a source review. The license and independent use must be
+verified, including independent provenance. Setup, maintenance and dependencies
+must each be documented or verified. Creative results may remain unknown.
+Any failed check excludes the tool from this selection and keeps it in the
+failure queue. The unfiltered `follow_up_count` and each item's `follow_up`
+flag describe the same rule. Combine it with `--check` to focus on one gap.
+Use `--shortlist` to emit only the library's portable saved-tool JSON for the
+matching IDs. This output mode is mutually exclusive with `--full`.
 The read-only command does not collect sources, install apps or change assessments.
 Review promising workflows and older gaps, not only popular projects.
 Update library curation when evidence
