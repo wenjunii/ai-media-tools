@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from .common import ROOT, LOCAL, read_json, resolve_run, sha256, stamp, write_json
 from .storyboard import load_storyboard, validate_storyboard
+from .details import detail_crops
 from .inputs import input_relative, provenance_hashes, source_relative, validate_size
 
 
@@ -57,7 +58,9 @@ def _revision_source(source, storyboard, preview_directory):
         source = resolve_run(source)
         original = reusable_inference(source)
         path = Path(storyboard).resolve() if storyboard else source / 'storyboard.json'
-        return source, original, path, load_storyboard(path)
+        story = load_storyboard(path)
+        detail_crops(story, original)
+        return source, original, path, story
 
     if source is not None or storyboard is not None:
         raise ValueError('A preview already selects its source run and storyboard. Omit --run and --storyboard.')
@@ -91,6 +94,7 @@ def _revision_source(source, storyboard, preview_directory):
     if (record.get('inference_origin_run') != original.get('inference_origin_run', source.name)
             or any(record.get(key) != original[key] for key in ('input_sha256', 'output_sha256'))):
         raise ValueError('Saved inference differs from this preview. Verify the source and preview again.')
+    detail_crops(story, original)
     return source, original, path, story
 
 

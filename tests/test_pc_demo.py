@@ -241,6 +241,36 @@ class RevisionTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    def test_detail_storyboard_requires_its_matching_saved_inference(self):
+        from pc_demo.storyboard import load_inference_storyboard
+        selection = {key: self.manifest[key] for key in ('input_sha256', 'output_sha256')}
+        selection.update(compare=[0, 0, 1024], limitation=[824, 800, 200])
+        path = self.local / 'detail.local.json'
+        write_json(path, {**self.story, 'detail_crops': selection})
+        with self.assertRaisesRegex(ValueError, 'preview or revise'):
+            load_inference_storyboard(path)
+        for invalid in (None, {}, {**selection, 'input_sha256': 'unrelated'},
+                        {**selection, 'output_sha256': 'unrelated'},
+                        {**selection, 'compare': [2, 3]}, {**selection, 'limitation': [1, 1, True]},
+                        {**selection, 'compare': [0, 0, 0]}, {**selection, 'compare': [-1, 0, 50]},
+                        {**selection, 'compare': [825, 10, 200]}, {**selection, 'limitation': [0, 825, 200]}):
+            write_json(path, {**self.story, 'detail_crops': invalid})
+            for operation in (inspect_revision, prepare_revision, preview_revision):
+                with self.subTest(invalid=invalid, operation=operation), self.assertRaisesRegex(ValueError, 'detail|Detail'):
+                    operation(self.source, path)
+        self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
+        self.assertFalse((self.local / 'previews').exists())
+        write_json(path, {**self.story, 'detail_crops': selection})
+        run, _, _ = prepare_revision(self.source, path)
+        self.assertEqual(read_json(run / 'storyboard.json')['detail_crops'], selection)
+
+    def test_comparison_refuses_changed_output_before_creating_a_page(self):
+        from pc_demo.compare import export_comparison
+        (self.source / 'outputs/actual-output.png').write_bytes(b'changed')
+        with patch('pc_demo.compare.LOCAL', self.local), self.assertRaisesRegex(ValueError, 'integrity'):
+            export_comparison(self.source)
+        self.assertFalse((self.local / 'comparisons').exists())
+
     def test_revision_preserves_source_and_reuses_successful_inference_after_edit_failure(self):
         original = {str(p.relative_to(self.source)): p.read_bytes() for p in self.source.rglob('*') if p.is_file()}
         self.story['segments'][0]['narration'] = 'New narration for the preserved app output.'

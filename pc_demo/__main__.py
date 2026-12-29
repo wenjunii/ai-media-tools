@@ -21,9 +21,11 @@ def main():
             command.add_argument('--gpu-id', type=int, default=-1, help='-1 lets the official app select a Vulkan GPU')
         else:
             command.add_argument('--json', action='store_true')
-    for action in ('revise', 'preview'):
-        command = sub.add_parser(action, help=('Make a new draft from preserved app output without inference or downloads'
-                                               if action == 'revise' else 'Preview revision stills and speech without encoding video'))
+    for action, help_text in (
+            ('revise', 'Make a new draft from preserved app output without inference or downloads'),
+            ('preview', 'Preview revision stills and speech without encoding video'),
+            ('compare', 'Inspect a saved upscale and select detail crops for a revision offline')):
+        command = sub.add_parser(action, help=help_text)
         command.add_argument('--run', help='Source run; defaults to the latest completed draft')
         command.add_argument('--storyboard', help='Edited storyboard JSON; defaults to the source run storyboard')
         if action == 'revise':
@@ -100,6 +102,14 @@ def main():
     elif args.action == 'run':
         from .pipeline import run_demo
         print(run_demo(args.gpu_id, args.storyboard, args.input_image, args.library_file))
+    elif args.action == 'compare':
+        from .common import resolve_run
+        from .compare import export_comparison
+        try:
+            result = export_comparison(resolve_run(args.run), args.storyboard)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+            parser.exit(2, f'Comparison blocked. {error}\n')
+        print(json.dumps(result, indent=2))
     elif args.action == 'preview':
         from .common import resolve_run
         from .preview import preview_revision

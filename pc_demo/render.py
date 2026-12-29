@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 from .common import read_json, sha256, stamp, write_json
 from .storyboard import load_storyboard
 from .inputs import input_relative, validate_size
+from .details import comparison_images, detail_crops
 from .captions import write_captions
 
 W, H = 1080, 1920
@@ -32,13 +33,6 @@ def cover(image, size):
     resized=image.resize((round(image.width*factor),round(image.height*factor)),Image.Resampling.LANCZOS)
     x,y=(resized.width-width)//2,(resized.height-height)//2
     return resized.crop((x,y,x+width,y+height))
-
-
-def crop_pair(before, after, box):
-    # Normalized coordinates enforce the identical crop for both versions.
-    def one(im):
-        return im.crop(tuple(round(v*(im.width if i%2==0 else im.height)) for i,v in enumerate(box)))
-    return one(before), one(after)
 
 
 def contain(image, size, background=INK):
@@ -94,18 +88,13 @@ class Composer:
         self.custom=bool(self.manifest.get('source_asset'))
         self.input_file=input_relative(self.manifest)
         self.input_size=validate_size(self.manifest['settings']['input_size'])
-        self.after=Image.open(run/'outputs/actual-output.png').convert('RGB')
-        with Image.open(run/self.input_file) as original:
-            if original.size!=self.input_size or self.after.size!=tuple(value*4 for value in self.input_size):
-                raise ValueError('Image dimensions do not match the recorded 4x inference')
-            self.before=original.convert('RGB').resize(self.after.size,Image.Resampling.BICUBIC)
+        self.before,self.after=comparison_images(run,self.manifest)
         self.poster=poster(self.after,self.custom)
-        box=(.12,.33,.60,.81)
-        if self.custom:
-            side=min(self.after.size)*.6
-            dx,dy=side/self.after.width/2,side/self.after.height/2
-            box=(.5-dx,.5-dy,.5+dx,.5+dy)
-        self.detail_before,self.detail_after=crop_pair(self.before,self.after,box)
+        self.details = {}
+        for kind, (x, y, side) in detail_crops(self.story, self.manifest).items():
+            box = (x, y, x + side, y + side)
+            self.details[kind] = tuple(image.crop(box).resize((870, 870), Image.Resampling.LANCZOS)
+                                       for image in (self.before, self.after))
         self.full_art={}
         if self.custom:
             for kind,source in (('input',self.before),('result',self.after)):
@@ -154,8 +143,7 @@ class Composer:
             d.rectangle((78,480,948,536),fill=INK)
             label(d,(96,490),text,24,ACCENT,False,True)
         elif kind in ('compare','limitation'):
-            left=self.detail_before.resize((870,870),Image.Resampling.LANCZOS)
-            right=self.detail_after.resize((870,870),Image.Resampling.LANCZOS)
+            left,right=self.details[kind]
             # Reveal actual output right-to-left, then hold a fair split comparison.
             position=(0.95-0.9*min(progress/.8,1)) if kind=='compare' else .5
             split=int(870*position)

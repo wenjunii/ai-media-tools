@@ -8,7 +8,7 @@ from .common import ROOT, LOCAL, read_json, sha256, stamp
 from .inputs import load_custom_input
 from .library import inspect_library
 from .setup_runtime import verified_runtime
-from .storyboard import load_storyboard
+from .storyboard import load_inference_storyboard
 
 MIN_FREE_BYTES = 2 * 1024**3  # Wrapper policy, not an upstream hardware minimum.
 NOT_TESTED = [
@@ -139,7 +139,7 @@ def inspect_preflight(storyboard=None, input_image=None, library_file=None):
     story_path = pathlib.Path(storyboard) if storyboard else ROOT / (
         'storyboard-artwork.json' if input_image else 'storyboard.json')
     try:
-        story = load_storyboard(story_path)
+        story = load_inference_storyboard(story_path)
     except CHECK_ERRORS as error:
         checks.append({'name': 'storyboard_file', 'passed': False, 'error': str(error),
                        'fix': 'Choose a valid local storyboard using the supported six-scene template.'})

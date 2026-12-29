@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from .common import ROOT, LOCAL, execute, read_json, sha256, stamp, write_json
 from .library import archive_library
 from .setup_runtime import verified_runtime
-from .storyboard import load_storyboard
+from .storyboard import load_inference_storyboard, load_storyboard
 from .inputs import input_relative, load_custom_input, save_custom_input
 from .narration import prepare_narration
 from .preflight import production_checks, report, require_pass
@@ -60,7 +60,7 @@ def finish_draft(run, manifest, receipt, *, narration_prepared=False):
 
 def run_demo(gpu_id=-1, storyboard=None, input_image=None, library_file=None):
     from PIL import Image
-    story=load_storyboard(storyboard or ROOT/('storyboard-artwork.json' if input_image else 'storyboard.json'))
+    story=load_inference_storyboard(storyboard or ROOT/('storyboard-artwork.json' if input_image else 'storyboard.json'))
     prepared=load_custom_input(input_image) if input_image else None
     app,receipt=verified_runtime()
     lock=read_json(ROOT/'runtime.lock.json')
