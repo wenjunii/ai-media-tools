@@ -37,6 +37,10 @@ and private research remain in the local discovery catalog and review queue.
   search immediately. Text composition finishes before a search is scheduled.
   Clearing the query or changing a filter applies immediately and cancels pending
   typing work, so delayed results cannot overwrite the new selection.
+- Browsing skips text indexing. Search normalizes the combined text once per tool
+  and reuses it across queries. The browser builds a breakdown by review and
+  section when a tool matches or a selected edition requires it. Quoted phrases
+  retain the spaces between fields.
 - Search results show matching sections and the dated review they belong to.
   **Open matching review** opens that exact preserved edition, including same-day
   updates; the ordinary card and Explore tool still use the latest available guide
@@ -188,6 +192,9 @@ only maintainer evidence cannot satisfy the independent-use requirement.
 The CLI queue includes next steps and citations, with optional `--check`, `--tier`
 and `--sort oldest` filters. Its default order helps prioritize review work without
 changing quality labels. See [queue semantics](QUALITY_POLICY.md#existing-editions-and-ongoing-review).
+Use `quality-backlog --follow-up --shortlist` to export the current follow-up
+selection for **Move saved tools**. The transfer contains only a format name,
+version and sorted tool IDs. Use `--full` instead of `--shortlist` for cited actions.
 Full queue items also provide `basis_edition` and `record_sha256` for an exact
 latest-record binding. Use `record-quality-reviews --file PATH` to preview a
 researched batch, then repeat with `--apply` to save it. The command validates

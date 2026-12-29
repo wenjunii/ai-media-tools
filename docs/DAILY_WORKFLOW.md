@@ -26,7 +26,10 @@ The quality queue includes a workflow scope, current source notes and next actio
 Use its default order to address failed checks and focused evidence gaps; also use
 `quality-backlog --full --sort oldest` to revisit older work. `--check independent_use`
 or another check key narrows a research pass without dropping other pending tools.
-These are review priorities, not automatic tier decisions or limits on discovery.
+Use `quality-backlog --follow-up --full` to find full profiles with verified
+license and independent use and at least documented setup, maintenance and
+dependencies. Research the remaining gaps before proposing any label change.
+Keep checking the complete backlog and the full weekly list.
 
 The same daily automation runs the [weekly full-library review](WEEKLY_QUALITY_REVIEW.md).
 Starting October 26, 2026, Mondays make every tier due, including Recommended
@@ -42,7 +45,8 @@ automatic promotion or requirement to produce our own demo.
 
 ## 1. Resume safely
 
-Run `python3 -m media_scout status --date YYYY-MM-DD`.
+Run `python3 -m media_scout status --date YYYY-MM-DD`. Add `--progress` to see
+the public archive and sealed file counts on stderr while stdout stays JSON.
 
 The default delivery receipt and top-level counts belong to the original daily
 edition. Inspect `editions` and `latest_completed_edition` for separately sealed

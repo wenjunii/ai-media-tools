@@ -4,11 +4,13 @@
   function fold(value) {
     return String(value).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   }
-  function searchText(value) {
-    if (Array.isArray(value)) return value.map(searchText).join(" ");
-    if (value && typeof value === "object") return Object.values(value).map(searchText).join(" ");
-    return typeof value === "string" ? fold(value) : "";
+  // Fold once per combined field. Preserve spaces between nested values for phrase matching.
+  function textValues(value) {
+    if (Array.isArray(value)) return value.map(textValues).join(" ");
+    if (value && typeof value === "object") return Object.values(value).map(textValues).join(" ");
+    return typeof value === "string" ? value : "";
   }
+  function searchText(value) { return fold(textValues(value)); }
   function queryTerms(query) {
     return Array.from(new Set(Array.from(fold(query || "").matchAll(/"([^"]+)"|(\S+)/g),
       function (match) { return (match[1] || match[2]).trim(); }).filter(Boolean)));
@@ -227,28 +229,33 @@
     function categories(values) {
       return (values || []).map(function (id) { return categoryNames && categoryNames.get(id) || id; });
     }
+    let text, assessment, versions;
+    // Search the combined text first. Only matching tools and edition searches
+    // need the more expensive breakdown by review and section.
     return {
-      text: searchText(tool) + " " + searchText(categories(tool.categories)),
-      assessment: searchText(tool.quality_assessment),
-      versions: tool.versions.map(function (version) {
-        const p = version.profile;
-        return {edition: editionKey(version), name: fold(p.name || ""),
-          text: searchText({id: tool.id, date: version.date, profile: p}) + " " + searchText(categories(p.categories)),
-          sections: [
-            ["Tool name", p.name, 100],
-            ["Creative uses", typeof p.good_for === "string" ? p.good_for : p.good_for && p.good_for.text, 70],
-            ["Introduction", p.introduction && p.introduction.text, 60],
-            ["AI workflow", p.ai_relevance && p.ai_relevance.text, 60],
-            ["Creative field", categories(p.categories), 50],
-            ["Requirements", p.requirements, 40], ["Installation", p.installation, 40],
-            ["First project", p.usage, 40], ["License and costs", p.license || p.code_license, 30],
-            ["Demo and examples", p.demo, 30], ["Limitations", p.limitations, 20]
-          ].map(function (section) { return {label: section[0], text: searchText(section[1]), weight: section[2]}; })};
-      })
+      get text() {
+        return text ??= searchText(tool) + " " + searchText(categories(tool.categories));
+      },
+      get assessment() { return assessment ??= searchText(tool.quality_assessment); },
+      get versions() { return versions ??= tool.versions.map(reviewIndex); }
     };
+    function reviewIndex(version) {
+      const p = version.profile;
+      return {edition: editionKey(version), name: fold(p.name || ""),
+        text: searchText({id: tool.id, date: version.date, profile: p}) + " " + searchText(categories(p.categories)),
+        sections: [
+          ["Tool name", p.name, 100],
+          ["Creative uses", typeof p.good_for === "string" ? p.good_for : p.good_for && p.good_for.text, 70],
+          ["Introduction", p.introduction && p.introduction.text, 60],
+          ["AI workflow", p.ai_relevance && p.ai_relevance.text, 60],
+          ["Creative field", categories(p.categories), 50],
+          ["Requirements", p.requirements, 40], ["Installation", p.installation, 40],
+          ["First project", p.usage, 40], ["License and costs", p.license || p.code_license, 30],
+          ["Demo and examples", p.demo, 30], ["Limitations", p.limitations, 20]
+        ].map(function (section) { return {label: section[0], text: searchText(section[1]), weight: section[2]}; })};
+    }
   }
-  function searchDetails(tool, filters, index) {
-    const terms = queryTerms(filters.q);
+  function searchDetails(tool, filters, index, terms = queryTerms(filters.q)) {
     if (!terms.length) return {score: 0, scope: "none", sections: [], edition: null};
     index = index || searchIndex(tool);
     const primary = editionKey(primaryVersion(tool, filters.edition));
@@ -281,7 +288,7 @@
     // Do not claim that one dated review contains the complete query in that case.
     return {score: best ? best.score : 0, scope: "history", edition: null, sections: []};
   }
-  function matches(tool, filters, text, weekly) {
+  function matches(tool, filters, text, weekly, tokens = queryTerms(filters.q)) {
     const version = primaryVersion(tool, filters.edition), profile = version.profile;
     if (filters.edition && !tool.versions.some(function (v) { return editionKey(v) === filters.edition; })) return false;
     if (filters.field && !(filters.edition ? profile.categories : tool.categories).includes(filters.field)) return false;
@@ -296,7 +303,7 @@
     }
     const license = version.kind === "profile" ? profile.license.code : profile.code_license;
     if (filters.license && license !== filters.license) return false;
-    const tokens = queryTerms(filters.q), index = text && typeof text === "object" ? text : null;
+    const index = text && typeof text === "object" ? text : null;
     if (!tokens.length) return true;
     // An edition filter must not match requirements or uses from another review.
     const haystack = filters.edition ? (index ? index.versions.find(function (v) { return v.edition === filters.edition; }).text :
@@ -330,16 +337,16 @@
         selected ? Array.from(selected).sort() : null,
         filters.weekly && weekly ? [weekly.as_of, weekly.state, weekly.week_start, Array.from(weekly.reviewed_ids).sort()] : null]);
       if (key === lastKey) return lastResult;
-      const hasQuery = queryTerms(filters.q).length > 0;
+      const terms = queryTerms(filters.q);
       const narrow = Object.assign({}, filters, {q: ""});
       let filtered = tools.filter(function (tool) {
-        return (!selected || selected.has(tool.id)) && matches(tool, narrow, undefined, weekly);
+        return (!selected || selected.has(tool.id)) && matches(tool, narrow, undefined, weekly, []);
       });
       // Ordinary browsing needs no full-text index. Index only the eligible
       // tools when a text query first needs them, then reuse those indexes.
-      if (hasQuery) filtered = filtered.filter(function (tool) { return matches(tool, filters, index(tool), weekly); });
-      const details = new Map(hasQuery ? filtered.map(function (tool) {
-        return [tool.id, searchDetails(tool, filters, index(tool))];
+      if (terms.length) filtered = filtered.filter(function (tool) { return matches(tool, filters, index(tool), weekly, terms); });
+      const details = new Map(terms.length ? filtered.map(function (tool) {
+        return [tool.id, searchDetails(tool, filters, index(tool), terms)];
       }) : []);
       lastResult = {results: sortTools(filtered, filters.sort, filters, details), details: details};
       lastKey = key;
