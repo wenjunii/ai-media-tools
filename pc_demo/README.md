@@ -110,7 +110,7 @@ The check cannot establish whether a newer edition is available online.
 
 ## Routine use without GitHub requests
 
-After setup, `preflight`, `run`, `preview`, `revise`, `verify`, `package`, `check-package`,
+After setup, `preflight`, `run`, `compare`, `preview`, `revise`, `verify`, `package`, `check-package`,
 `review`, `status` and `history` use local files and do not fetch GitHub data.
 `preflight` and `run` repeat the same library checks. Each new inference run
 preserves the exact JSON bytes and selected profile. Its
@@ -256,6 +256,58 @@ it; keep your edited claims accurate for the selected input. The same `revise`
 command works with these runs and preserves both source and normalized input.
 Verification checks that the normalized pixels really come from the archived
 original, in addition to input/output/video hashes.
+
+## Choose the details for scenes 3 and 6
+
+Use `compare` to inspect the actual Real-ESRGAN output beside the same input
+enlarged with bicubic interpolation. Choose a clear improvement for scene 3
+and a spot where the model softened or invented detail for scene 6.
+
+```powershell
+$editor = .\pc_demo\demo.ps1 compare | ConvertFrom-Json
+Start-Process -FilePath $editor.comparison_page
+```
+
+1. Drag the divider to inspect both versions at the same scale. The divider
+   only affects the editor. The video keeps its own reveal and split timing.
+2. Select **Comparison** or **Limitation**. Click or drag on the small artwork
+   to center that scene's crop. Use the arrow keys for single pixels or hold
+   Shift for ten. Change **Crop size** to zoom. **Reset scene** restores
+   just that scene's starting crop.
+3. Select **Save storyboard** to download a JSON copy with both selections.
+   Check that the captions and narration still describe what you see.
+4. Preview the saved edit. Adjust the download path if your browser
+   saves elsewhere or renames repeated downloads.
+
+```powershell
+$edit = Join-Path "$HOME\Downloads" $editor.storyboard_download
+$preview = .\pc_demo\demo.ps1 preview -Storyboard $edit | ConvertFrom-Json
+Start-Process -FilePath $preview.preview_page
+# After checking the preview, create a new revision without repeating inference.
+.\pc_demo\demo.ps1 revise -PreviewDirectory (Split-Path -Parent $preview.preview_page)
+```
+
+By default, `compare` opens the latest completed draft. To start from another
+draft, add `-RunDirectory` with its path from `history`. To reopen the same edit
+later, use `compare -Storyboard $edit`.
+
+New downloads include the local folder name in `detail_crops.source_run_id`.
+When you pass that file to `compare`, `preview` or `revise` with `-Storyboard`,
+the command uses the recorded run even if the latest draft changes. A missing
+run or a conflicting `-RunDirectory` stops the command. For older files without
+an ID, specify the original `-RunDirectory` or the latest draft will be used.
+To check the match without rendering, use `revise -Storyboard $edit -Check`.
+
+The self-contained HTML file in
+`.local/comparisons/` includes both full-resolution images and the storyboard.
+Keep it private. Creating it does not run inference, synthesize speech, select
+a new draft, mark a review or upload anything.
+
+The optional `detail_crops` field records each square as `[x, y, size]` in
+output pixels from the top left. Both images use exactly that square.
+The input and output hashes must match the saved inference. Use these edits
+with `preview` or `revise`. For a fresh `run`, start from a storyboard without
+`detail_crops`. Older storyboards retain their original framing.
 
 ## Preview a storyboard before rendering a revision
 
@@ -561,7 +613,7 @@ Run the PC checks from the repo root on Windows:
 ```powershell
 .\pc_demo\.local\venv\Scripts\python.exe -m unittest discover -s tests -p "test_pc_demo*.py" -v
 python -m compileall -q -x '(^|[\\/])\.local([\\/]|$)' media_scout pc_demo tests
-node --test tests/library.test.cjs tests/pc_demo_preview.test.cjs
+node --test tests/library.test.cjs tests/pc_demo_preview.test.cjs tests/pc_demo_compare.test.cjs
 # Stage reviewed source/docs explicitly, then:
 python -m pc_demo audit-git
 git diff --cached --check

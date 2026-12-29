@@ -6,8 +6,9 @@ import shutil
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from .common import ROOT, LOCAL, read_json, resolve_run, sha256, stamp, write_json
+from .common import ROOT, LOCAL, find_saved_run, read_json, resolve_run, sha256, stamp, write_json
 from .storyboard import load_storyboard, validate_storyboard
+from .details import detail_crops
 from .inputs import input_relative, provenance_hashes, source_relative, validate_size
 
 
@@ -52,12 +53,34 @@ def _revision_setup(source, original):
     return inference_evidence, receipt_bytes, receipt, origin
 
 
+def resolve_edit(source, storyboard):
+    """Only an explicitly supplied storyboard can select a different run."""
+    if storyboard is None:
+        source = resolve_run(source)
+        path = source / 'storyboard.json'
+        story = load_storyboard(path)
+    else:
+        path = Path(storyboard).resolve()
+        story = load_storyboard(path)
+        crops = story.get('detail_crops')
+        if isinstance(crops, dict) and 'source_run_id' in crops:
+            recorded = find_saved_run(crops['source_run_id'])
+            if recorded is None:
+                raise ValueError('The comparison source run is unavailable. Use history to locate the saved run.')
+            if source is not None and resolve_run(source) != recorded:
+                raise ValueError('This storyboard names a different run. Omit -RunDirectory to use its saved source.')
+            source = recorded
+        else:
+            source = resolve_run(source)
+    return source, path, story
+
+
 def _revision_source(source, storyboard, preview_directory):
     if preview_directory is None:
-        source = resolve_run(source)
+        source, path, story = resolve_edit(source, storyboard)
         original = reusable_inference(source)
-        path = Path(storyboard).resolve() if storyboard else source / 'storyboard.json'
-        return source, original, path, load_storyboard(path)
+        detail_crops(story, original)
+        return source, original, path, story
 
     if source is not None or storyboard is not None:
         raise ValueError('A preview already selects its source run and storyboard. Omit --run and --storyboard.')
@@ -91,6 +114,7 @@ def _revision_source(source, storyboard, preview_directory):
     if (record.get('inference_origin_run') != original.get('inference_origin_run', source.name)
             or any(record.get(key) != original[key] for key in ('input_sha256', 'output_sha256'))):
         raise ValueError('Saved inference differs from this preview. Verify the source and preview again.')
+    detail_crops(story, original)
     return source, original, path, story
 
 

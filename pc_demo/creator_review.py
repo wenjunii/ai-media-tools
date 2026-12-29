@@ -4,7 +4,7 @@ import pathlib
 import shutil
 import uuid
 from datetime import datetime
-from .common import LOCAL, checked_run_path, read_json, sha256, stamp, write_json
+from .common import checked_run_path, find_saved_run, read_json, sha256, stamp, write_json
 
 CHECKS = ('playback', 'visual', 'captions', 'audio')
 
@@ -72,16 +72,10 @@ def _find_review_run(record):
     if not isinstance(run_id, str) or not run_id:
         raise ValueError('Creator review file must include a run ID')
 
-    # Compare with saved names. A review file cannot supply a filesystem path.
-    root = (LOCAL / 'runs').resolve()
-    if root.is_dir():
-        for candidate in root.iterdir():
-            if candidate.name == run_id:
-                run = checked_run_path(candidate)
-                if run == candidate:
-                    return run
-                break
-    raise ValueError('The reviewed run is unavailable here. Use history to locate the original run directory.')
+    run = find_saved_run(run_id)
+    if run is None:
+        raise ValueError('The reviewed run is unavailable here. Use history to locate the original run directory.')
+    return run
 
 
 def import_creator_review(run, source, *, check_only=False):

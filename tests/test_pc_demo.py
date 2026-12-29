@@ -4,6 +4,7 @@ import copy
 import io
 import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -240,6 +241,78 @@ class RevisionTests(unittest.TestCase):
         patcher = patch('pc_demo.pipeline.snapshot_source', return_value='test-commit')
         patcher.start()
         self.addCleanup(patcher.stop)
+
+    def test_detail_storyboard_requires_its_matching_saved_inference(self):
+        from pc_demo.storyboard import load_inference_storyboard
+        selection = {key: self.manifest[key] for key in ('input_sha256', 'output_sha256')}
+        selection.update(compare=[0, 0, 1024], limitation=[824, 800, 200])
+        path = self.local / 'detail.local.json'
+        write_json(path, {**self.story, 'detail_crops': selection})
+        with self.assertRaisesRegex(ValueError, 'preview or revise'):
+            load_inference_storyboard(path)
+        for invalid in (None, {}, {**selection, 'input_sha256': 'unrelated'},
+                        {**selection, 'output_sha256': 'unrelated'},
+                        {**selection, 'compare': [2, 3]}, {**selection, 'limitation': [1, 1, True]},
+                        {**selection, 'compare': [0, 0, 0]}, {**selection, 'compare': [-1, 0, 50]},
+                        {**selection, 'compare': [825, 10, 200]}, {**selection, 'limitation': [0, 825, 200]}):
+            write_json(path, {**self.story, 'detail_crops': invalid})
+            for operation in (inspect_revision, prepare_revision, preview_revision):
+                with self.subTest(invalid=invalid, operation=operation), self.assertRaisesRegex(ValueError, 'detail|Detail'):
+                    operation(self.source, path)
+        self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
+        self.assertFalse((self.local / 'previews').exists())
+        write_json(path, {**self.story, 'detail_crops': selection})
+        run, _, _ = prepare_revision(self.source, path)
+        self.assertEqual(read_json(run / 'storyboard.json')['detail_crops'], selection)
+
+    def comparison_file(self, run_id):
+        crops = {key: self.manifest[key] for key in ('input_sha256', 'output_sha256')}
+        crops.update(source_run_id=run_id, compare=[0, 0, 256], limitation=[824, 800, 200])
+        path = self.local / 'detail.local.json'
+        write_json(path, {**self.story, 'detail_crops': crops})
+        return path
+
+    def test_comparison_download_selects_its_source_even_when_latest_has_identical_images(self):
+        from pc_demo.__main__ import main
+        from pc_demo.compare import export_comparison
+
+        self.fixture_preview([5] * 6)
+        edit = self.comparison_file(self.source.name)
+        newer = self.source.with_name('newer')
+        shutil.copytree(self.source, newer)
+        write_json(self.local / 'latest-run.json', {'run': str(newer)})
+        for operation in (inspect_revision, prepare_revision, preview_revision, export_comparison):
+            with self.subTest(operation=operation), self.assertRaisesRegex(ValueError, 'different run'):
+                operation(newer, edit)
+        with patch('pc_demo.preview._preview_frames'), patch.object(
+                sys, 'argv', ['pc_demo', 'preview', '--storyboard', str(edit)]), patch(
+                'sys.stdout', new_callable=io.StringIO) as output:
+            main()
+            self.assertEqual(json.loads(output.getvalue())['source_run'], str(self.source.resolve()))
+        self.assertEqual(inspect_revision(self.source, edit)['source_run'], str(self.source.resolve()))
+        run, manifest, _ = prepare_revision(None, edit)
+        self.assertEqual(manifest['parent_run'], self.source.name)
+        # The revision inherits the storyboard but is itself a valid source for a future edit.
+        self.assertEqual(inspect_revision(run)['source_run'], str(run.resolve()))
+        self.assertEqual(resolve_run(), newer.resolve())
+
+    def test_comparison_never_uses_a_path_or_latest_in_place_of_an_unknown_id(self):
+        from pc_demo.compare import export_comparison
+
+        for run_id in (None, [], '', 'missing', str(self.source), '../' + self.source.name):
+            edit = self.comparison_file(run_id)
+            for operation in (inspect_revision, prepare_revision, preview_revision, export_comparison):
+                with self.subTest(run_id=run_id, operation=operation), self.assertRaisesRegex(ValueError, 'unavailable'):
+                    operation(None, edit)
+        self.assertEqual(list((self.local / 'runs').iterdir()), [self.source])
+        self.assertFalse((self.local / 'previews').exists())
+
+    def test_comparison_refuses_changed_output_before_creating_a_page(self):
+        from pc_demo.compare import export_comparison
+        (self.source / 'outputs/actual-output.png').write_bytes(b'changed')
+        with patch('pc_demo.compare.LOCAL', self.local), self.assertRaisesRegex(ValueError, 'integrity'):
+            export_comparison(self.source)
+        self.assertFalse((self.local / 'comparisons').exists())
 
     def test_revision_preserves_source_and_reuses_successful_inference_after_edit_failure(self):
         original = {str(p.relative_to(self.source)): p.read_bytes() for p in self.source.rglob('*') if p.is_file()}

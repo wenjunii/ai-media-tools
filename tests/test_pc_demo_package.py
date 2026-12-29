@@ -37,7 +37,7 @@ class PackageTests(unittest.TestCase):
         write_json(self.run / 'qa/manual-review.json', {'video_sha256': sha256(self.run / 'draft.mp4'),
                    'browser': {'ended': True}, 'visual_review': 'passed by automated test agent'})
         self.verify_fixture()
-        for target in ('pc_demo.common.LOCAL', 'pc_demo.package.LOCAL', 'pc_demo.creator_review.LOCAL'):
+        for target in ('pc_demo.common.LOCAL', 'pc_demo.package.LOCAL'):
             patcher = patch(target, self.local)
             patcher.start()
             self.addCleanup(patcher.stop)

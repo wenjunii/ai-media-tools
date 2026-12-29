@@ -36,3 +36,10 @@ def validate_storyboard(story):
 
 def load_storyboard(path):
     return validate_storyboard(read_json(path))
+
+
+def load_inference_storyboard(path):
+    story = load_storyboard(path)
+    if 'detail_crops' in story:
+        raise ValueError('These detail crops belong to a saved output. Use preview or revise with its source run.')
+    return story

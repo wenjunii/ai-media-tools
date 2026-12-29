@@ -1,4 +1,7 @@
 """Real image ingestion checks, using the already reviewed Pillow dependency."""
+import base64
+import io
+import json
 import os
 import pathlib
 import tempfile
@@ -110,6 +113,72 @@ class ArtworkInputTests(unittest.TestCase):
                 box = result.getbbox()
                 self.assertEqual((box[2]-box[0])/(box[3]-box[1]), size[0]/size[1])
                 self.assertEqual(result.getpixel((128, 128)), (255, 0, 0))
+
+    def test_comparison_embeds_bicubic_and_actual_pixels_without_mutating_the_source(self):
+        from pc_demo.compare import export_comparison
+        from pc_demo.details import detail_crops
+
+        run = self.root / 'runs' / 'run'
+        (run / 'inputs').mkdir(parents=True)
+        (run / 'outputs').mkdir()
+        source = Image.new('RGB', (96, 64), 'red')
+        source.putpixel((40, 20), (0, 0, 255))
+        source.save(run / 'inputs/input.png')
+        actual = Image.new('RGB', (384, 256), 'purple')
+        actual.putpixel((80, 100), (0, 255, 0))
+        actual.save(run / 'outputs/actual-output.png')
+        manifest = {'source_asset': {'kind': 'custom'}, 'input_file': 'inputs/input.png',
+                    'input_sha256': 'a' * 64, 'output_sha256': 'b' * 64, 'settings': {'input_size': [96, 64]}}
+        story = read_json(ROOT / 'storyboard-artwork.json')
+        story['title'] = '</script><script>bad()</script>__BEFORE__'
+        write_json(run / 'storyboard.json', story)
+        original = {p: p.read_bytes() for p in run.rglob('*') if p.is_file()}
+        with (patch('pc_demo.common.LOCAL', self.root), patch('pc_demo.compare.LOCAL', self.root),
+              patch('pc_demo.compare.reusable_inference', return_value=manifest),
+              patch('subprocess.run', side_effect=AssertionError('unexpected command')),
+              patch('urllib.request.urlopen', side_effect=AssertionError('unexpected download'))):
+            result = export_comparison(run)
+            page = pathlib.Path(result['comparison_page'])
+            html = page.read_text(encoding='utf-8')
+            data = json.loads(html.split('id="data">')[1].split('</script>')[0])
+            edit = self.root / 'download.local.json'
+            write_json(edit, data['story'])
+            reopened = export_comparison(None, edit)
+            self.assertEqual(reopened['source_run'], str(run.resolve()))
+            self.assertNotEqual(reopened['comparison_page'], str(page))
+        self.assertNotIn(str(self.root), html)
+        self.assertNotIn('<script>bad()', html)
+        self.assertEqual(data['story']['detail_crops']['source_run_id'], run.name)
+        self.assertEqual(data['story']['title'], story['title'])
+        self.assertEqual(detail_crops(data['story'], manifest)['compare'], [115, 51, 154])
+        for name, expected in (('before', source.resize(actual.size, Image.Resampling.BICUBIC)), ('after', actual)):
+            encoded = html.split(f'id="{name}" src="data:image/png;base64,')[1].split('"')[0]
+            with Image.open(io.BytesIO(base64.b64decode(encoded, validate=True))) as image:
+                self.assertEqual(image.size, expected.size)
+                self.assertEqual(image.tobytes(), expected.tobytes())
+        self.assertEqual(original, {p: p.read_bytes() for p in run.rglob('*') if p.is_file()})
+
+    @unittest.skipUnless(os.name == 'nt', 'Production frames require Windows fonts')
+    def test_each_scene_uses_its_own_matching_pixel_box(self):
+        from pc_demo.render import Composer
+        run = self.root / 'run'
+        (run / 'inputs').mkdir(parents=True)
+        (run / 'outputs').mkdir()
+        for file, scale, colors in [('inputs/input.png', 1, ('red', 'blue')),
+                                    ('outputs/actual-output.png', 4, ('yellow', 'green'))]:
+            image = Image.new('RGB', (128 * scale, 64 * scale), colors[0])
+            image.paste(colors[1], (64 * scale, 0, 128 * scale, 64 * scale))
+            image.save(run / file)
+        manifest = {'input_file': 'inputs/input.png', 'source_asset': {'kind': 'custom'},
+                    'input_sha256': 'a', 'output_sha256': 'b', 'settings': {'input_size': [128, 64]}}
+        story = read_json(ROOT / 'storyboard-artwork.json')
+        story['detail_crops'] = {'input_sha256': 'a', 'output_sha256': 'b',
+                                 'compare': [0, 0, 256], 'limitation': [256, 0, 256]}
+        composer = Composer(run, story=story, manifest=manifest)
+        for t, left, right in [(18, (255, 0, 0), (255, 255, 0)), (40.5, (0, 0, 255), (0, 128, 0))]:
+            frame = composer.frame(t)
+            self.assertEqual(frame.getpixel((200, 800)), left)
+            self.assertEqual(frame.getpixel((700, 800)), right)
 
     @unittest.skipUnless(os.name == 'nt', 'Production frames require Windows fonts')
     def test_preview_images_match_a_saved_revision_including_its_process_card(self):

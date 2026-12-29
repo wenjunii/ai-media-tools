@@ -486,3 +486,57 @@ inference, video render or creator review. Local results are under
 .\pc_demo\demo.ps1 preflight
 .\pc_demo\demo.ps1 audit-git
 ```
+
+## Independent detail crops (2026-12-28)
+
+In Edge, the offline editor opened the November 27 illustration. I moved the
+divider, placed a 491-pixel crop over the wing marking in scene 3, and used
+a 195-pixel crop around the fine lines in scene 6. A Shift-arrow adjustment
+moved the second crop ten pixels. The downloaded storyboard matched both
+selections. The editor also keeps a fixed center during a series of slider
+changes to avoid accumulating pixel rounding errors.
+
+The resulting preview passed speech timing. Revision
+`20261229T041329534152Z-realesrgan-revision` reused that preview and the
+verified original inference. The six pre-encode frames, narration master
+and storyboard matched the preview byte for byte. The 45.022-second
+1080 × 1920 MP4 passed full decode, six decoded frame comparisons and
+audio level checks (mean −20.3 dBFS, peak −1.5 dBFS). Creator listening and
+approval remain pending. Both detail frames from the older square and
+landscape examples also reproduced exactly with their original storyboards.
+
+The example revision is in history. Its latest-run pointer was redirected
+to `.local/dec28-detail-editor/` for this test, preserving the previously
+selected draft and package. The commands below reopen the saved crops and
+check the preview. A normal revision without `-Check` selects the new video.
+
+```powershell
+$source = ".\pc_demo\.local\runs\20261127T185727097231Z-realesrgan"
+$folder = ".\pc_demo\.local\previews\20261229T041246086922Z"
+.\pc_demo\demo.ps1 compare -RunDirectory $source -Storyboard "$folder\storyboard.json"
+.\pc_demo\demo.ps1 revise -PreviewDirectory $folder -Check
+```
+
+### Reopening an edit after another draft becomes current
+
+I opened the revision above with `compare` and used the storyboard embedded
+in its new HTML page for a launcher test. The selected November 27 draft and
+the revision share the same images. Both `revise -Check` and `preview` used
+the revision recorded in the edit. Explicitly requesting the November 27
+draft with that file stopped the check with exit code 2, as intended.
+
+The six preview frames and narration master matched the earlier preview
+byte for byte. The preview passed the revision check. All 20 runs remained
+in place and eight checked files, including both selection pointers, kept
+their hashes. This test created a preview without running inference or
+encoding another video. The browser download test used a simulated browser.
+
+```powershell
+$source = ".\pc_demo\.local\runs\20261229T041329534152Z-realesrgan-revision"
+$editor = .\pc_demo\demo.ps1 compare -RunDirectory $source | ConvertFrom-Json
+Start-Process -FilePath $editor.comparison_page
+# Choose Save storyboard in the editor, then use the downloaded file.
+$edit = Join-Path "$HOME\Downloads" $editor.storyboard_download
+.\pc_demo\demo.ps1 revise -Storyboard $edit -Check
+.\pc_demo\demo.ps1 preview -Storyboard $edit
+```
